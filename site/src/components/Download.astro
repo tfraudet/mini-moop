@@ -10,6 +10,15 @@ const release = await getLatestRelease();
 const date = release.date
   ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(release.date)
   : '';
+const installPathPattern =
+  /(\/Applications|~\/Library\/Audio\/Plug-Ins\/(?:VST3|Components)|C:\\Program Files\\Common Files\\VST3)/g;
+const installPathToken =
+  /^(?:\/Applications|~\/Library\/Audio\/Plug-Ins\/(?:VST3|Components)|C:\\Program Files\\Common Files\\VST3)$/;
+const formatInstallText = (text: string) =>
+  text.split(installPathPattern).map((part) => ({
+    text: part,
+    isPath: installPathToken.test(part),
+  }));
 const quarantine = [
   'xattr -dr com.apple.quarantine "/Applications/Mini Moop.app"',
   'xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Mini Moop.vst3"',
@@ -50,7 +59,11 @@ const quarantine = [
       {platforms.map((platform) => (
         <div>
           <h3>{tr.platforms[platform].name}</h3>
-          <p>{tr.platforms[platform].install}</p>
+          <p>
+            {formatInstallText(tr.platforms[platform].install).map((part) =>
+              part.isPath ? <code>{part.text}</code> : part.text
+            )}
+          </p>
         </div>
       ))}
     </div>

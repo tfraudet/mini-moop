@@ -57,7 +57,23 @@ const ogUrl = new URL(ogImage.src, Astro.site).href;
           <li>
             <a class="lang" href={getRelativeLocaleUrl(other)} hreflang={other} lang={other}
                aria-label={tr.nav.otherLanguageLabel} title={tr.nav.otherLanguageLabel}>
-              {tr.nav.otherLanguage}
+              <svg class="lang-flag" viewBox="0 0 30 20" aria-hidden="true">
+                {other === 'fr' ? (
+                  <>
+                    <path fill="#1b3f8b" d="M0 0h10v20H0z" />
+                    <path fill="#fff" d="M10 0h10v20H10z" />
+                    <path fill="#ed2939" d="M20 0h10v20H20z" />
+                  </>
+                ) : (
+                  <>
+                    <path fill="#012169" d="M0 0h30v20H0z" />
+                    <path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20" />
+                    <path stroke="#c8102e" stroke-width="1.5" d="m0 0 30 20M30 0 0 20" />
+                    <path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30" />
+                    <path stroke="#c8102e" stroke-width="3" d="M15 0v20M0 10h30" />
+                  </>
+                )}
+              </svg>
             </a>
           </li>
         </ul>

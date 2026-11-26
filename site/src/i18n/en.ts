@@ -12,7 +12,6 @@ const en = {
     listen: 'Listen',
     download: 'Download',
     github: 'GitHub',
-    otherLanguage: 'Français',
     otherLanguageLabel: 'Lire cette page en français',
   },
   hero: {

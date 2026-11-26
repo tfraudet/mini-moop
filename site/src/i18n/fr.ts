@@ -13,7 +13,6 @@ const fr: Dict = {
     listen: 'Écouter',
     download: 'Télécharger',
     github: 'GitHub',
-    otherLanguage: 'English',
     otherLanguageLabel: 'Read this page in English',
   },
   hero: {
