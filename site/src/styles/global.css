@@ -39,6 +39,7 @@ h2::after {
 .section { padding: 4.5rem 0; }
 .section.alt { background: var(--bg-alt); border-block: 1px solid var(--line); }
 .intro { color: var(--muted); max-width: 46rem; font-size: 1.1rem; margin: 0 0 2rem; }
+.how-intro { max-width: none; }
 .small { font-size: 0.85rem; }
 .nowrap { white-space: nowrap; }
 .sr-only {

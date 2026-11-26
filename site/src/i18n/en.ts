@@ -37,27 +37,27 @@ const en = {
     cards: [
       {
         title: 'The circuit, not a recipe',
-        text: 'The oscillators, the famous ladder filter, the envelopes, the amplifier, the mixer and the noise source are each described by their actual parts: transistors, diodes, capacitors and resistors, with the values of Moog’s service manual.',
+        text: 'Each section, from the oscillators and ladder filter to the mixer and noise source, is built from the parts listed in Moog’s service manual.',
       },
       {
-        title: 'Real parts, real imperfections',
-        text: 'A transistor is not a perfect switch: it depends on its temperature and on small manufacturing differences. These imperfections give the instrument its character, such as the warm overdrive when the mixer is pushed or the filter whistling at high emphasis.',
+        title: 'Real parts, real quirks',
+        text: 'Transistors respond to temperature and small manufacturing differences. These quirks shape the sound, from warm mixer overdrive to a whistling filter at high resonance.',
       },
       {
-        title: 'Every voice is its own instrument',
-        text: 'Each voice draws its own component values, then is calibrated trimmer by trimmer, following the service manual, as a technician would. The Unit setting lets you play another example of the instrument.',
+        title: 'Every voice is unique',
+        text: 'Each voice gets its own component values and is calibrated using the service manual. The Unit setting lets you choose another example of the instrument.',
       },
       {
-        title: 'Drift that comes from physics',
-        text: 'The circuits warm up and cool down slightly over time, and the pitch drifts as a consequence, as on the original. The Drift setting goes from perfectly stable to a hot stage.',
+        title: 'Natural pitch drift',
+        text: 'The circuits warm and cool over time, causing small pitch changes, just like the original. Drift ranges from perfectly stable to a hot stage.',
       },
       {
-        title: 'Checked against the documentation',
-        text: 'The circuits are compared with ngspice, a circuit simulator used by electronics engineers, and every unit goes through the service manual’s own checks: tuning, ranges and levels.',
+        title: 'Checked against the manual',
+        text: 'The circuits are compared with ngspice, then each unit is checked against the service manual for tuning, ranges and levels.',
       },
       {
-        title: 'One precise instrument',
-        text: 'Mini Moop simulates revision 2 of the Model D’s oscillator board, the “old board” with a CA3046 transistor array (serial numbers 1237 to 10174).',
+        title: 'One specific Model D',
+        text: 'Mini Moop simulates revision 2 of the Model D oscillator board: the “old board” with a CA3046 transistor array (serial numbers 1237–10174).',
       },
     ],
     featuresTitle: 'On top of the original',

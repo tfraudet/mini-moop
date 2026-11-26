@@ -38,27 +38,27 @@ const fr: Dict = {
     cards: [
       {
         title: 'Le circuit, pas une recette',
-        text: 'Les oscillateurs, le fameux filtre en échelle, les enveloppes, l’amplificateur, le mixeur et la source de bruit sont décrits par leurs vrais composants : transistors, diodes, condensateurs et résistances, avec les valeurs du manuel de service de Moog.',
+        text: 'Chaque section, des oscillateurs au mixeur en passant par le filtre en échelle, utilise les composants indiqués dans le manuel de service Moog.',
       },
       {
-        title: 'De vrais composants, de vraies imperfections',
-        text: 'Un transistor n’est pas un interrupteur parfait : il dépend de sa température et de petites différences de fabrication. Ces imperfections font le caractère de l’instrument, comme la saturation chaleureuse quand on pousse le mixeur ou le sifflement du filtre à forte résonance.',
+        title: 'De vrais composants, avec leurs défauts',
+        text: 'Les transistors réagissent à la température et aux différences de fabrication. Ces variations façonnent le son : saturation chaleureuse du mixeur et sifflement du filtre à forte résonance.',
       },
       {
-        title: 'Chaque voix est un instrument',
-        text: 'Chaque voix tire ses propres valeurs de composants, puis elle est étalonnée réglage après réglage en suivant le manuel de service, comme un technicien le ferait sur les potentiomètres d’ajustage d’un vrai Minimoog. Le réglage Unit permet de jouer un autre exemplaire de l’instrument.',
+        title: 'Chaque voix est unique',
+        text: 'Chaque voix a ses propres valeurs de composants et est réglée selon le manuel de service. Le réglage Unit permet de choisir un autre exemplaire de l’instrument.',
       },
       {
-        title: 'Une dérive qui vient de la physique',
-        text: 'Les circuits chauffent et refroidissent légèrement au fil du temps, et la hauteur des notes dérive en conséquence, comme sur l’original. Le réglage Drift va de parfaitement stable à une scène surchauffée.',
+        title: 'La dérive naturelle des notes',
+        text: 'Les circuits chauffent et refroidissent, ce qui fait légèrement varier la hauteur des notes, comme sur l’original. Drift va d’un son stable à une dérive typique d’un instrument chaud sur scène.',
       },
       {
-        title: 'Vérifié face à la documentation',
-        text: 'Les circuits sont comparés à ngspice, un simulateur de circuits utilisé par les électroniciens, et chaque exemplaire passe les contrôles du manuel de service : accord, plages et niveaux.',
+        title: 'Vérifié avec le manuel',
+        text: 'Les circuits sont comparés avec ngspice, puis chaque exemplaire est vérifié selon le manuel de service : accord, plages et niveaux.',
       },
       {
-        title: 'Un instrument précis',
-        text: 'Mini Moop simule la révision 2 de la carte oscillateurs du Model D, l’« ancienne carte » avec un réseau de transistors CA3046 (numéros de série 1237 à 10174).',
+        title: 'Une version précise du Model D',
+        text: 'Mini Moop simule la révision 2 de la carte d’oscillateurs du Model D : l’« ancienne carte », équipée d’un réseau de transistors CA3046 (n° de série 1237 à 10174).',
       },
     ],
     featuresTitle: 'En plus de l’original',
