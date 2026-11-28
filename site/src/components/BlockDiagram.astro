@@ -1,0 +1,366 @@
+---
+// The Model D voice as a synth block diagram (SyntherJack conventions): audio
+// left to right, controls attached to the blocks they act on, sums where
+// voltages meet, "to / from" pills instead of long traces. Panel names stay in
+// English in both languages, as on the instrument.
+// Each block is a <g class="bd-block" data-block="…"> so it can later open
+// more information when clicked.
+import { t, type Lang } from '../i18n';
+import Sum from './block-diagram/Sum.astro';
+import Knob from './block-diagram/Knob.astro';
+import Switch from './block-diagram/Switch.astro';
+import Pill from './block-diagram/Pill.astro';
+import Wheel from './block-diagram/Wheel.astro';
+import NoteMark from './block-diagram/NoteMark.astro';
+import Selector from './block-diagram/Selector.astro';
+import Led from './block-diagram/Led.astro';
+
+interface Props { lang: Lang }
+const tr = t(Astro.props.lang).blockDiagram;
+const to = (x: string) => `${tr.to} ${x}`;
+const from = (x: string) => `${tr.from} ${x}`;
+
+// Waveform glyphs, 18 × 12, drawn from their top-left corner.
+const wave = {
+  triangle: 'M0 6L4.5 0L13.5 12L18 6',
+  shark: 'M0 12L6.5 0L9 12L15.5 0L18 12',
+  saw: 'M0 12L9 0V12L18 0V12',
+  reverseSaw: 'M0 0L9 12V0L18 12V0',
+  square: 'M0 12V0H9V12H18V0',
+  wide: 'M0 12V0H5.4V12H9V0H14.4V12H18',
+  narrow: 'M0 12V0H2V12H9V0H11V12H18',
+};
+const oscWaves = [wave.triangle, wave.shark, wave.saw, wave.square, wave.wide, wave.narrow];
+const osc3Waves = [wave.triangle, wave.reverseSaw, wave.saw, wave.square, wave.wide, wave.narrow];
+
+const OSC_X = 300, OSC_W = 160, OSC_H = 72;
+// Panel controls under each oscillator, in panel order; columns line up.
+const CTL_Y = 56;
+const ctl = { range: OSC_X + 30, frequency: OSC_X + 80, waveform: OSC_X + 130 };
+const oscs = [
+  { id: 'osc1', y: 115, title: 'OSCILLATOR 1', frequency: false, waves: oscWaves },
+  { id: 'osc2', y: 240, title: 'OSCILLATOR 2', frequency: true, waves: oscWaves },
+  { id: 'osc3', y: 365, title: 'OSCILLATOR 3', frequency: true, waves: osc3Waves },
+];
+// Mixer channel lines, top to bottom: OSC 1, OSC 2, OSC 3, NOISE, EXT.
+const channels = [115, 240, 365, 500, 625];
+const SIGMA_X = 640;
+
+const header = [
+  { label: 'CONTROLLERS', x1: 40, x2: 250 },
+  { label: 'OSCILLATOR BANK', x1: 300, x2: 460 },
+  { label: 'MIXER', x1: 490, x2: 668 },
+  { label: 'MODIFIERS', x1: 780, x2: 1210 },
+  { label: 'OUTPUT', x1: 1225, x2: 1450 },
+];
+
+const contours = [
+  { id: 'filter-contour', x: 790, title: 'FILTER CONTOUR' },
+  { id: 'loudness-contour', x: 1070, title: 'LOUDNESS CONTOUR' },
+];
+
+// Keyboard glyph: 14 white keys with the usual black-key pattern.
+const KEYS_X = 56, KEYS_Y = 640, KEY_W = 178 / 14;
+const blackKeys = [0, 1, 3, 4, 5, 7, 8, 10, 11, 12];
+---
+<section id="signal" class="section alt">
+  <div class="wrap">
+    <h2>{tr.title}</h2>
+    <p class="intro bd-intro">{tr.intro}</p>
+    <p class="bd-scroll-hint">{tr.scrollHint}</p>
+
+    <figure class="bd-figure">
+      <div class="bd-svg-wrap">
+        <svg class="bd-svg" viewBox="0 0 1460 880" role="img" aria-labelledby="bd-svg-title bd-svg-desc">
+          <title id="bd-svg-title">{tr.svgTitle}</title>
+          <desc id="bd-svg-desc">{tr.svgDescription}</desc>
+          <defs>
+            <marker id="bd-arrow-audio" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto">
+              <path class="bd-head" d="M0 0L11 5L0 10z" />
+            </marker>
+            <marker id="bd-arrow-cv" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="7" refX="8" refY="3.5" orient="auto">
+              <path class="bd-head" d="M0 0L8 3.5L0 7z" />
+            </marker>
+          </defs>
+
+          <rect class="bd-paper" width="1460" height="880" />
+          <rect class="bd-frame" x="10" y="10" width="1440" height="860" rx="4" />
+
+          {header.map((h) => (
+            <g class="bd-header">
+              <text x={h.x1} y="36">{h.label}</text>
+              <path d={`M${h.x1} 46H${h.x2}`} />
+            </g>
+          ))}
+
+          {/* ── Controllers: pitch line ─────────────────────────────── */}
+          <Knob x={195} y={170} label="TUNE" pos="above" />
+          <path class="bd-cv" d="M195 178V225" marker-end="url(#bd-arrow-cv)" />
+          <Wheel x={60} y={220} />
+          <text class="bd-ctl" x="70" y="278" text-anchor="middle">PITCH</text>
+          <path class="bd-cv" d="M80 240H180" marker-end="url(#bd-arrow-cv)" />
+          <Sum x={195} y={240} />
+          <path class="bd-cv" d="M208 240H255" />
+          <circle class="bd-dot" cx="255" cy="240" r="3.2" />
+          <path class="bd-cv" d="M255 240V115H298" marker-end="url(#bd-arrow-cv)" />
+          <path class="bd-cv" d="M255 240H298" marker-end="url(#bd-arrow-cv)" />
+          <path class="bd-cv" d="M255 240V365H262" />
+          <Switch x={262} y={365} len={28} label={['OSC. 3', 'CONTROL']} pos="below" />
+          <path class="bd-cv" d="M290 365H298" marker-end="url(#bd-arrow-cv)" />
+          <NoteMark x={276} y={410} n={1} />
+
+          <Sum x={195} y={365} />
+          <path class="bd-cv" d="M195 352V255" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={125} y={365} text={from('MOD.')} anchor="end" />
+          <path class="bd-cv" d="M125 365H135" />
+          <Switch x={135} y={365} len={28} label="OSC. MOD." pos="above" />
+          <NoteMark x={149} y={384} n={7} />
+          <path class="bd-cv" d="M163 365H180" marker-end="url(#bd-arrow-cv)" />
+
+          <path class="bd-cv" d="M195 440V380" marker-end="url(#bd-arrow-cv)" />
+          <circle class="bd-dot" cx="195" cy="415" r="3.2" />
+          <path class="bd-cv" d="M195 415H147" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={145} y={415} text={to('KBD CONTROL')} anchor="end" />
+
+          <g class="bd-block" data-block="glide">
+            <rect class="bd-box bd-tint-wood" x="140" y="440" width="110" height="55" rx="5" />
+            <text class="bd-title" x="195" y="463">GLIDE</text>
+            <text class="bd-sub" x="195" y="480">{tr.blocks.glide}</text>
+          </g>
+          <NoteMark x={237} y={454} n={6} />
+          <Knob x={62} y={467} label="GLIDE" pos="below" />
+          <path class="bd-cv" d="M70 467H92" />
+          <Switch x={92} y={467} len={28} label="GLIDE" pos="above" />
+          <path class="bd-cv" d="M120 467H138" marker-end="url(#bd-arrow-cv)" />
+
+          <path class="bd-cv" d="M195 590V497" marker-end="url(#bd-arrow-cv)" />
+          <g class="bd-block" data-block="keyboard">
+            <rect class="bd-box bd-tint-wood" x="40" y="590" width="210" height="100" rx="5" />
+            <text class="bd-title" x="145" y="611">KEYBOARD</text>
+            <text class="bd-sub" x="145" y="628">{tr.blocks.keyboard}</text>
+            <rect class="bd-key" x={KEYS_X} y={KEYS_Y} width={KEY_W * 14} height="38" />
+            {Array.from({ length: 13 }, (_, i) => (
+              <path class="bd-key-line" d={`M${KEYS_X + KEY_W * (i + 1)} ${KEYS_Y}V${KEYS_Y + 38}`} />
+            ))}
+            {blackKeys.map((i) => (
+              <rect class="bd-key-black" x={KEYS_X + KEY_W * (i + 1) - KEY_W * 0.32} y={KEYS_Y} width={KEY_W * 0.64} height="23" />
+            ))}
+          </g>
+
+          {/* ── Oscillator bank ─────────────────────────────────────── */}
+          {oscs.map((o) => (
+            <g class="bd-block" data-block={o.id}>
+              <rect class="bd-box bd-tint-osc" x={OSC_X} y={o.y - OSC_H / 2} width={OSC_W} height={OSC_H} rx="5" />
+              <text class="bd-title" x={OSC_X + OSC_W / 2} y={o.y - 17}>{o.title}</text>
+              {o.waves.map((d, i) => (
+                <path class="bd-wave" d={d} transform={`translate(${OSC_X + 11 + i * 24} ${o.y - 4})`} />
+              ))}
+            </g>
+          ))}
+          {oscs.map((o) => (
+            <g class="bd-osc-controls">
+              <Selector x={ctl.range} y={o.y + CTL_Y} label="RANGE" />
+              <path class="bd-cv" d={`M${ctl.range} ${o.y + CTL_Y - 8}V${o.y + OSC_H / 2 + 1}`} marker-end="url(#bd-arrow-cv)" />
+              {o.frequency && <Knob x={ctl.frequency} y={o.y + CTL_Y} r={7} label="FREQUENCY" pos="below" />}
+              {o.frequency && <path class="bd-cv" d={`M${ctl.frequency} ${o.y + CTL_Y - 8}V${o.y + OSC_H / 2 + 1}`} marker-end="url(#bd-arrow-cv)" />}
+              <Selector x={ctl.waveform} y={o.y + CTL_Y} label="WAVEFORM" />
+              <path class="bd-cv" d={`M${ctl.waveform} ${o.y + CTL_Y - 8}V${o.y + OSC_H / 2 + 1}`} marker-end="url(#bd-arrow-cv)" />
+            </g>
+          ))}
+
+          <g class="bd-block" data-block="noise">
+            <rect class="bd-box bd-tint-neutral" x={OSC_X} y="467" width={OSC_W} height="66" rx="5" />
+            <text class="bd-title" x="380" y="494">NOISE</text>
+            <text class="bd-sub" x="380" y="512">{tr.blocks.noise}</text>
+          </g>
+          <NoteMark x={445} y={482} n={2} />
+
+          <Pill x={380} y={625} text="EXT. INPUT" anchor="end" dark />
+          <circle class="bd-jack" cx="392" cy="625" r="6" />
+          <path class="bd-audio" d="M398 625H425" marker-end="url(#bd-arrow-audio)" />
+          <Sum x={440} y={625} />
+          <path class="bd-audio" d="M453 625H498" marker-end="url(#bd-arrow-audio)" />
+          <path class="bd-audio" d="M440 650V640" marker-end="url(#bd-arrow-audio)" />
+          <Switch x={440} y={650} len={28} vertical label="FEEDBACK" pos="left" />
+          <NoteMark x={372} y={665} n={5} />
+          <path class="bd-audio" d="M440 692V678" />
+          <Pill x={440} y={700} text={from('MAIN OUT')} />
+
+          {/* Modulation taps: OSC 3 output, and the noise's second colour. */}
+          <circle class="bd-dot bd-dot-audio" cx="480" cy="365" r="3.8" />
+          <path class="bd-cv" d="M480 365V420" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={480} y={430} text={to('MOD.')} />
+          <path class="bd-cv" d="M380 533V550" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={380} y={560} text={to('MOD.')} />
+
+          {/* ── Mixer ───────────────────────────────────────────────── */}
+          {channels.map((y, i) => (
+            <g class="bd-channel">
+              {i < 4 && <path class="bd-audio" d={`M${OSC_X + OSC_W} ${y}H498`} marker-end="url(#bd-arrow-audio)" />}
+              <polygon class="bd-amp" points={`500,${y - 17} 500,${y + 17} 536,${y}`} />
+              <Knob x={518} y={y + 32} label="VOLUME" pos="right" small />
+              <path class="bd-cv" d={`M518 ${y + 24}V${y + 10}`} marker-end="url(#bd-arrow-cv)" />
+              <path class="bd-audio" d={`M536 ${y}H560`} />
+              <Switch x={560} y={y} len={30} label="ON" pos="above" />
+              <path class="bd-audio" d={`M590 ${y}H${SIGMA_X - 2}`} marker-end="url(#bd-arrow-audio)" />
+            </g>
+          ))}
+          {/* OVERLOAD lamp: watches the external input pre-amplifier's output. */}
+          <circle class="bd-dot bd-dot-audio" cx="548" cy="625" r="3.8" />
+          <path class="bd-cv" d="M548 625V605" />
+          <Led x={548} y={605} colour="red" label="OVERLOAD" pos="left" />
+          <g class="bd-block" data-block="mixer">
+            <rect class="bd-box bd-tint-neutral" x={SIGMA_X} y="88" width="28" height="564" rx="6" />
+            <text class="bd-sigma" x={SIGMA_X + 14} y="374">Σ</text>
+            <text class="bd-title bd-vertical" transform={`translate(${SIGMA_X + 18} 250) rotate(-90)`}>MIXER</text>
+          </g>
+          <path class="bd-audio" d="M668 365H778" marker-end="url(#bd-arrow-audio)" />
+
+          {/* ── Modulation mix ──────────────────────────────────────── */}
+          <Pill x={455} y={745} text={from('OSC 3')} anchor="end" />
+          <path class="bd-cv" d="M455 745H478" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={455} y={785} text={from('NOISE')} anchor="end" />
+          <path class="bd-cv" d="M455 785H478" marker-end="url(#bd-arrow-cv)" />
+          <g class="bd-block" data-block="mod-mix">
+            <rect class="bd-box bd-tint-osc" x="480" y="725" width="110" height="80" rx="5" />
+            <text class="bd-title" x="535" y="745">MOD. MIX</text>
+            <text class="bd-ctl" x="488" y="779">OSC 3</text>
+            <text class="bd-ctl" x="582" y="779" text-anchor="end">NOISE</text>
+          </g>
+          <Knob x={535} y={776} r={7} />
+          <path class="bd-cv" d="M590 765H608" marker-end="url(#bd-arrow-cv)" />
+          <polygon class="bd-amp" points="610,745 610,785 650,765" />
+          <Wheel x={615} y={688} />
+          <text class="bd-ctl" x="625" y="680" text-anchor="middle">MOD. WHEEL</text>
+          <NoteMark x={668} y={677} n={4} />
+          <path class="bd-cv" d="M625 728V750" marker-end="url(#bd-arrow-cv)" />
+          <path class="bd-cv" d="M650 765H665" />
+          <circle class="bd-dot" cx="665" cy="765" r="3.2" />
+          <path class="bd-cv" d="M665 765H678" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={680} y={765} text={to('FILTER MOD.')} anchor="start" />
+          <path class="bd-cv" d="M665 765V800H678" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={680} y={800} text={to('OSC. MOD.')} anchor="start" />
+
+          {/* ── Modifiers: filter ───────────────────────────────────── */}
+          <Knob x={860} y={272} label="EMPHASIS" pos="above" />
+          <path class="bd-cv" d="M860 280V308" marker-end="url(#bd-arrow-cv)" />
+          <g class="bd-block" data-block="vcf">
+            <rect class="bd-box bd-tint-vcf" x="780" y="310" width="160" height="110" rx="5" />
+            <text class="bd-title" x="860" y="334">VC LPF</text>
+            <path class="bd-response" d="M818 362H868C884 362 888 350 893 350C899 350 900 390 904 398" />
+            <path class="bd-axis" d="M816 400H906M816 400V350" />
+            <text class="bd-sub" x="860" y="412">{tr.blocks.vcf}</text>
+          </g>
+
+          <Sum x={860} y={490} />
+          <path class="bd-cv" d="M860 477V422" marker-end="url(#bd-arrow-cv)" />
+          <Knob x={805} y={490} label="CUTOFF" pos="below" />
+          <path class="bd-cv" d="M813 490H845" marker-end="url(#bd-arrow-cv)" />
+          <polygon class="bd-amp" points="842,557 878,557 860,522" />
+          <path class="bd-cv" d="M860 522V505" marker-end="url(#bd-arrow-cv)" />
+          <Knob x={815} y={540} label={['AMOUNT OF', 'CONTOUR']} pos="below" small />
+          <path class="bd-cv" d="M823 540H849" marker-end="url(#bd-arrow-cv)" />
+          <path class="bd-cv" d="M860 610V559" marker-end="url(#bd-arrow-cv)" />
+
+          <Sum x={950} y={490} />
+          <path class="bd-cv" d="M937 490H875" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={1015} y={490} text={from('KBD')} anchor="start" />
+          <path class="bd-cv" d="M1015 490H1005" />
+          <Switch x={977} y={490} len={28} label="KEYBOARD CONTROL 1 · 2" pos="above" />
+          <path class="bd-cv" d="M977 490H965" marker-end="url(#bd-arrow-cv)" />
+          <Pill x={950} y={568} text={from('MOD.')} />
+          <path class="bd-cv" d="M950 560V543" />
+          <Switch x={950} y={515} len={28} vertical label="FILTER MOD." pos="right" />
+          <path class="bd-cv" d="M950 515V505" marker-end="url(#bd-arrow-cv)" />
+
+          {/* ── Contours and gate ───────────────────────────────────── */}
+          {contours.map((c) => (
+            <g class="bd-block" data-block={c.id}>
+              <rect class="bd-box bd-tint-neutral" x={c.x} y="610" width="140" height="90" rx="5" />
+              <text class="bd-title" x={c.x + 70} y="632">{c.title}</text>
+              {['ATTACK', 'DECAY', 'SUSTAIN'].map((label, i) => (
+                <Knob x={c.x + 30 + i * 40} y={656} r={7} label={label} pos="below" small />
+              ))}
+            </g>
+          ))}
+          {/* DECAY: one panel switch acting on the release of both contours. */}
+          <Switch x={1000} y={680} len={28} vertical label="DECAY" pos="right" />
+          <path class="bd-cv" d="M1000 680V655" />
+          <circle class="bd-dot" cx="1000" cy="655" r="3.2" />
+          <path class="bd-cv" d="M1000 655H932" marker-end="url(#bd-arrow-cv)" />
+          <path class="bd-cv" d="M1000 655H1068" marker-end="url(#bd-arrow-cv)" />
+          <NoteMark x={1050} y={694} n={3} />
+          <path class="bd-gate" d="M250 665H270V845H1140V702" marker-end="url(#bd-arrow-cv)" />
+          <path class="bd-gate" d="M860 845V702" marker-end="url(#bd-arrow-cv)" />
+          <circle class="bd-dot" cx="860" cy="845" r="3.2" />
+          <text class="bd-ctl" x="282" y="838">GATE · TRIGGER</text>
+
+          {/* ── VCA and output ──────────────────────────────────────── */}
+          <path class="bd-audio" d="M940 365H1088" marker-end="url(#bd-arrow-audio)" />
+          <g class="bd-block" data-block="a440">
+            <rect class="bd-box bd-tint-neutral" x="1100" y="205" width="80" height="45" rx="5" />
+            <text class="bd-title" x="1140" y="225">A-440</text>
+            <text class="bd-sub" x="1140" y="240">{tr.blocks.a440}</text>
+          </g>
+          <path class="bd-audio" d="M1140 250V262" />
+          <Switch x={1140} y={262} len={28} vertical label="ON" pos="right" />
+          <path class="bd-audio" d="M1140 290V318" marker-end="url(#bd-arrow-audio)" />
+          <g class="bd-block" data-block="vca">
+            <rect class="bd-box bd-tint-neutral" x="1090" y="320" width="100" height="90" rx="5" />
+            <text class="bd-title" x="1140" y="362">VCA</text>
+            <text class="bd-sub" x="1140" y="379">{tr.blocks.vca}</text>
+          </g>
+          <path class="bd-cv" d="M1140 610V412" marker-end="url(#bd-arrow-cv)" />
+
+          <g class="bd-block" data-block="output">
+            <path class="bd-audio" d="M1190 365H1223" marker-end="url(#bd-arrow-audio)" />
+            <polygon class="bd-amp" points="1225,347 1225,383 1261,365" />
+            <Knob x={1243} y={400} label="VOLUME" pos="below" />
+            <path class="bd-cv" d="M1243 392V376" marker-end="url(#bd-arrow-cv)" />
+            <path class="bd-audio" d="M1261 365H1285" />
+            <Switch x={1285} y={365} len={30} label="MAIN OUTPUT" pos="above" />
+            <path class="bd-audio" d="M1315 365H1335" />
+            <circle class="bd-dot bd-dot-audio" cx="1335" cy="365" r="3.8" />
+            <path class="bd-audio" d="M1335 365H1354" marker-end="url(#bd-arrow-audio)" />
+            <path class="bd-cv" d="M1335 365V340" />
+            <Led x={1335} y={340} colour="green" label={tr.blocks.mainLamp} />
+            <circle class="bd-jack" cx="1361" cy="365" r="6" />
+            <Pill x={1373} y={365} text="MAIN OUT" anchor="start" dark />
+            <path class="bd-audio" d="M1335 365V440" marker-end="url(#bd-arrow-audio)" />
+            <Pill x={1335} y={450} text={to('FEEDBACK')} />
+          </g>
+
+          {/* ── Title block and legend ──────────────────────────────── */}
+          <g class="bd-legend">
+            <rect class="bd-legend-box" x="1250" y="590" width="196" height="264" rx="4" />
+            <text class="bd-legend-title" x="1264" y="615">MINI MOOP · MODEL D</text>
+            <text class="bd-sub bd-legend-sub" x="1264" y="632">{tr.sheetSubtitle}</text>
+            <path class="bd-legend-rule" d="M1250 644H1446" />
+            <path class="bd-audio" d="M1264 666H1300" marker-end="url(#bd-arrow-audio)" />
+            <text class="bd-legend-text" x="1312" y="669">{tr.legend.audio}</text>
+            <path class="bd-cv" d="M1264 690H1300" marker-end="url(#bd-arrow-cv)" />
+            <text class="bd-legend-text" x="1312" y="693">{tr.legend.cv}</text>
+            <path class="bd-gate" d="M1264 714H1300" marker-end="url(#bd-arrow-cv)" />
+            <text class="bd-legend-text" x="1312" y="717">{tr.legend.gate}</text>
+            <Knob x={1282} y={738} r={7} />
+            <text class="bd-legend-text" x="1312" y="741">{tr.legend.knob}</text>
+            <Switch x={1268} y={764} len={28} />
+            <text class="bd-legend-text" x="1312" y="767">{tr.legend.switch}</text>
+            <Sum x={1282} y={788} r={9} />
+            <text class="bd-legend-text" x="1312" y="791">{tr.legend.sum}</text>
+            <Selector x={1282} y={813} />
+            <text class="bd-legend-text" x="1312" y="816">{tr.legend.selector}</text>
+            <Led x={1282} y={843} />
+            <text class="bd-legend-text" x="1312" y="840">{tr.legend.lamp}</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption class="bd-notes">
+        <ol>
+          {tr.notes.map((note) => <li>{note}</li>)}
+        </ol>
+        <p>{tr.caption}</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
