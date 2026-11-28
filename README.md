@@ -2,7 +2,7 @@
 
 Mini Moop is a synthesizer plugin that simulates the Minimoog Model D at the level of its electronic components. It is available as a VST® 3 plugin, an AU (Audio Unit) plugin and a standalone application. On top of the original monophonic instrument, it adds an optional polyphonic mode.
 
-**Website, downloads and sound samples: https://tfraudet.github.io/mini-moop/** 
+**[Downloads and sound samples](https://tfraudet.github.io/mini-moop/)**
 
 ![The Mini Moop panel, Classic theme](site/src/assets/panel-classic.jpg)
 
