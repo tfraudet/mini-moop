@@ -1,0 +1,21 @@
+---
+// A panel lamp, drawn as SyntherJack's LED symbol: a small circle with three
+// light rays above it. (x, y) is where the wire meets the bottom of the circle.
+// The fill is the lens colour of the lamp on the panel.
+type Pos = 'left' | 'right';
+interface Props { x: number; y: number; colour?: 'red' | 'green'; label?: string; pos?: Pos }
+const { x, y, colour = 'red', label, pos = 'right' } = Astro.props;
+const r = 4.5;
+const cy = y - r;
+const rays = [-90, -140, -40].map((deg) => {
+  const a = (deg * Math.PI) / 180;
+  return `M${x + Math.cos(a) * (r + 2.5)} ${cy + Math.sin(a) * (r + 2.5)}L${x + Math.cos(a) * (r + 6)} ${cy + Math.sin(a) * (r + 6)}`;
+}).join('');
+---
+<g class:list={['bd-led', `bd-led-${colour}`]}>
+  <circle cx={x} cy={cy} r={r} />
+  <path class="bd-led-ray" d={rays} />
+  {label && (
+    <text class="bd-ctl" x={pos === 'left' ? x - 12 : x + 12} y={cy + 3} text-anchor={pos === 'left' ? 'end' : 'start'}>{label}</text>
+  )}
+</g>

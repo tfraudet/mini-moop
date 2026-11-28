@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
+import BlockDiagram from './BlockDiagram.astro';
 import HowItWorks from './HowItWorks.astro';
 import Listen from './Listen.astro';
 import Download from './Download.astro';
@@ -11,6 +12,7 @@ const { lang } = Astro.props;
 ---
 <Base lang={lang}>
   <Hero lang={lang} />
+  <BlockDiagram lang={lang} />
   <HowItWorks lang={lang} />
   <Listen lang={lang} />
   <Download lang={lang} />

@@ -1,0 +1,29 @@
+---
+// A panel switch drawn inline on a line: two terminals and an open lever.
+// Horizontal switches run from x to x + len; vertical ones from y to y + len,
+// pivoting on the bottom terminal (the signal flows upward).
+type Pos = 'above' | 'below' | 'left' | 'right';
+interface Props { x: number; y: number; len?: number; vertical?: boolean; label?: string | string[]; pos?: Pos }
+const { x, y, len = 28, vertical = false, label, pos = vertical ? 'right' : 'above' } = Astro.props;
+const lines = label === undefined ? [] : Array.isArray(label) ? label : [label];
+const lh = 9;
+const ends = vertical ? [[x, y], [x, y + len]] : [[x, y], [x + len, y]];
+const lever = vertical
+  ? `M${x} ${y + len}L${x + 9} ${y + 4}`
+  : `M${x} ${y}L${x + len - 4} ${y - 9}`;
+const cx = vertical ? x : x + len / 2;
+const cy = vertical ? y + len / 2 : y;
+const anchor = pos === 'left' ? 'end' : pos === 'right' ? 'start' : 'middle';
+const lx = pos === 'left' ? cx - 8 : pos === 'right' ? cx + 14 : cx;
+const firstY =
+  pos === 'above' ? cy - 14 - (lines.length - 1) * lh
+  : pos === 'below' ? cy + 15
+  : cy + 3 - ((lines.length - 1) * lh) / 2;
+---
+<g class="bd-switch">
+  <path d={lever} />
+  {ends.map(([ex, ey]) => <circle cx={ex} cy={ey} r="2.6" />)}
+  {lines.map((line, i) => (
+    <text class="bd-ctl" x={lx} y={firstY + i * lh} text-anchor={anchor}>{line}</text>
+  ))}
+</g>

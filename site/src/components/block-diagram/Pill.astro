@@ -1,0 +1,13 @@
+---
+// A "to X" / "from X" label that replaces a long trace, or (dark) a jack name.
+// The width follows the text, so anchor it on the wire end: it grows away from it.
+interface Props { x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end'; dark?: boolean }
+const { x, y, text, anchor = 'middle', dark = false } = Astro.props;
+const h = 16;
+const w = Math.round(text.length * 5.3 + 16);
+const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+---
+<g class:list={['bd-pill', { 'bd-pill-dark': dark }]}>
+  <rect x={left} y={y - h / 2} width={w} height={h} rx={h / 2} />
+  <text x={left + w / 2} y={y + 3.2} text-anchor="middle">{text}</text>
+</g>
