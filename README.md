@@ -147,6 +147,24 @@ Format (values in parameter units, keyed by parameter ID; a parameter that is no
 
 Rocker switches are two-state choice parameters (Off/On) rather than boolean parameters, so they survive a host state save and restore unchanged (required to pass pluginval).
 
+### Importing sounds from other Minimoog plugins
+
+The `tools/` folder has interoperability tools for people who own other Minimoog plugins. Each tool reads the presets of your own installation, converts them into a Mini Moop bank, and writes it as a JSON file. You then add that file with **Import** on the Sound Banks screen. Mini Moop does not ship any third-party sounds. You need your own licensed copy of the plugin, and the converted bank is for your own use.
+
+| Plugin | Command | Default source | Default output |
+|---|---|---|---|
+| Arturia Mini V4 | `python3 tools/convert_arturia_mini_v4.py [library] [output]` | `/Library/Arturia/Presets/Mini V4` | `arturia-mini-v4-export.json` |
+| Cherry Audio Miniverse | `python3 tools/convert_miniverse.py [library] [output]` | `~/Library/Application Support/CherryAudio/Minimode/Factory Presets/Miniverse Presets` | `miniverse-export.json` |
+| Idle Foundry CA-72 | `python3 tools/convert_ca72.py [source] [output]` | `presets.toml` on GitHub (local file or URL accepted) | `ca-72-export.json` |
+
+The tools need only Python 3, with no extra packages. The plugins all model the same instrument, so each panel control is converted into Mini Moop's units, such as pot positions, semitones and the switches. Controls that Mini Moop does not have are dropped:
+
+- **Arturia Mini V4**: effects, arpeggiator, LFO and modulation matrix.
+- **Miniverse**: MIDI learn, MPE settings and the limiter. Each sub-folder becomes a category.
+- **CA-72**: LFOs, arpeggiator, macros, drive and continuous waveforms. Each preset's first tag becomes its category.
+
+Some units are not documented by the vendors, for example Miniverse's contour times and glide, or Arturia's filter modulation and glide switches. These are estimated, so a converted sound can need small adjustments by ear.
+
 ## References
 
 * Moog Music, Minimoog Service Manual (Model 204D):
