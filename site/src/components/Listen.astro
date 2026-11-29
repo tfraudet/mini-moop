@@ -42,7 +42,7 @@ const waveformBars = 56;
                   <span class="sample-error" role="status" hidden>{tr.playError}</span>
                   <span class="sample-error waveform-error" role="status" hidden>{tr.waveformError}</span>
                 </div>
-                <audio preload="metadata" src={`${base}audio/${s.file}`}></audio>
+                <audio preload="metadata" src={`${base}audio/${s.file}`} data-preset={s.preset}></audio>
               </div>
             )
             : <p class="soon">{tr.soon}</p>}
@@ -138,6 +138,10 @@ const waveformBars = 56;
     audio.addEventListener('play', () => {
       error.hidden = true;
       for (const other of players) if (other !== audio) other.pause();
+      if (audio.currentTime === 0) {
+        (window as { umami?: { track: (event: string, data?: object) => void } })
+          .umami?.track('play-sample', { preset: audio.dataset.preset });
+      }
       player.classList.add('is-playing');
       playButton.setAttribute('aria-label', pauseLabel);
     });

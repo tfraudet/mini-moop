@@ -14,6 +14,8 @@ const other = otherLang(lang);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const ogImage = await getImage({ src: panel, width: 1200, format: 'jpg' });
 const ogUrl = new URL(ogImage.src, Astro.site).href;
+// Set by .github/workflows/pages.yml from the UMAMI_WEBSITE_ID repository variable; no tracking when unset
+const umamiWebsiteId = import.meta.env.PROD ? import.meta.env.UMAMI_WEBSITE_ID : undefined;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -34,6 +36,23 @@ const ogUrl = new URL(ogImage.src, Astro.site).href;
     <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="dark" />
+    {umamiWebsiteId && (
+      <>
+        {/* The Umami website ID can be shared with other sites: tag every hit as Mini Moop */}
+        <script is:inline define:vars={{ lang }}>
+          window.umamiConfig = {
+            beforeSend: (type, payload) => ({
+              ...payload,
+              data: { ...payload.data, site: 'mini-moop', lang },
+            }),
+          };
+        </script>
+        <script is:inline defer src="https://cloud.umami.is/script.js"
+                data-website-id={umamiWebsiteId}
+                data-domains={new URL(Astro.site!).hostname}
+                data-tag="mini-moop"></script>
+      </>
+    )}
   </head>
   <body>
     <header class="site-header">
