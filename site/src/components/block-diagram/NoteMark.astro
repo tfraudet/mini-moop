@@ -1,0 +1,9 @@
+---
+// A numbered marker that points to a note under the diagram.
+interface Props { x: number; y: number; n: number }
+const { x, y, n } = Astro.props;
+---
+<g class="bd-note-mark" aria-hidden="true">
+  <circle cx={x} cy={y} r="6.5" />
+  <text x={x} y={y + 3} text-anchor="middle">{n}</text>
+</g>

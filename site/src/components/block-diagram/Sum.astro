@@ -1,0 +1,12 @@
+---
+// A summing (or multiplying) junction: where control voltages meet.
+interface Props { x: number; y: number; r?: number; op?: '+' | '×' }
+const { x, y, r = 13, op = '+' } = Astro.props;
+const k = r * 0.5;
+---
+<g class="bd-sum">
+  <circle cx={x} cy={y} r={r} />
+  {op === '+'
+    ? <path d={`M${x - k} ${y}H${x + k}M${x} ${y - k}V${y + k}`} />
+    : <path d={`M${x - k * 0.75} ${y - k * 0.75}L${x + k * 0.75} ${y + k * 0.75}M${x + k * 0.75} ${y - k * 0.75}L${x - k * 0.75} ${y + k * 0.75}`} />}
+</g>

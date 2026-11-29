@@ -1,7 +1,7 @@
 ---
 import { fill, t, type Lang } from '../i18n';
 import { platforms, getLatestRelease } from '../lib/release';
-import FormatIcon from './FormatIcon.astro';
+import PlatformIcon from './PlatformIcon.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,6 +10,15 @@ const release = await getLatestRelease();
 const date = release.date
   ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(release.date)
   : '';
+const installPathPattern =
+  /(\/Applications|~\/Library\/Audio\/Plug-Ins\/(?:VST3|Components)|C:\\Program Files\\Common Files\\VST3)/g;
+const installPathToken =
+  /^(?:\/Applications|~\/Library\/Audio\/Plug-Ins\/(?:VST3|Components)|C:\\Program Files\\Common Files\\VST3)$/;
+const formatInstallText = (text: string) =>
+  text.split(installPathPattern).map((part) => ({
+    text: part,
+    isPath: installPathToken.test(part),
+  }));
 const quarantine = [
   'xattr -dr com.apple.quarantine "/Applications/Mini Moop.app"',
   'xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Mini Moop.vst3"',
@@ -28,9 +37,14 @@ const quarantine = [
 
     <div class="formats">
       {platforms.map((platform) => (
-        <a class="format" href={release.links[platform] ?? release.url} rel="noopener">
+        <a class="format" href={release.links[platform] ?? release.url} rel="noopener"
+           data-umami-event={release.links[platform] ? 'download' : 'download-pending'}
+           data-umami-event-platform={platform}
+           data-umami-event-version={release.version ?? 'none'}>
           <span class="format-head" aria-hidden="true">
-            <FormatIcon format="app" />
+            <span class:list={['platform-mark', `platform-mark-${platform}`]}>
+              <PlatformIcon platform={platform} />
+            </span>
             <span class="format-glyph">{platform === 'macos' ? 'UNIVERSAL' : 'X64'}</span>
           </span>
           <span class="format-name">{tr.platforms[platform].name}</span>
@@ -48,7 +62,11 @@ const quarantine = [
       {platforms.map((platform) => (
         <div>
           <h3>{tr.platforms[platform].name}</h3>
-          <p>{tr.platforms[platform].install}</p>
+          <p>
+            {formatInstallText(tr.platforms[platform].install).map((part) =>
+              part.isPath ? <code>{part.text}</code> : part.text
+            )}
+          </p>
         </div>
       ))}
     </div>
@@ -58,7 +76,7 @@ const quarantine = [
       <p>{tr.quarantineText}</p>
       <div class="code">
         <pre><code>{quarantine}</code></pre>
-        <button type="button" class="copy" data-copied={tr.copied}>{tr.copy}</button>
+        <button type="button" class="copy" data-copied={tr.copied} data-umami-event="copy-quarantine">{tr.copy}</button>
       </div>
     </div>
 
