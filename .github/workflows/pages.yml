@@ -59,9 +59,12 @@ jobs:
         run: npm ci
 
       - name: Build
-        # The token lifts the API rate limit for reading the latest release
+        # The token lifts the API rate limit for reading the latest release.
+        # UMAMI_WEBSITE_ID (Settings > Secrets and variables > Actions > Variables)
+        # enables the Umami analytics script; without it the site has no tracking.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
         run: npm run build
 
       - uses: actions/upload-pages-artifact@v5

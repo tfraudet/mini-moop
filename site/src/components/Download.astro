@@ -37,7 +37,10 @@ const quarantine = [
 
     <div class="formats">
       {platforms.map((platform) => (
-        <a class="format" href={release.links[platform] ?? release.url} rel="noopener">
+        <a class="format" href={release.links[platform] ?? release.url} rel="noopener"
+           data-umami-event={release.links[platform] ? 'download' : 'download-pending'}
+           data-umami-event-platform={platform}
+           data-umami-event-version={release.version ?? 'none'}>
           <span class="format-head" aria-hidden="true">
             <span class:list={['platform-mark', `platform-mark-${platform}`]}>
               <PlatformIcon platform={platform} />
@@ -73,7 +76,7 @@ const quarantine = [
       <p>{tr.quarantineText}</p>
       <div class="code">
         <pre><code>{quarantine}</code></pre>
-        <button type="button" class="copy" data-copied={tr.copied}>{tr.copy}</button>
+        <button type="button" class="copy" data-copied={tr.copied} data-umami-event="copy-quarantine">{tr.copy}</button>
       </div>
     </div>
 
