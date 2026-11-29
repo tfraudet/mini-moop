@@ -155,6 +155,7 @@ Rocker switches are two-state choice parameters (Off/On) rather than boolean par
 * [R. J. Folkman, The minimoog Model D Technical Service Manual](https://archive.org/details/moog_MINIMOOG-D_SERVICE_MANUAL/mode/2up)
 * [Moog Music, A Guide to the Operation of the Mini Moog Model D, the original owner's manual](https://archive.org/details/synthmanual-moog-minimoog-owners-manual)
 * [the reissue's Minimoog Model D Manual](https://cdn.inmusicbrands.com/Moog/Model%20D/Minimoog_Model_D_Manual.pdf)
+* [Synth block diagrams](https://syntherjack.net/synth-block-diagram-guidelines/)
 
 ## License
 
