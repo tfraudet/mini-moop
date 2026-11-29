@@ -1,0 +1,10 @@
+---
+// A performance wheel (PITCH, MOD.), seen edge-on.
+interface Props { x: number; y: number; w?: number; h?: number }
+const { x, y, w = 20, h = 40 } = Astro.props;
+const ridges = Array.from({ length: Math.floor(h / 6) - 1 }, (_, i) => y + 6 + i * 6);
+---
+<g class="bd-wheel">
+  <rect x={x} y={y} width={w} height={h} rx="5" />
+  {ridges.map((ry) => <path d={`M${x + 4} ${ry}H${x + w - 4}`} />)}
+</g>

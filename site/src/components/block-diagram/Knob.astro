@@ -1,0 +1,23 @@
+---
+// A panel knob attached to a block: circle with a pointer, and its panel name.
+type Pos = 'above' | 'below' | 'left' | 'right';
+interface Props { x: number; y: number; r?: number; label?: string | string[]; pos?: Pos; small?: boolean }
+const { x, y, r = 8, label, pos = 'above', small = false } = Astro.props;
+const lines = label === undefined ? [] : Array.isArray(label) ? label : [label];
+const lh = small ? 8.5 : 10;
+const gap = 5;
+const anchor = pos === 'left' ? 'end' : pos === 'right' ? 'start' : 'middle';
+const lx = pos === 'left' ? x - r - gap : pos === 'right' ? x + r + gap : x;
+const firstY =
+  pos === 'above' ? y - r - gap - (lines.length - 1) * lh
+  : pos === 'below' ? y + r + gap + lh - 2
+  : y + 3 - ((lines.length - 1) * lh) / 2;
+const a = (-50 * Math.PI) / 180;
+---
+<g class="bd-knob">
+  <circle cx={x} cy={y} r={r} />
+  <path d={`M${x} ${y}L${x + Math.cos(a) * r * 0.85} ${y + Math.sin(a) * r * 0.85}`} />
+  {lines.map((line, i) => (
+    <text class:list={['bd-ctl', { 'bd-ctl-small': small }]} x={lx} y={firstY + i * lh} text-anchor={anchor}>{line}</text>
+  ))}
+</g>

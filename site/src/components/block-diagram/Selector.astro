@@ -1,0 +1,20 @@
+---
+// A rotary selector (RANGE, WAVEFORM): a knob with a dot for each position.
+type Pos = 'above' | 'below' | 'left' | 'right';
+interface Props { x: number; y: number; r?: number; positions?: number; label?: string; pos?: Pos }
+const { x, y, r = 7, positions = 6, label, pos = 'below' } = Astro.props;
+// Positions spread over 240°, from lower left to lower right through the top.
+const angle = (i: number) => ((150 + (240 * i) / (positions - 1)) * Math.PI) / 180;
+const dots = Array.from({ length: positions }, (_, i) => [x + Math.cos(angle(i)) * (r + 3.6), y + Math.sin(angle(i)) * (r + 3.6)]);
+const a = angle(1);
+---
+<g class="bd-selector">
+  {dots.map(([dx, dy]) => <circle class="bd-selector-dot" cx={dx} cy={dy} r="0.9" />)}
+  <circle cx={x} cy={y} r={r} />
+  <path d={`M${x} ${y}L${x + Math.cos(a) * r * 0.85} ${y + Math.sin(a) * r * 0.85}`} />
+  {label && (
+    <text class="bd-ctl" x={pos === 'left' ? x - r - 7 : pos === 'right' ? x + r + 7 : x}
+      y={pos === 'above' ? y - r - 7 : pos === 'below' ? y + r + 13 : y + 3}
+      text-anchor={pos === 'left' ? 'end' : pos === 'right' ? 'start' : 'middle'}>{label}</text>
+  )}
+</g>
