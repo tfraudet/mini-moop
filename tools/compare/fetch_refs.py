@@ -39,7 +39,9 @@ RANGES = ["sawtooth-32ft", "sawtooth-16ft", "sawtooth-8ft", "sawtooth-4ft", "saw
 # filter takes: the knobs named by the take (CUTOFF 0 on the -5..+5 dial = 5 here);
 # the emphasis takes are at CUTOFF 0, as CA-72's fitted 0.07..0.1 suggests
 FILTERS = {"filter-cutoff-0": {"cutoff": 5.0, "emphasis": 0.0}, "filter-cutoff-minus-2": {"cutoff": 3.0, "emphasis": 0.0},
-           "filter-emphasis-4": {"cutoff": 5.0, "emphasis": 4.0}, "filter-emphasis-8": {"cutoff": 5.0, "emphasis": 8.0}}
+           "filter-emphasis-4": {"cutoff": 5.0, "emphasis": 4.0}, "filter-emphasis-8": {"cutoff": 5.0, "emphasis": 8.0},
+           # KEYBOARD CONTROL 1 and 2 on; the photo shows CUTOFF 0, EMPHASIS 0
+           "keyboard-tracking": {"cutoff": 5.0, "emphasis": 0.0}}
 DEFAULT_SLUGS = WAVES + RANGES + list(FILTERS)
 
 # CA-72 settings.toml key -> (Mini Moop preset key, conversion)
