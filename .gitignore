@@ -5,3 +5,9 @@ spikes/
 *.wav
 doc/
 tools/spice/*.dat
+
+# tools/compare
+tools/compare/.venv/
+tools/compare/refs/
+__pycache__/
+*.flac

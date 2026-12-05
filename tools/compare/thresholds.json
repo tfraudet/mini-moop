@@ -1,0 +1,39 @@
+{
+  "_comment": "Gaps are VST minus reference. A value within 'ok' is OK, within 'watch' is to watch, beyond is KO. Harmonics weaker than min_level_db (re H1) in the reference are shown but not judged: their level is better judged by even_odd_db. A reference with more than inharmonic_limit_db of its energy between the harmonics (e.g. a self-oscillating filter) is not judged on its harmonics: only the frequency of its strongest inharmonic component is.",
+  "harmonics": [
+    {
+      "from": 2,
+      "to": 10,
+      "ok": 1.0,
+      "watch": 3.0
+    },
+    {
+      "from": 11,
+      "to": 30,
+      "ok": 2.0,
+      "watch": 6.0
+    }
+  ],
+  "min_level_db": -40.0,
+  "octave_bands": {
+    "ok": 1.0,
+    "watch": 3.0
+  },
+  "slope_db_per_oct": {
+    "ok": 0.5,
+    "watch": 1.5
+  },
+  "centroid_percent": {
+    "ok": 3.0,
+    "watch": 10.0
+  },
+  "even_odd_db": {
+    "ok": 3.0,
+    "watch": 6.0
+  },
+  "inharmonic_limit_db": -20.0,
+  "inharmonic_peak_cents": {
+    "ok": 50.0,
+    "watch": 200.0
+  }
+}

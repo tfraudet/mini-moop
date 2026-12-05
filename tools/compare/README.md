@@ -1,0 +1,93 @@
+# Hardware comparison
+
+Measures how far Mini Moop is from recordings of a Model D on simple patches
+(v1: one oscillator, held note). The C++ renderer `MiniMoopRender` plays the
+patch. The Python scripts measure both sounds, compare them and write an
+HTML report.
+
+## Setup
+
+```sh
+cmake --build build/release --target MiniMoopRender
+uv venv --python 3.12 tools/compare/.venv
+uv pip install --python tools/compare/.venv/bin/python -r tools/compare/requirements.txt
+```
+
+Use `tools/compare/.venv/bin/python` to run the scripts below.
+
+## Run
+
+```sh
+python tools/compare/fetch_refs.py ca72     # downloads the CA-72 references into build/refs
+python tools/compare/compare.py             # every refs/*.json; or name sidecars
+open build/compare/index.html
+python tools/compare/selftest.py            # checks the tool itself
+```
+
+`compare.py` writes these files:
+
+- `build/compare/<name>.html` for each sample. It has A/B listening with matched levels (A / B / space keys), the spectra, the gaps for each harmonic, the octave bands, the averaged period, and the level and pitch over time.
+- `build/compare/index.html`, a summary with the verdicts.
+- `refs/<name>.measured.json`, the reference's measurements (no audio). These files can be committed and can later drive regression tests.
+
+## Sidecar (`refs/<name>.json`)
+
+```json
+{
+  "name": "my-saw",
+  "audio": "mine/saw-A2.wav",
+  "description": "Model D #1234, osc 1 saw 8', filter open",
+  "source": "where it comes from",
+  "license": "what it allows",
+  "note": 45,
+  "values": { "osc1Wave": 2, "osc1Range": 3, "osc1Vol": 8, "osc2On": 0, "osc3On": 0,
+              "cutoff": 10, "emphasis": 0, "contourAmt": 0, "kbd1": 0, "kbd2": 0,
+              "lSustain": 10, "volume": 8 },
+  "unknown": []
+}
+```
+
+- `audio` is looked up in `--samples`, then `$MINIMOOP_REF_DIR`, then `build/refs`, and finally next to the sidecar. **Audio is never committed:** it is ignored by git, and commercial samples cannot be redistributed.
+- `values` uses the preset keys and units of `presets/Factory.json`, with 0–10 dials. `cutoff` 10 is +5 on the panel and fully open. Every parameter not listed keeps the plug-in's **parameter default**, which is not the Init program: give at least the contour, keyboard control and volume, as in the example above.
+- `note` is optional. The renderer finds the note and TUNE that play the measured f0, to within 0.5 cent.
+- `unknown` lists the settings to estimate for samples whose patch is not documented, such as commercial packs:
+  - Continuous dials (`cutoff`, `emphasis`, `osc1Vol`…) and waveforms (`osc1Wave`) can be estimated.
+  - RANGE and TUNE cannot: the pitch does not tell them apart.
+  - The fit only uses the **calibration harmonics**. These are every other judged harmonic of the reference, ranked by harmonic number (H2, H4, H7…). They are shown in purple and are not judged. The others are left to judge the model.
+  - A fixed low band (H2–H6) would not work: below the cutoff, it carries no information about the filter.
+  - Limit: when the cutoff is unknown, a slightly different cutoff can absorb a smooth tilt in the model. Fitted samples therefore judge the *shape* of the spectrum, while documented samples judge everything.
+  - The fit runs a coarse grid, then Nelder–Mead, at 4x oversampling.
+
+## Takes and notes
+
+A take can hold several notes separated by silence. The CA-72 range and filter takes, for example, contain three A notes an octave apart. Each note is compared on its own and is named `<name>-n1`, `-n2`… When some settings are unknown, they are fitted on the first note and reused for the others.
+
+## Measurements
+
+All measurements are taken on the held part of the note, with phase ignored. The recording chain shifts the phases of the harmonics, so the shape of the waveform is not judged.
+
+| Measurement | Verdict |
+|---|---|
+| Harmonics H1…20 kHz, dB re H1, DFT at k·f0 (Blackman-Harris, whole periods) | H2–H10 ±1/±3 dB, H11–H30 ±2/±6 dB |
+| Reference noise floor around each harmonic | harmonics less than 6 dB above it are hollow and not judged |
+| Mean gap per octave band (H2–3, H4–7, H8–15…) | ±1/±3 dB: shows a tilt such as "brighter at the top" |
+| Spectral slope (dB/octave) and centroid | ±0.5/±1.5 dB/oct, ±3/±10 % |
+| Even/odd ratio (from H3) | ±3/±6 dB: waveform asymmetry |
+| THD, f0 drift and jitter, 20 ms RMS level, averaged period | shown only |
+
+f0 is not judged: on the hardware it depends on the TUNE knob. The VST is rendered at the reference's f0:
+- f0 is estimated with YIN, with a check for octave errors, then refined by the phase advance of the fundamental;
+- the renderer chooses a note and a TUNE that come within 0.5 cent of that f0.
+
+**Inharmonic references:** a note can carry more than −20 dB of its energy between the harmonics, for example when the filter self-oscillates (the CA-72 emphasis 8 take). Such a sound is not periodic, so its harmonics are not judged. Only the frequency of its strongest inharmonic component is judged, within ±50/±200 cents.
+
+Thresholds are in `thresholds.json`. Harmonics weaker than −40 dB re H1 in the reference are shown but not judged: the even/odd ratio judges them as a group.
+
+## Sources
+
+- **`ca72`**: [Idle Foundry's CA-72 comparison](https://www.idlefoundry.com/ca-72/comparison).
+  - The recordings are 48 kHz / 24-bit. Each take has a panel photo, a `settings.toml` and checksums.
+  - The instrument is a **Behringer MODEL D**, a clone and not a Moog, so it is a proxy reference.
+  - The takes used are the 6 waveforms, the 5 sawtooth ranges, and 4 filter takes (cutoff 0 and −2, emphasis 4 and 8).
+  - For the filter takes, `settings.toml` holds CA-72's *fitted* values, so the cutoff and emphasis are taken from the take's name.
+  - No licence is given for the audio. It stays in `build/refs` for local analysis.
