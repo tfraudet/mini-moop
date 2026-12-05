@@ -151,12 +151,14 @@ TEST_CASE ("Rectangle widths follow the WAVEFORM switch's bias string", "[vco]")
         core.setParams ({});
         core.prepare (fs, 3);
         core.setWaveform (c.w, false);
-        int low = 0;
+        // ngspice measures the part of the cycle the output is high (from the
+        // reset until the falling sawtooth crosses the threshold)
+        int high = 0;
         const int n = int (fs * 0.5);
         for (int i = 0; i < n; ++i)
-            if (core.process (20e-6) < 0.0) ++low; // 500 Hz
-        INFO ("waveform " << int (c.w) << " narrow part " << double (low) / n);
-        CHECK (double (low) / n == Approx (c.width).margin (0.004));
+            if (core.process (20e-6) > 0.0) ++high; // 500 Hz
+        INFO ("waveform " << int (c.w) << " high part " << double (high) / n);
+        CHECK (double (high) / n == Approx (c.width).margin (0.004));
     }
 }
 
