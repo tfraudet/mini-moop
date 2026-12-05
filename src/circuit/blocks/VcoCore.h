@@ -28,6 +28,14 @@
 //
 //   period = C * dV / I + t_reset
 //
+// Polarity: the normalised ramp x below rises from -1 to +1 over the cycle (it
+// is the capacitor's charge, a timing variable). The sawtooth it gives falls:
+// +4 V just after the reset down to -4 V (board1-shapers.lib), so the
+// rectangles are high from the reset until the sawtooth crosses the
+// comparator's threshold (ngspice: high for 50, 32 and 20 % of the cycle).
+// The operation manual hears it as "repeated upward glissandi of the
+// sawtooth" through the inverting modulation amplifier.
+//
 // Waveshapers (from the buffered sawtooth), each with the level Fig. 9-3 gives:
 //   sawtooth    : Q3's collector through R34 4300 / R33 4700: +/-2.09 V
 //   triangle    : transistor fold of the sawtooth by Q2 (rounded fold point),
@@ -279,12 +287,12 @@ public:
         {
             case Waveform::Triangle:    return p.triPeak * triangle (r);
             case Waveform::SharkTooth:
-                if (osc3) return -p.revSawPeak * r; // reverse sawtooth
-                return (1.0 - p.sharkMix()) * p.triPeak * triangle (r) + p.sharkMix() * p.sawPeak * r;
-            case Waveform::Sawtooth:    return p.sawPeak * r;
+                if (osc3) return p.revSawPeak * r; // reverse sawtooth: Q37 inverts the falling one
+                return (1.0 - p.sharkMix()) * p.triPeak * triangle (r) - p.sharkMix() * p.sawPeak * r;
+            case Waveform::Sawtooth:    return -p.sawPeak * r; // falls as the capacitor charges
             case Waveform::Square:
             case Waveform::WideRect:
-            case Waveform::NarrowRect:  return r >= pulseThreshold() ? p.rectPeak : -p.rectPeak;
+            case Waveform::NarrowRect:  return r < pulseThreshold() ? p.rectPeak : -p.rectPeak; // high after the reset
         }
         return 0.0;
     }
@@ -297,9 +305,9 @@ private:
         {
             case Waveform::Triangle:    return p.triPeak * triangleSlope (r);
             case Waveform::SharkTooth:
-                if (osc3) return -p.revSawPeak;
-                return (1.0 - p.sharkMix()) * p.triPeak * triangleSlope (r) + p.sharkMix() * p.sawPeak;
-            case Waveform::Sawtooth:    return p.sawPeak;
+                if (osc3) return p.revSawPeak;
+                return (1.0 - p.sharkMix()) * p.triPeak * triangleSlope (r) - p.sharkMix() * p.sawPeak;
+            case Waveform::Sawtooth:    return -p.sawPeak;
             case Waveform::Square:
             case Waveform::WideRect:
             case Waveform::NarrowRect:  return 0.0;
@@ -314,7 +322,7 @@ private:
         const double peak = std::sqrt (1.0 + e * e) - e;
         const double tri = 2.0 * side / peak;
         return wave == Waveform::Triangle ? p.triPeak * tri
-                                          : (1.0 - p.sharkMix()) * p.triPeak * tri + p.sharkMix() * p.sawPeak;
+                                          : (1.0 - p.sharkMix()) * p.triPeak * tri - p.sharkMix() * p.sawPeak;
     }
 
     bool hasFold() const noexcept { return wave == Waveform::Triangle || (wave == Waveform::SharkTooth && ! osc3); }
