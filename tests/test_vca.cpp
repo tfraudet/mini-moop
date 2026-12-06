@@ -29,7 +29,8 @@ using Catch::Approx;
 
 // Reference values: ngspice at 25 C on the netlist transcribed from Fig. 9-11
 // (tools/spice/board4-vca.lib; vca_op.cir, vca_large.cir), the output loaded
-// by C2, R75 1K and the VOLUME pot's 5K.
+// by C2, R75 1K and the VOLUME pot's 5K, with R40 10K (the model's) and both
+// VCA BAL trimmed as a technician would (vca_trim.py: 1ST at 0.543).
 
 TEST_CASE ("VCA: Q18's tail current against the loudness contour (ngspice)", "[vca]")
 {
@@ -59,21 +60,21 @@ TEST_CASE ("VCA: gain from the filter's output against the contour (ngspice)", "
         double lo = 1e9, hi = -1e9;
         for (int n = 0; n < int (0.06 * fs); ++n)
         {
-            const double y = v.process (0.05 * std::sin (2.0 * M_PI * 1000.0 * n / fs), contour);
+            const double y = v.process (0.01 * std::sin (2.0 * M_PI * 1000.0 * n / fs), contour);
             if (n > int (0.04 * fs)) { lo = std::fmin (lo, y); hi = std::fmax (hi, y); }
         }
-        return 0.5 * (hi - lo) / 0.05;
+        return 0.5 * (hi - lo) / 0.01;
     };
     struct Point { double volts, gain; };
-    const Point ngspice[] = { { 0.5, 0.1027 }, { 1.0, 0.3564 }, { 2.0, 0.8788 }, { 3.0, 1.3967 },
-                              { 4.0, 1.9057 }, { 4.5, 1.9802 }, { 5.0, 1.9697 }, { 6.0, 1.9363 } };
+    const Point ngspice[] = { { 0.5, 0.1018 }, { 1.0, 0.3535 }, { 2.0, 0.8724 }, { 3.0, 1.3853 },
+                              { 4.0, 1.8908 }, { 4.5, 1.9650 }, { 5.0, 1.9545 }, { 6.0, 1.9213 } };
     Vca model;
     model.setParams ({});
     for (const auto& p : ngspice)
     {
         INFO (p.volts << " V: " << gain (p.volts) << " against " << p.gain);
-        CHECK (20.0 * std::log10 (gain (p.volts) / p.gain) == Approx (0.0).margin (1.0)); // dB
-        CHECK (model.smallSignalGain (p.volts) == Approx (gain (p.volts)).epsilon (0.03));
+        CHECK (20.0 * std::log10 (gain (p.volts) / p.gain) == Approx (0.0).margin (0.15)); // dB
+        CHECK (model.smallSignalGain (p.volts) == Approx (gain (p.volts)).epsilon (0.01));
     }
     CHECK (gain (-0.5) < 1.0e-3); // closed between notes ("dynamic range 80 dB")
 }
@@ -81,8 +82,10 @@ TEST_CASE ("VCA: gain from the filter's output against the contour (ngspice)", "
 TEST_CASE ("VCA: the output stage clips softly near 3 V each way (ngspice)", "[vca]")
 {
     // 1 kHz sine from the filter at a 5 V contour; Q17's collector's swing
-    // about its rest: +1.85 / -1.80 V for 1 V, +2.87 / -2.71 for 2 V,
-    // +3.05 / -2.84 for 8 V (the pair fully switched).
+    // about its rest: +0.96 / -0.96 V for 0.5 V, +1.81 / -1.81 for 1 V,
+    // +2.79 / -2.78 for 2 V, +2.95 / -2.95 for 8 V (the pair fully switched).
+    // Untrimmed, the netlist swings +3.05 / -2.84: the imbalance of the first
+    // pair, which 1ST VCA BAL nulls, reaches the output pair.
     const double fs = 192000.0;
     auto peaks = [fs] (double amplitude) {
         Vca v;
@@ -97,14 +100,14 @@ TEST_CASE ("VCA: the output stage clips softly near 3 V each way (ngspice)", "[v
         return std::pair<double, double> { hi, lo };
     };
     struct Point { double amplitude, hi, lo; };
-    for (const auto& p : { Point { 0.5, 0.97, -0.96 }, Point { 1.0, 1.85, -1.80 }, Point { 2.0, 2.87, -2.71 }, Point { 8.0, 3.05, -2.84 } })
+    for (const auto& p : { Point { 0.5, 0.96, -0.96 }, Point { 1.0, 1.81, -1.81 }, Point { 2.0, 2.79, -2.78 }, Point { 8.0, 2.95, -2.95 } })
     {
         const auto [hi, lo] = peaks (p.amplitude);
         INFO (p.amplitude << " V in: " << hi << " / " << lo);
-        CHECK (hi == Approx (p.hi).margin (0.25));
-        CHECK (lo == Approx (p.lo).margin (0.25));
+        CHECK (hi == Approx (p.hi).margin (0.06));
+        CHECK (lo == Approx (p.lo).margin (0.06));
     }
     Vca v;
     v.setParams ({});
-    CHECK (v.swing() == Approx (2.83).margin (0.05));
+    CHECK (v.swing() == Approx (2.95).margin (0.03));
 }

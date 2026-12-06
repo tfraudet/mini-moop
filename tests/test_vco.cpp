@@ -123,8 +123,8 @@ TEST_CASE ("Waveforms stay within the waveshaper swing and have no DC runaway", 
             sum += y;
         }
         INFO ("waveform " << w << " min " << mn << " max " << mx << " mean " << sum / n);
-        // Fig. 9-3's levels: triangle "+1.7 TO -1.7V", sawtooth +/-4 V through
-        // R34 / R33 (2.09 V), rectangle "(3.5V)" peak to peak; the shark tooth is
+        // Fig. 9-3's levels: triangle "+1.7 TO -1.7V", sawtooth +3.91 to -4.23 V
+        // through R34 / R33 (2.13 V), rectangle 4.3 V unloaded peak to peak; the shark tooth is
         // their mix. The band-limited edges overshoot a little.
         const auto& pr = core.params();
         const double peak = Waveform (w) == Waveform::Sawtooth ? pr.sawPeak
@@ -135,17 +135,21 @@ TEST_CASE ("Waveforms stay within the waveshaper swing and have no DC runaway", 
         CHECK (mn > -1.28 * peak);
         CHECK (mx - mn > 1.7 * peak);
     }
-    CHECK (VcoParams {}.sawPeak == Approx (2.089).margin (0.001));
+    // the core (core.cir) and the x2 amplifier's feedback (R24 10.7K, R4 33.2K,
+    // R25 15K): 8.13 V peak to peak on Q3's collector, 2.057 to -2.186 V out
+    // (shapers.cir)
+    CHECK (VcoParams {}.sawPeak == Approx (2.1215).margin (0.001));
 }
 
 TEST_CASE ("Rectangle widths follow the WAVEFORM switch's bias string", "[vco]")
 {
     // -10 V, R32 7.5K, R33 1K, R34 1.5K, ground (Fig. 9-16): 0, -1.5 and -2.5 V
-    // against the +/-4 V sawtooth through equal 43K: ngspice on the drawn
-    // Schmitt trigger (tools/spice/shapers.cir) gives 50.1, 31.7 and 19.9 %.
+    // against the +3.94 to -4.19 V sawtooth (core.cir) through equal 43K: ngspice
+    // on the drawn Schmitt trigger (tools/spice/shapers.cir) gives 48.6, 30.4 and
+    // 18.8 %.
     const double fs = 192000.0;
     struct Case { Waveform w; double width; };
-    for (const auto& c : { Case { Waveform::Square, 0.501 }, Case { Waveform::WideRect, 0.317 }, Case { Waveform::NarrowRect, 0.199 } })
+    for (const auto& c : { Case { Waveform::Square, 0.486 }, Case { Waveform::WideRect, 0.304 }, Case { Waveform::NarrowRect, 0.188 } })
     {
         VcoCore core;
         core.setParams ({});
@@ -162,23 +166,80 @@ TEST_CASE ("Rectangle widths follow the WAVEFORM switch's bias string", "[vco]")
     }
 }
 
+TEST_CASE ("Rectangle: unloaded level and source against the drawing's loaded (3.5V)", "[vco]")
+{
+    // Q12 swings between open and -10 V into R13 6200 / R22 4700 (Fig. 9-3):
+    // 0 to -4.30 V unloaded (tools/spice/shapers.cir), 2.67K source when low.
+    // A VOLUME pot at 10 (25K) loaded by its 33K summing resistor brings it to
+    // about 3.6 V, the drawing's "(3.5V)".
+    VcoCore core;
+    core.setParams ({});
+    core.setWaveform (Waveform::Square, false);
+    const auto& p = core.params();
+    CHECK (2.0 * p.rectPeak == Approx (4.31).margin (0.02));
+    CHECK (core.sourceResistance() == Approx (2673.0).margin (5.0));
+    const double load = 25e3 * 33.47e3 / (25e3 + 33.47e3);
+    const double loaded = 2.0 * p.rectPeak * load / (load + core.sourceResistance());
+    INFO ("loaded at VOLUME 10: " << loaded << " V peak to peak");
+    CHECK (loaded == Approx (3.5).margin (0.2));
+}
+
 TEST_CASE ("Triangle: the drawn shaper's transfer (ngspice)", "[vco]")
 {
     // Q2 saturating then inverting, follower Q1 (Fig. 9-3): ngspice's
     // triangle against the sawtooth (tools/spice/shapers.cir, triangle.dat),
-    // less its -0.21 V centre, at normalised ramp positions.
+    // less its fitted -0.179 V centre, at normalised ramp positions: the fold
+    // comes before the middle and the end is higher than the start.
     VcoCore core;
     core.setParams ({});
     core.prepare (96000.0, 1);
     core.setWaveform (Waveform::Triangle, false);
-    constexpr std::array<std::pair<double, double>, 9> bench { { { -1.0, 1.737 }, { -0.5, -0.039 }, { -0.1, -1.435 },
-                                                               { -0.05, -1.600 }, { 0.0, -1.744 }, { 0.05, -1.655 },
-                                                               { 0.1, -1.475 }, { 0.5, -0.036 }, { 1.0, 1.761 } } };
+    constexpr std::array<std::pair<double, double>, 9> bench { { { -1.0, 1.645 }, { -0.5, -0.149 }, { -0.1, -1.562 },
+                                                               { -0.05, -1.722 }, { 0.0, -1.753 }, { 0.05, -1.570 },
+                                                               { 0.1, -1.388 }, { 0.5, 0.073 }, { 1.0, 1.893 } } };
     for (const auto& [r, v] : bench)
     {
         INFO ("ramp " << r << ": " << core.shape (r) << " V, ngspice " << v);
         CHECK (core.shape (r) == Approx (v).margin (0.04));
     }
+}
+
+TEST_CASE ("Triangle: the reset step spreads from unit to unit (ngspice tolerances)", "[vco]")
+{
+    // No trimmer sets the fold. R3 / R29 (1 %), R14 (5 %), and the sawtooth's
+    // middle through R24 / R4 / R25 and the core's R30 / R16 (1 %), give the
+    // -0.25 V step a 60 mV sigma (tools/spice/fold_spread.py). The sawtooth's
+    // share moves the comparator's thresholds by as much as the fold.
+    const VcoParams nominal;
+    auto stepOf = [] (const VcoParams& p) {
+        VcoCore core;
+        core.setParams (p);
+        core.setWaveform (Waveform::Triangle, false);
+        return core.shape (-1.0) - core.shape (1.0); // the ramp's start minus its end
+    };
+    CHECK (stepOf (nominal) == Approx (-0.245).margin (0.03)); // ngspice: -0.2455
+    Rng rng (1234);
+    const int n = 4000;
+    double sum = 0.0, sum2 = 0.0, cov = 0.0, varThr = 0.0, varFold = 0.0;
+    for (int i = 0; i < n; ++i)
+    {
+        VcoParams p = nominal;
+        VcoParams::drawShaperOffsets (rng, p);
+        const double s = stepOf (p);
+        sum += s;
+        sum2 += s * s;
+        const double dThr = p.thrWide - nominal.thrWide, dFold = p.foldAt - nominal.foldAt;
+        cov += dThr * dFold;
+        varThr += dThr * dThr;
+        varFold += dFold * dFold;
+    }
+    const double mean = sum / n, sigma = std::sqrt (sum2 / n - mean * mean);
+    CHECK (mean == Approx (stepOf (nominal)).margin (0.005));
+    CHECK (sigma == Approx (0.0605).epsilon (0.12));
+    // the sawtooth's shift (sigma 0.0062) is shared, Q2's own 0.0056 is not
+    // (the comparator's own 0.01 is drawn by VcoParams::drawn): about 0.74
+    const double corr = cov / std::sqrt (varThr * varFold);
+    CHECK (corr == Approx (0.74).margin (0.07));
 }
 
 namespace

@@ -74,9 +74,14 @@ def fig_spectrum(ref: Measurement, vst: Measurement, cmp: dict) -> str:
     noise = np.array(ref.noise_db[:n]) - ref.harmonics_abs_db[0]
     fig, ax = plt.subplots(figsize=(11, 4))
     ax.plot(k, noise, color="#bbb", lw=1, label="reference noise floor")
-    ax.plot(k[sig], r[sig], "o", color=REF_C, ms=4, label="reference")
-    ax.plot(k[~sig], r[~sig], "o", mfc="none", color=REF_C, ms=4, label="reference (in the noise)")
-    ax.plot(k, v, "x", color=VST_C, ms=4, label="VST")
+    # one line through the odd harmonics (H1, H3...) and a dashed one through the
+    # even: a single line would zigzag between them on most waveforms
+    odd, even = k % 2 == 1, k % 2 == 0
+    for series, colour, name in ((r, REF_C, "reference"), (v, VST_C, "VST")):
+        ax.plot(k[odd], series[odd], "-", color=colour, lw=1.4, label=f"{name}, odd harmonics")
+        ax.plot(k[even], series[even], "--", color=colour, lw=1.1, label=f"{name}, even harmonics")
+    if (~sig).any():
+        ax.plot(k[~sig], r[~sig], "o", mfc="none", color=REF_C, ms=4, label="reference in the noise (not judged)")
     ax.set_xscale("log")
     ax.set_xlabel(f"harmonic number (f0 = {ref.f0:.2f} Hz)")
     ax.set_ylabel("dB re H1")
