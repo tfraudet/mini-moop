@@ -2,18 +2,36 @@
 """Downloads hardware references and writes their sidecars.
 
     python tools/compare/fetch_refs.py ca72 [--dest DIR] [slug ...]
+    python tools/compare/fetch_refs.py legowelt [--dest DIR] [sample ...]
+    python tools/compare/fetch_refs.py gearspace --zip model-d.zip [--dest DIR]
 
 Source `ca72`: Idle Foundry's CA-72 comparison
 (https://www.idlefoundry.com/ca-72/comparison): a Behringer MODEL D (a
 Minimoog Model D clone, not a Moog) recorded at 48 kHz / 24-bit, each take
 with its panel settings. The audio carries no licence (© Idle Foundry Ltd):
 it is kept in DIR (default build/refs, outside version control) and is not
-redistributed; only the sidecars (settings, URLs, checksums) are committed.
+redistributed. The sidecars go to tools/compare/refs, which git ignores too.
 
 The waveform and range takes use the hardware panel as photographed (filter
 fully open, EMPHASIS 0, VOLUME 8). For the filter takes, settings.toml holds
 CA-72's own fitted controls, so the cutoff / emphasis are taken from the
 take's name (the hardware knob) instead.
+
+Source `legowelt`: Legowelt's free Minimoog sample pack (2018): "my 1970s
+era Moog MINIMOOG Serial number#5529 produced in Williamsville N.Y", 223
+16-bit / 44.1 kHz WAV of played patches, no settings and no licence beyond
+"Use its brute discrete analog power in your own sampler!". A real Moog, so
+the few single-oscillator held notes are worth comparing, with their
+settings estimated (`unknown`). Kept in DIR/legowelt, not redistributed.
+
+Source `gearspace`: the hardware Model D takes shared in the Gearspace thread
+"Software Minimoog Shootout" (recorded through a UA Apollo, no preamp;
+44.1 kHz / 24-bit AIFF), which go with the YouTube video "Minimoog Softsynth
+Shootout: Diva MiniV3 Monark Legend Minimonsta vs Model D". The zip is
+downloaded by hand from the thread (--zip). Each file chains several patches
+played from MIDI; the sidecars point at the single-oscillator passes (C2 then
+C3 held 7.6 s) through `window`. Their settings were checked on the audio,
+not taken from a panel sheet. Kept in DIR/gearspace, not redistributed.
 
 Standard library only.
 """
@@ -26,6 +44,7 @@ import pathlib
 import re
 import sys
 import urllib.request
+import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -147,14 +166,136 @@ def fetch_ca72(slugs: list[str], dest: pathlib.Path, refs: pathlib.Path) -> int:
     return errors
 
 
+LEGOWELT_TRANSFER = ("f1471b9a8a28ab96a7a8b7b4ee28332020180329170955", "1b03c9")  # https://we.tl/AjC4FCLeMv
+LEGOWELT_PAGE = "https://www.synthtopia.com/content/2018/03/30/free-legowelt-minimoog-sample-library-features-uncorrupted-walnut-wooden-sensuality/"
+LEGOWELT_LICENSE = 'none stated ("Use its brute discrete analog power in your own sampler!"): local analysis only'
+# the single-oscillator held notes found in the pack (open-filter sawtooth, by
+# their spectrum and waveform); the rest are multi-oscillator or moving patches.
+# SYNTH-Senstrillia2 looked like the triangle/saw hybrid but fits only with
+# EMPHASIS ~9 and stays KO in the bass: not a plain single oscillator.
+NEUTRAL = {"osc1On": 1, "osc2On": 0, "osc3On": 0, "osc1Vol": 8, "noiseOn": 0, "extOn": 0, "emphasis": 0,
+           "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 0, "lSustain": 10, "volume": 8}
+LEGOWELT = {
+    "SYNTH-SimpleWave1": {"values": NEUTRAL | {"osc1Wave": 2, "cutoff": 10}, "unknown": ["osc1Wave", "cutoff"]},
+    "SYNTH-SimpleWave2": {"values": NEUTRAL | {"osc1Wave": 2, "cutoff": 10}, "unknown": ["osc1Wave", "cutoff"]},
+}
+
+
+def fetch_legowelt(names: list[str], dest: pathlib.Path, refs: pathlib.Path) -> int:
+    d = dest / "legowelt"
+    zpath = d / "legowelt-minimoog.zip"
+    if not zpath.exists():
+        d.mkdir(parents=True, exist_ok=True)
+        tid, sec = LEGOWELT_TRANSFER
+        req = urllib.request.Request(f"https://wetransfer.com/api/v4/transfers/{tid}/download",
+                                     data=json.dumps({"security_hash": sec, "intent": "entire_transfer"}).encode(),
+                                     headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            link = json.loads(r.read())["direct_link"]
+        zpath.write_bytes(get(link))
+    wav = d / "wav"
+    wav.mkdir(exist_ok=True)
+    with zipfile.ZipFile(zpath) as z:  # flat names only: nothing outside wav/
+        for info in z.infolist():
+            name = pathlib.PurePosixPath(info.filename).name
+            if info.filename.startswith("__MACOSX") or not name.lower().endswith((".wav", ".txt")):
+                continue
+            target = wav / name
+            if not target.exists():
+                target.write_bytes(z.read(info))
+    errors = 0
+    for n in names:
+        f = wav / f"{n}.wav"
+        if n not in LEGOWELT or not f.exists():
+            print(f"{n}: not a known single-oscillator sample of the pack", file=sys.stderr)
+            errors += 1
+            continue
+        side = {
+            "name": f"legowelt-{n}",
+            "description": "Moog Minimoog #5529 (1970s, Williamsville N.Y.), Legowelt's sample pack; "
+                           "a played patch: settings estimated",
+            "audio": f"legowelt/wav/{n}.wav",
+            "source": LEGOWELT_PAGE,
+            "license": LEGOWELT_LICENSE,
+            "file_sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+            **LEGOWELT[n],
+        }
+        (refs / f"legowelt-{n}.json").write_text(json.dumps(side, indent=1) + "\n")
+        print(f"{n}: {f}")
+    return errors
+
+
+GEARSPACE_PAGE = "https://gearspace.com/threads/software-minimoog-shootout.1147110/"
+GEARSPACE_LICENSE = "none stated (shared in a forum thread for comparison): local analysis only"
+GEARSPACE_DESC = ("Minimoog Model D (version not stated), Gearspace shootout take {file!r} {t0}-{t1} s: "
+                  "{what}; C2 then C3 held from MIDI. Settings checked on the audio; mixer level 10 from the "
+                  "audio (the video notes' ~5 does not fit)")
+# window: the single-oscillator pass of a file that chains several patches.
+# Mixer level: the video notes say about 5, but the audio says 10. A fit of osc1Vol on the
+# sawtooth's spectrum gives 9.9, the triangle's wants 10 or more, and the passes' levels against
+# the sawtooth (square +4.0 dB, triangle -0.2 dB) are the VST's at VOLUME 10 (at 5: +4.6, -0.8).
+GEARSPACE = {
+    "saw": {"file": "Model D#02.aif", "window": [3.5, 25.0], "what": "one sawtooth, filter open",
+            "values": NEUTRAL | {"osc1Wave": 2, "osc1Vol": 10, "cutoff": 10}, "unknown": []},
+    # its odd harmonics dip 5-14 dB between 2 and 8 kHz then recover: not a low-pass (a fit on them
+    # gives cutoff 10), so the filter is taken as open like the other passes
+    "square": {"file": "Model D#03 1.aif", "window": [29.5, 51.0], "what": "one square, filter open",
+               "values": NEUTRAL | {"osc1Wave": 3, "osc1Vol": 10, "cutoff": 10}, "unknown": []},
+    "triangle": {"file": "Model D#03 2.aif", "window": [1.3, 23.0], "what": "one triangle, filter open",
+                 "values": NEUTRAL | {"osc1Wave": 0, "osc1Vol": 10, "cutoff": 10}, "unknown": []},
+}
+
+
+def fetch_gearspace(names: list[str], zpath: pathlib.Path | None, dest: pathlib.Path, refs: pathlib.Path) -> int:
+    d = dest / "gearspace" / "aif"
+    if zpath:
+        d.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(zpath) as z:  # flat names only: nothing outside aif/
+            for info in z.infolist():
+                name = pathlib.PurePosixPath(info.filename).name
+                if not info.filename.startswith("__MACOSX") and name.lower().endswith((".aif", ".aiff", ".wav")):
+                    (d / name).write_bytes(z.read(info))
+    errors = 0
+    for n in names:
+        spec = GEARSPACE.get(n)
+        f = d / spec["file"] if spec else None
+        if not spec or not f.exists():
+            print(f"{n}: unknown take, or {f} missing (give --zip, from {GEARSPACE_PAGE})", file=sys.stderr)
+            errors += 1
+            continue
+        t0, t1 = spec["window"]
+        side = {
+            "name": f"gearspace-{n}",
+            "description": GEARSPACE_DESC.format(file=spec["file"], t0=t0, t1=t1, what=spec["what"]),
+            "audio": f"gearspace/aif/{spec['file']}",
+            "window": spec["window"],
+            "source": GEARSPACE_PAGE,
+            "license": GEARSPACE_LICENSE,
+            "file_sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+            "values": spec["values"],
+            "unknown": spec["unknown"],
+        }
+        (refs / f"gearspace-{n}.json").write_text(json.dumps(side, indent=1) + "\n")
+        print(f"{n}: {f} [{t0}, {t1}] s")
+    return errors
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("source", choices=["ca72"])
-    ap.add_argument("slugs", nargs="*", help=f"default: {' '.join(DEFAULT_SLUGS)}")
+    ap.add_argument("source", choices=["ca72", "legowelt", "gearspace"])
+    ap.add_argument("slugs", nargs="*", help=f"ca72 default: {' '.join(DEFAULT_SLUGS)}; "
+                                              f"legowelt default: {' '.join(LEGOWELT)}; "
+                                              f"gearspace default: {' '.join(GEARSPACE)}")
     ap.add_argument("--dest", type=pathlib.Path, default=ROOT / "build/refs")
+    ap.add_argument("--zip", type=pathlib.Path, help="gearspace: the zip downloaded from the thread")
     args = ap.parse_args(argv)
     refs = HERE / "refs"
     refs.mkdir(exist_ok=True)
+    if args.source == "gearspace":
+        z = args.zip.expanduser() if args.zip else None
+        return 1 if fetch_gearspace(args.slugs or list(GEARSPACE), z, args.dest.expanduser(), refs) else 0
+    if args.source == "legowelt":
+        return 1 if fetch_legowelt(args.slugs or list(LEGOWELT), args.dest.expanduser(), refs) else 0
     return 1 if fetch_ca72(args.slugs or DEFAULT_SLUGS, args.dest.expanduser(), refs) else 0
 
 

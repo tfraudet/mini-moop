@@ -19,6 +19,8 @@ Use `tools/compare/.venv/bin/python` to run the scripts below.
 
 ```sh
 python tools/compare/fetch_refs.py ca72     # downloads the CA-72 references into build/refs
+python tools/compare/fetch_refs.py legowelt # Legowelt's Minimoog pack (real Moog, settings fitted)
+python tools/compare/fetch_refs.py gearspace --zip ~/Downloads/model-d.zip  # Gearspace shootout takes (real Model D)
 python tools/compare/compare.py             # every refs/*.json; or name sidecars
 open build/compare/index.html
 python tools/compare/selftest.py            # checks the tool itself
@@ -28,9 +30,11 @@ python tools/compare/selftest.py            # checks the tool itself
 
 - `build/compare/<name>.html` for each sample. It has A/B listening with matched levels (A / B / space keys), the spectra, the gaps for each harmonic, the octave bands, the averaged period, and the level and pitch over time.
 - `build/compare/index.html`, a summary with the verdicts.
-- `refs/<name>.measured.json`, the reference's measurements (no audio). These files can be committed and can later drive regression tests.
+- `refs/<name>.measured.json`, the measurements of the reference and of the VST for each note (no audio).
 
 ## Sidecar (`refs/<name>.json`)
+
+`tools/compare/refs/` is ignored by git: `fetch_refs.py` writes the sidecars of the downloaded sources, and `compare.py` writes the `.measured.json` files. Write the sidecars of your own recordings by hand.
 
 ```json
 {
@@ -47,8 +51,9 @@ python tools/compare/selftest.py            # checks the tool itself
 }
 ```
 
-- `audio` is looked up in `--samples`, then `$MINIMOOP_REF_DIR`, then `build/refs`, and finally next to the sidecar. **Audio is never committed:** it is ignored by git, and commercial samples cannot be redistributed.
+- `audio` is looked up in `--samples`, then `$MINIMOOP_REF_DIR`, then `build/refs`, and finally next to the sidecar. **Audio is never committed:** commercial samples cannot be redistributed.
 - `values` uses the preset keys and units of `presets/Factory.json`, with 0–10 dials. `cutoff` 10 is +5 on the panel and fully open. Every parameter not listed keeps the plug-in's **parameter default**, which is not the Init program: give at least the contour, keyboard control and volume, as in the example above.
+- `window` is optional: `[start, end]` in seconds. Only that part of the file is compared, for takes that chain several patches.
 - `note` is optional. The renderer finds the note and TUNE that play the measured f0, to within 0.5 cent.
 - `unknown` lists the settings to estimate for samples whose patch is not documented, such as commercial packs:
   - Continuous dials (`cutoff`, `emphasis`, `osc1Vol`…) and waveforms (`osc1Wave`) can be estimated.
@@ -91,3 +96,21 @@ Thresholds are in `thresholds.json`. Harmonics weaker than −40 dB re H1 in the
   - The takes used are the 6 waveforms, the 5 sawtooth ranges, and 4 filter takes (cutoff 0 and −2, emphasis 4 and 8).
   - For the filter takes, `settings.toml` holds CA-72's *fitted* values, so the cutoff and emphasis are taken from the take's name.
   - No licence is given for the audio. It stays in `build/refs` for local analysis.
+- **`legowelt`**: Legowelt's free Minimoog pack (2018), recorded from a **real 1970s Moog** (serial #5529).
+  - The 223 WAV files (44.1 kHz / 16-bit) are played patches with no settings. Only two are plain held notes on one oscillator: `SYNTH-SimpleWave1` (C4) and `SYNTH-SimpleWave2` (C3), both an open-filter sawtooth.
+  - Their waveform and cutoff are fitted (`unknown`), so they judge the *shape* of the spectrum only. The recording chain is not documented either.
+  - No licence beyond "use it in your own sampler". The pack stays in `build/refs/legowelt` for local analysis.
+
+- **`gearspace`**: the hardware Model D takes shared in the Gearspace thread [Software Minimoog Shootout](https://gearspace.com/threads/software-minimoog-shootout.1147110/), which goes with the YouTube video [Minimoog Softsynth Shootout: Diva MiniV3 Monark Legend Minimonsta vs Model D](https://www.youtube.com/watch?v=S1h07ws--CM).
+  - Download the zip by hand from the thread and pass it with `--zip`.
+  - The files are 44.1 kHz / 24-bit AIFF, recorded through a UA Apollo. The version of the Model D is not stated.
+  - Each file chains several patches played from MIDI. Only the three single-oscillator passes are used, through `window`:
+    - sawtooth: `Model D#02`, 3.5–25 s;
+    - square: `Model D#03 1`, 29.5–51 s;
+    - triangle: `Model D#03 2`, 1.3–23 s.
+
+    Each pass is C2, then C3, held for 7.6 s.
+  - Their settings were checked on the audio: one oscillator, filter open. The mixer level is 10.
+  - No licence is given. The files stay in `build/refs/gearspace` for local analysis.
+
+To record a new reference on a real Minimoog, see [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md).

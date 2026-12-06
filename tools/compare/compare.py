@@ -60,6 +60,10 @@ def run_one(side: pathlib.Path, samples, out: pathlib.Path, th: dict, write_meas
     audio = find_audio(side, spec, samples)
     log(f"{name}: {audio}")
     x, sr = measure.load(audio)
+    if "window" in spec:  # a take that chains several patches: keep only this one
+        t0, t1 = spec["window"]
+        x = x[int(t0 * sr):int(t1 * sr)]
+        log(f"  window {t0}-{t1} s")
     notes = measure.note_segments(x, sr)
     if not notes:
         raise ValueError("no note found")

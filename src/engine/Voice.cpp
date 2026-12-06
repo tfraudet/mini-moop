@@ -160,6 +160,15 @@ void Voice::build (uint64_t s)
     // 150 to 300 about the model's 210).
     modOffset = rng.tolerance (ModulationMix::outputOffset, 0.30, 0.40);
 
+    // The oscillators' sawtooth offset and triangle fold, drawn last so that
+    // the draws above stay as they were before these were added.
+    for (auto& vco : vcos)
+    {
+        VcoParams vp = vco.params();
+        VcoParams::drawShaperOffsets (rng, vp);
+        vco.setParams (vp);
+    }
+
     // The bench: what the service manual's adjustment procedures (section 5,
     // and R. J. Folkman's field service manual) have a technician do.
     calibrateOscillators();

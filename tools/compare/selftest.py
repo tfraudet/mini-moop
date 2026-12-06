@@ -3,7 +3,7 @@
 
 1. measurements on ideal band-limited waves (known slopes, odd-only spectra);
 2. the VST against its own render: every verdict OK (end-to-end, HTML included);
-3. the fit recovers known settings (cutoff 4, emphasis 2) from a render;
+3. the fit recovers known settings (cutoff 5, emphasis 2) from a render;
 4. a render darkened by a one-pole low-pass is reported (watch or KO).
 
     python tools/compare/selftest.py [--out DIR]
@@ -71,7 +71,7 @@ def sidecar(tmp: pathlib.Path, name: str, x: np.ndarray, values: dict, unknown=(
     return side
 
 
-SAW = {"osc1Wave": 2, "osc1Range": 3, "osc1Vol": 8, "cutoff": 4, "emphasis": 2, "contourAmt": 0,
+SAW = {"osc1Wave": 2, "osc1Range": 3, "osc1Vol": 8, "cutoff": 5, "emphasis": 2, "contourAmt": 0,
        "kbd1": 0, "kbd2": 0, "lSustain": 10, "volume": 8}
 
 
@@ -93,13 +93,13 @@ def main() -> int:
     results.append(r)
     check(r["summary"]["overall"] == "OK", f"overall {r['summary']['overall']} {r['summary']['harmonics_counts']}")
 
-    print("3. fit recovers cutoff 4, emphasis 2")
-    start = SAW | {"cutoff": 6, "emphasis": 4}
+    print("3. fit recovers cutoff 5, emphasis 2")
+    start = SAW | {"cutoff": 7, "emphasis": 4}
     r = compare.run_one(sidecar(tmp, "fit", x, start, ["cutoff", "emphasis"]), None, args.out, th, False,
                         lambda s: None)[0]
     results.append(r)
     got = r["fitted"]
-    check(abs(got["cutoff"] - 4) <= 0.2 and abs(got["emphasis"] - 2) <= 0.3, f"fitted {got}")
+    check(abs(got["cutoff"] - 5) <= 0.2 and abs(got["emphasis"] - 2) <= 0.3, f"fitted {got}")
     check(r["summary"]["overall"] == "OK", f"overall {r['summary']['overall']}")
 
     print("4. a darker reference is caught")

@@ -20,9 +20,17 @@
 // Oscillator core and waveshapers (CA3046-era oscillator board).
 //
 // Core (service manual 2.16): the expo converter sinks current I from the
-// 0.01 uF polystyrene timing capacitor C1; the ramp runs from 0 to -4 V, where
-// the Schmitt trigger Q5 / Q6 fires and Q10 discharges the capacitor. A x2 FET
-// amplifier turns it into the +4 to -4 V sawtooth on Q3's collector. The reset is not instantaneous: comparator delay + FET
+// 0.01 uF polystyrene timing capacitor C1; the ramp runs from 0 to -4 V (the
+// drawing), where the Schmitt trigger Q5 / Q6 fires and Q10 discharges the
+// capacitor. A x2 FET amplifier turns it into the sawtooth on Q3's collector:
+// the drawing's "+4 to -4 V". ngspice on the drawn core (tools/spice/core.cir)
+// puts the ramp at +0.014 to -3.977 V: Q10 leaves it at ground, and the
+// trigger fires on the sawtooth itself, when Q5's base (R30 10.7K from it,
+// R16 33.2K from +10 V, R17 10K from the output) reaches the drawn -0.7 V. The
+// amplifier's feedback (R24 10.7K to Q3's collector, R4 33.2K from +10 V, R25
+// 15K to -10 V on Q7's gate) gives a gain of 2.036, so +3.94 to -4.19 V,
+// centred 0.12 V low. The rectangles' comparator and the triangle's fold see
+// that offset (tools/spice/shapers.cir). The reset is not instantaneous: comparator delay + FET
 // discharge give a dead time t_reset during which the ramp is held, which
 // makes the high octaves go flat (compensated by the HF trimmer).
 //
@@ -37,8 +45,9 @@
 // sawtooth" through the inverting modulation amplifier.
 //
 // Waveshapers (from the buffered sawtooth), each with the level Fig. 9-3 gives:
-//   sawtooth    : Q3's collector through R34 4300 / R33 4700: +/-2.09 V
-//   triangle    : transistor fold of the sawtooth by Q2 (rounded fold point),
+//   sawtooth    : Q3's collector through R34 4300 / R33 4700: +/-2.13 V
+//   triangle    : transistor fold of the sawtooth by Q2 (rounded fold point,
+//                 3 % of the ramp before its middle: the sawtooth's offset),
 //                 follower Q1 and R28 / R23: "+1.7 TO -1.7V"
 //   sharktooth  : sawtooth and triangle mixed through the front panel's R030
 //                 47K and R031 10K (drawing 1448, Table 7-2), against the
@@ -48,8 +57,13 @@
 //   rectangles  : Schmitt trigger Q11 / Q12 on the sawtooth (R1 43K) summed with
 //                 a bias (R40 43K) that the WAVEFORM switch takes from -10 V,
 //                 R32 7.5K, R33 1K, R34 1.5K, ground (Fig. 9-16): 0, -1.5 and
-//                 -2.5 V, widths of 50, 31 and 19 % ("from a 50 percent to a 15
-//                 percent duty cycle", 2.16); "(3.5V)" peak to peak
+//                 -2.5 V, widths of 48, 30 and 18 % ("from a 50 percent to a 15
+//                 percent duty cycle", 2.16). Q12 swings its collector
+//                 between open and -10 V into R13 6200 / R22 4700: 0 to -4.30 V
+//                 unloaded (ngspice), from R13 // R22 = 2.67K when low (when
+//                 high, the output sits at 0 V whatever loads it). A VOLUME pot
+//                 at 10 and its 33K bring that to about 3.6 V: the drawing's
+//                 "(3.5V)" is the loaded level
 //
 // Discontinuities are located with sub-sample precision and band-limited
 // with a windowed-sinc kernel (BlepLine): value jumps (the ramp's reset, the
@@ -78,26 +92,33 @@ enum class Waveform
 struct VcoParams
 {
     double c          = 0.01e-6;   // timing capacitor, polystyrene 2 %
-    double swing      = 4.0;       // ramp amplitude across the capacitor: 0 to -4 V (Fig. 9-3)
+    double swing      = 3.992;     // ramp amplitude across the capacitor: "0V / -4V" (Fig. 9-3); ngspice
+                                   // on the drawn core, +0.014 to -3.977 V (core.cir)
     double tReset     = 1.6e-6;    // reset dead time (s)
-    double sawPeak    = 4.0 * 4.7e3 / 9.0e3; // sawtooth: +/-4 V through R34 4300 / R33 4700 (Fig. 9-3), unloaded
-    double triPeak    = 1.747;     // triangle: "+1.7 TO -1.7V" (Fig. 9-3); ngspice on the drawn shaper (shapers.cir):
-                                   // 3.49 V peak to peak about -0.21 V
-    double rectPeak   = 1.75;      // rectangle: "(3.5V)" peak to peak (Fig. 9-3)
+    double sawPeak    = 4.0628 * 4.7e3 / 9.0e3; // sawtooth: +3.94 to -4.19 V (the core and the x2 amplifier, core.cir)
+                                   // through R34 4300 / R33 4700, unloaded
+    double triPeak    = 1.776;     // triangle: "+1.7 TO -1.7V" (Fig. 9-3); ngspice on the drawn shaper (shapers.cir),
+                                   // fitted with foldRound and foldAt (11 mV rms)
+    double rectPeak   = 2.157;     // rectangle: 0 to -4.30 V unloaded (ngspice on the drawn Q12, R13, R22: shapers.cir);
+                                   // the drawing's "(3.5V)" is loaded (Fig. 9-3)
     double revSawPeak = 1.7;       // oscillator 3's reverse sawtooth: "+1.7 TO -1.7V LOADED" (Fig. 9-3)
-    double foldRound  = 0.021;     // triangle fold rounding (fraction of swing): Q2's knee, fitted to shapers.cir
-                                   // (11 mV rms from ngspice's transfer)
+    double foldRound  = 0.0213;    // triangle fold rounding (fraction of swing): Q2's knee, fitted to shapers.cir
+    double foldAt     = -0.0301;   // where the triangle folds (normalised ramp): Q2 turns near 0 V of a sawtooth
+                                   // centred 0.12 V low, so before the ramp's middle (shapers.cir); drawn per
+                                   // unit below. There is no trimmer for it.
     double rSawOut    = 4.3e3 * 4.7e3 / 9.0e3; // sawtooth output divider R34 / R33 (Fig. 9-3): its source resistance
     double rTriOut    = 750.0 * 8.2e3 / 8.95e3; // triangle output, R28 / R23 behind Q1 (Fig. 9-3)
+    double rRectOut   = 6.2e3 * 4.7e3 / 10.9e3; // rectangle output, R13 / R22 with Q12 saturated (Fig. 9-3)
     double rSharkSaw  = 47.0e3;    // R030: sawtooth into the shark tooth (drawing 1448, Table 7-2, 5 %)
     double rSharkTri  = 10.0e3;    // R031: triangle into the shark tooth
     // Comparator thresholds, normalised ramp: the Schmitt trigger Q11 / Q12 on
-    // the sawtooth and the WAVEFORM switch's bias (0, -1.5, -2.5 V) through
-    // equal 43K; ngspice on the drawn circuit (shapers.cir): 50.1, 31.7 and
-    // 19.9 % of the cycle.
-    double thrSquare  = 0.002;
-    double thrWide    = -0.366;
-    double thrNarrow  = -0.602;
+    // the sawtooth (+3.94 to -4.19 V) and the WAVEFORM switch's bias (0, -1.5,
+    // -2.5 V) through equal 43K; ngspice on the drawn circuit (shapers.cir):
+    // 48.6, 30.4 and 18.8 % of the cycle (recordings: a Model D's square 48.8 %;
+    // a Behringer MODEL D's 48.2, 30.0 and 18.0 %).
+    double thrSquare  = -0.0286;
+    double thrWide    = -0.3910;
+    double thrNarrow  = -0.6231;
     double pulseSlew  = 2.0e6;     // V/s of the rectangle output stage
     double thrJitter  = 4.0e-5;    // comparator noise (normalised), per cycle
 
@@ -106,12 +127,43 @@ struct VcoParams
         VcoParams p = nominal;
         p.c = rng.tolerance (nominal.c, 0.02);
         p.tReset = rng.tolerance (nominal.tReset, 0.2);
+        // the comparator's own spread (assumed)
         p.thrSquare = nominal.thrSquare + 0.01 * rng.normal();
         p.thrWide = nominal.thrWide + 0.01 * rng.normal();
         p.thrNarrow = nominal.thrNarrow + 0.01 * rng.normal();
         p.rSharkSaw = rng.tolerance (nominal.rSharkSaw, 0.05);
         p.rSharkTri = rng.tolerance (nominal.rSharkTri, 0.05);
         return p;
+    }
+
+    /** Adds the unit's sawtooth offset and Q2's fold point to `p` (the result
+        of `drawn`). Kept apart so that a voice can draw them last, after the
+        other blocks, whose draws are then not shifted. */
+    static void drawShaperOffsets (Rng& rng, VcoParams& p) noexcept
+    {
+        // Where the sawtooth is centred: its top through the x2 amplifier's R24
+        // / R4 / R25, its end where the Schmitt trigger fires, set by R30 / R16
+        // (all 1 %). The comparator and Q2 act at fixed voltages on it, so a
+        // shifted middle moves the thresholds and the fold together. Below,
+        // ngspice's shift of the normalised ramp per unit of relative deviation
+        // (tools/spice/fold_spread.py); R17 (5 %) hardly counts.
+        // (one draw per statement: the order of the draws stays fixed)
+        auto dev = [&rng] (double tol) { return rng.tolerance (1.0, tol) - 1.0; };
+        double shift = 0.481 * dev (0.01); // R24
+        shift += 0.395 * dev (0.01);       // R4
+        shift -= 0.876 * dev (0.01);       // R25
+        shift -= 0.434 * dev (0.01);       // R30
+        shift += 0.424 * dev (0.01);       // R16
+        p.thrSquare += shift;
+        p.thrWide += shift;
+        p.thrNarrow += shift;
+        p.foldAt += shift;
+        // Q2's own fold point: R3 10.7K and R29 10K (1 %), R14 150K (5 %). With
+        // the sawtooth's share, the reset step of about -0.25 V spreads by 60 mV
+        // (one sigma) across units.
+        p.foldAt += 0.749 * dev (0.01); // R3
+        p.foldAt -= 0.615 * dev (0.01); // R29
+        p.foldAt -= 0.110 * dev (0.05); // R14
     }
 
     /** The shark tooth's sawtooth weight: each source through its output
@@ -193,7 +245,7 @@ public:
             const double tReset = (1.0 - x) / rate;
             const double thr = pulseThreshold();
             const double tThr = (isPulse() && x < thr) ? (thr - x) / rate : 1e30;
-            const double tFold = (hasFold() && x < 0.0) ? -x / rate : 1e30;
+            const double tFold = (hasFold() && x < p.foldAt) ? (p.foldAt - x) / rate : 1e30;
             // next event; on a tie the comparator edge wins, then the fold
             enum class Event { reset, fold, threshold } event = Event::reset;
             double tNext = tReset;
@@ -219,7 +271,7 @@ public:
                 // knee), as eight band-limited ramps spread where its slope
                 // turns (equal slope steps). Wider than a sample, the
                 // sampled curve is already smooth and it is left as it is.
-                x = 0.0;
+                x = p.foldAt;
                 constexpr double pieces[] = { 0.126, 0.405, 0.801, 1.81 }; // r / foldRound at slope 1/8, 3/8, 5/8, 7/8
                 const double reach = pieces[3] * p.foldRound / std::fmax (perSample, 1e-30); // samples
                 if (reach <= 1.0)
@@ -232,7 +284,7 @@ public:
                         line.corner (each, t / h - shift); // after it
                     }
                 }
-                x = 1e-12; // past the fold
+                x = p.foldAt + 1e-12; // past the fold
             }
             else
             {
@@ -261,8 +313,7 @@ public:
     }
 
     /** The selected output's source resistance (ohm), loading the mixer's
-        VOLUME pot. Rectangles and oscillator 3's reverse sawtooth: not
-        modelled (0). */
+        VOLUME pot. Oscillator 3's reverse sawtooth: not modelled (0). */
     double sourceResistance() const noexcept
     {
         switch (wave)
@@ -272,7 +323,7 @@ public:
             case Waveform::SharkTooth: return osc3 ? 0.0 : p.rSharkOut();
             case Waveform::Square:
             case Waveform::WideRect:
-            case Waveform::NarrowRect: return 0.0;
+            case Waveform::NarrowRect: return p.rRectOut;
         }
         return 0.0;
     }
@@ -331,15 +382,19 @@ private:
     {
         const double e = p.foldRound;
         const double peak = std::sqrt (1.0 + e * e) - e;
-        return 2.0 * r / std::sqrt (r * r + e * e) / peak;
+        const double u = r - p.foldAt;
+        return 2.0 * u / std::sqrt (u * u + e * e) / peak;
     }
 
     double triangle (double r) const noexcept
     {
-        // Fold point rounded by the transistor knee: smooth |r|
+        // Fold point rounded by the transistor knee: smooth |r - foldAt|. The
+        // fold sits before the ramp's middle, so the triangle ends a little
+        // higher than it starts (ngspice: 1.45 V, then 1.76 V) and steps at the reset.
         const double e = p.foldRound;
         const double peak = std::sqrt (1.0 + e * e) - e;
-        return 2.0 * (std::sqrt (r * r + e * e) - e) / peak - 1.0;
+        const double u = r - p.foldAt;
+        return 2.0 * (std::sqrt (u * u + e * e) - e) / peak - 1.0;
     }
 
     bool isPulse() const noexcept { return wave == Waveform::Square || wave == Waveform::WideRect || wave == Waveform::NarrowRect; }

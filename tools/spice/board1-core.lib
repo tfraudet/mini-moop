@@ -1,0 +1,23 @@
+* Board 1: oscillator 1's core (Fig. 9-3; service manual 2.16), as drawn.
+* ramp: C1's lower plate, Q7's gate; the expo converter sinks its current from it.
+* saw: Q3's collector; out: the Schmitt trigger's output (R6 / R26, "-.7V / -5V").
+* The x2 amplifier (Q7 E402, Q4, Q9 / Q8, Q3) is reduced to its feedback network:
+* Q7's other gate on R24 10.7K from Q3's collector, R4 33.2K from +10 V, R25 15K to
+* -10 V, held at the ramp's voltage.
+.subckt core ramp saw out vp vn params: r24=10.7k r4=33.2k r25=15k r30=10.7k r16=33.2k r17=10k
+* timing capacitor, its upper plate on ground; reset Q10 across it
+c1 0 ramp 0.01u
+q10 ramp b10 0 Q2N4402
+r41 b10 c6 910
+* x2 amplifier
+esaw saw 0 vol = '{r24}*(v(ramp)*(1/{r24}+1/{r4}+1/{r25}) - 10/{r4} + 10/{r25})'
+* Schmitt trigger: Q5 / Q6 (2N4402), emitters on ground; R30 10.7K and R16 33.2K 1 %
+r30 saw x {r30}
+r16 vp x {r16}
+r17 x out {r17}
+q5 c5 x 0 Q2N4402
+r31 c5 vn 10k
+q6 c6 c5 0 Q2N4402
+r6 c6 out 56
+r26 out vn 1k
+.ends

@@ -36,8 +36,9 @@
 //               collector on R29 680 is the output, ahead of C2 10 uF, R75 1K
 //               and the VOLUME pot:
 //                 v3 = 2Vt atanh (x) + RE I3 x,   out = Ro (I3 / 2) x
-//               It can only swing by Ro I3 / 2, about 2.8 V each way: the
-//               instrument's output clips softly there.
+//               It can only swing by Ro I3 / 2, about 2.95 V each way: the
+//               instrument's output clips softly there, evenly once 1ST and
+//               2ND VCA BAL are trimmed (Folkman's manual, VII "VCA Balance").
 //
 // Q18's law: the contour drives its base through R59 68K; its emitter sits on
 // R37 6.8K to ground and R43 270K to -10 V, its collector reaches the pair's
@@ -46,11 +47,25 @@
 // 0.25 V (the contour rests at -0.5 V: the VCA is closed between notes), linear
 // in the contour above, and saturates against R35 from about 4.3 V.
 //
+// The tanh laws above are for ideal transistors. Each pair also loses what
+// ngspice sees on the TIS97 model (tools/spice/vca_stages.cir), a few
+// per cent each, which brought the model 0.4 to 0.7 dB above the netlist and
+// so closer to the output's clipping:
+//   - the first pair's base input, 2 (beta + 1) (2Vt / Itail + rx), across
+//     R34 (83K at full tail);
+//   - alpha, and rx, each transistor's own emitter-side resistance: RE, RB /
+//     (beta + 1), and Vt / IKF for high injection, about 1 ohm. Each pair
+//     follows tanh (v / (2Vt + Itail rx));
+//   - the second pair's bases on the first pair's loads (17K each);
+//   - the A-440's branch R40 / C8 on Q14's collector, which loads that side
+//     even with the A-440 off (its output then rests at ground).
+//
 // Checked against ngspice on the netlist transcribed from Fig. 9-11
-// (tools/spice/board4-vca.lib, vca_op.cir, vca_large.cir): gain 1.97 from the
-// filter's output at a 5 V contour, the tail current against the contour, the
-// clipping levels; and against the service manual: +2.00 V on EXT. LOUDNESS
-// lowers the output by 10 +/- 3 dB (5.23; the netlist: 9.0 dB).
+// (tools/spice/board4-vca.lib, vca_op.cir, vca_large.cir, vca_stages.cir):
+// gain 1.95 from the filter's output at a 5 V contour and the gain of each
+// stage, the tail current against the contour, the clipping levels; and
+// against the service manual: +2.00 V on EXT. LOUDNESS lowers the output by
+// 10 +/- 3 dB (5.23; the netlist: 9.0 dB).
 //
 // The A-440 (circuit 13) comes in through R40 and C8 on Q14's collector, the
 // output pair's base: after both VCAs, so it sounds with no key down, goes
@@ -99,14 +114,20 @@ struct VcaParams
                                   // (ngspice: tools/spice/vca_op.cir prints 4.099 V)
     BjtParams q18 { 1.0e-14, 440.0, 4.0, 100.0, false }; // TIS97 (tools/spice/models.lib)
 
+    // The pairs' transistors, TIS97 (tools/spice/models.lib)
+    double pairBeta = 440.0;      // BF
+    double pairRx   = 1.05;       // RE 0.5 + RB 100 / (BF + 1) + Vt / IKF 80 mA: each one's emitter-side resistance
+
     // Second VCA
     double rLoad2 = 334.0;        // R18 / R21 330 plus half of R12 100, beside the output pair's bases (2.8K)
     double i2     = 1.374e-3;     // Q21's collector current with the EXT. LOUDNESS jack unplugged (ngspice)
 
     // Output stage
-    double rEmitter = 9.2;        // R8 / R28 8.2, plus each transistor's own emitter and base resistance
+    double rEmitter = 9.93;       // R8 / R28 8.2, plus each transistor's own emitter, base and high-injection
+                                  // resistance and Q17's output resistance: ngspice's 19.96 from the pair's
+                                  // bases to Q17's collector
     double i3       = 9.71e-3;    // current source Q1: (10 V - the R10 / R11 node - Vbe) / R9 62 (ngspice)
-    double rOut     = 583.0;      // R29 680 beside R75 1K + VOLUME 5K and Q17's output resistance
+    double rOut     = 607.5;      // R29 680 beside R75 1K + VOLUME 5K, times Q17's alpha: ngspice's +/-2.95 V
     double cOut     = 10.0e-6;    // C2
     double rAfter   = 6.0e3;      // R75 1K + R20 5K: what C2 drives
 
@@ -163,7 +184,11 @@ public:
         update();
     }
     const VcaParams& params() const noexcept { return p; }
-    void setTemperature (double kelvin) noexcept { inv2vt = 1.0 / (2.0 * phys::thermalVoltage (kelvin)); }
+    void setTemperature (double kelvin) noexcept
+    {
+        vt2 = 2.0 * phys::thermalVoltage (kelvin);
+        inv2 = 1.0 / (vt2 + p.i2 * p.pairRx);
+    }
 
     /** Q18's collector current (A) for a loudness contour voltage (V), as solved
         from the circuit. */
@@ -179,8 +204,11 @@ public:
         contour voltage (25 C). */
     double smallSignalGain (double contourVolts) const noexcept
     {
-        const double vt2 = 2.0 * phys::thermalVoltage (298.15);
-        return inputRatio() * (p.rLoad1 * tailCurrent (contourVolts) / vt2) * (p.rLoad2 * p.i2 / vt2)
+        const double v25 = 2.0 * phys::thermalVoltage (298.15);
+        const double i1 = tailCurrent (contourVolts);
+        return inputRatio (i1, v25) * (alpha() * rLoad1Eff * i1 / (v25 + i1 * p.pairRx))
+             * (alpha() * p.rLoad2 * p.i2 / (v25 + p.i2 * p.pairRx))
+             * (1.0 - 0.5 * p.rA440Node / (p.r40 + p.rA440Node))  // R40 / C8, well above C8's corner
              * (p.rOut * 0.5 * p.i3 / (vt2 + p.rEmitter * p.i3));
     }
 
@@ -195,16 +223,20 @@ public:
     {
         // the A-440 through C8 into R40 and the load: a voltage on one of the
         // output pair's bases
-        refHp = kRef * (refHp + a440 - refPrev);
-        refPrev = a440;
-        // C6 into R2 + R34
+        // C6 into R2 + R34, R34 beside the pair's bases
         inHp = kIn * (inHp + vin - inPrev);
         inPrev = vin;
-        const double v1 = inHp * inputRatio();
         const double i1 = std::fmax (tailCurrent (contourVolts), p.bleed * tailFull);
-        const double v2 = i1 * (p.rLoad1 * std::tanh ((v1 + p.offset1) * inv2vt) + p.balance1
-                                - p.rLoad1 * tanhOffset1);
-        const double v3 = p.rLoad2 * p.i2 * std::tanh (v2 * inv2vt) + refHp * p.rA440Node / (p.r40 + p.rA440Node);
+        const double v1 = inHp * inputRatio (i1, vt2);
+        const double v2 = alpha() * i1 * (rLoad1Eff * std::tanh ((v1 + p.offset1) / (vt2 + i1 * p.pairRx))
+                                          + p.balance1 - rLoad1Eff * tanhOffset1);
+        const double v3Open = gain2 * std::tanh (v2 * inv2);
+        // R40 and C8 between the A-440's output and Q14's collector, which
+        // carries half of v3 behind about R18
+        const double drive = a440 - 0.5 * v3Open;
+        refHp = kRef * (refHp + drive - refPrev);
+        refPrev = drive;
+        const double v3 = v3Open + refHp * p.rA440Node / (p.r40 + p.rA440Node);
         const double out = swing() * outputPair (v3);
         // C2 into R75 + VOLUME
         outHp = kOut * (outHp + out - outPrev);
@@ -213,7 +245,15 @@ public:
     }
 
 private:
-    double inputRatio() const noexcept { return p.r34 / (p.r2 + p.r34); }
+    double alpha() const noexcept { return p.pairBeta / (p.pairBeta + 1.0); }
+
+    /** R2 into R34 beside the first pair's base input, at tail current `i1`. */
+    double inputRatio (double i1, double twoVt) const noexcept
+    {
+        const double rIn = 2.0 * (p.pairBeta + 1.0) * (twoVt / std::fmax (i1, 1.0e-12) + p.pairRx);
+        const double rb = p.r34 * rIn / (p.r34 + rIn);
+        return rb / (p.r2 + rb);
+    }
 
     /** x = (I17 - I12) / I3 for the voltage between the output pair's bases. */
     double outputPair (double v3) const noexcept
@@ -230,24 +270,30 @@ private:
         kIn = highPass (p.c6 * (p.r2 + p.r34));
         kOut = highPass (p.cOut * p.rAfter);
         kRef = highPass (p.c8 * (p.r40 + p.rA440Node));
-        tanhOffset1 = std::tanh (p.offset1 / (2.0 * phys::thermalVoltage (298.15))); // what 1ST VCA BAL cancels, set at 25 C
+        // what 1ST VCA BAL cancels: nulled at 25 C with a key held, the tail full
+        tanhOffset1 = std::tanh (p.offset1 / (2.0 * phys::thermalVoltage (298.15) + tailFull * p.pairRx));
+        // the second pair's base input on each of the first pair's loads
+        const double rIn2 = (p.pairBeta + 1.0) * (2.0 * phys::thermalVoltage (298.15) / p.i2 + p.pairRx);
+        rLoad1Eff = p.rLoad1 * rIn2 / (p.rLoad1 + rIn2);
+        gain2 = alpha() * p.rLoad2 * p.i2;
+        inv2 = 1.0 / (vt2 + p.i2 * p.pairRx);
     }
 
     /** Solves the emitter-degenerated pair v3 = 2Vt atanh (x) + RE I3 x. */
     void buildOutputTable() noexcept
     {
-        const double vt2 = 2.0 * phys::thermalVoltage (298.15);
+        const double v25 = 2.0 * phys::thermalVoltage (298.15);
         const double k = p.rEmitter * p.i3;
         double u = 0.0;
         for (int n = 0; n < outSize; ++n)
         {
             const double v3 = -outMax + n * outStep;
-            if (n == 0) u = v3 / (vt2 + k);
+            if (n == 0) u = v3 / (v25 + k);
             for (int it = 0; it < 60; ++it)
             {
                 const double th = std::tanh (u);
-                const double g = vt2 * u + k * th - v3;
-                const double step = g / (vt2 + k * (1.0 - th * th));
+                const double g = v25 * u + k * th - v3;
+                const double step = g / (v25 + k * (1.0 - th * th));
                 u -= step;
                 if (std::abs (step) < 1.0e-12)
                     break;
@@ -298,10 +344,10 @@ private:
     VcaParams p;
     std::array<double, size_t (tableSize)> tail {};
     std::array<double, size_t (outSize)> pair {};
-    double tailFull = 5.5e-4, tanhOffset1 = 0.0;
+    double tailFull = 5.5e-4, tanhOffset1 = 0.0, rLoad1Eff = 112.5, gain2 = 0.0, inv2 = 0.0;
     double h = 1.0 / 48000.0, kIn = 1.0, kOut = 1.0, kRef = 1.0;
     double inPrev = 0.0, inHp = 0.0, outPrev = 0.0, outHp = 0.0, refPrev = 0.0, refHp = 0.0;
-    double inv2vt = 1.0 / (2.0 * phys::thermalVoltage (298.15));
+    double vt2 = 2.0 * phys::thermalVoltage (298.15);
 };
 
 } // namespace mm

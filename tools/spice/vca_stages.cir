@@ -1,0 +1,29 @@
+VCA (circuit 7): small-signal gain of each stage at 220 Hz, 5 V contour
+* v1: Q16's base against Q15's; v2: the first pair's collectors; v3: the second pair's
+* collectors (the output pair's bases); out: Q17's collector. Vca.h's per-stage losses are
+* checked against these: 0.009802, 1.1778, 8.522, 19.955.
+.include models.lib
+.include board4-vca.lib
+.options temp=25 tnom=25
+vp vp 0 10
+vn vn 0 -10
+vin in 0 dc 0 ac 1
+vcont cont 0 5
+vl lsrc 0 10
+r56 lsrc loud 33k
+va a440 0 0
+x1 in cont loud a440 out vp vn vca params: r40=10k t1=0.5432
+c2 out o2 10u
+r75 o2 jack 1k
+r20 jack 0 5k
+.control
+op
+print @q.x1.q18[ic] @q.x1.q21[ic] @q.x1.q1[ic] @q.x1.q16[ic] @q.x1.q15[ic] @q.x1.q14[ic] @q.x1.q13[ic] @q.x1.q12[ic] @q.x1.q17[ic]
+print @q.x1.q14[gm] @q.x1.q14[gpi] @q.x1.q12[gm] @q.x1.q12[gpi]
+ac lin 1 220 220
+let v1 = v(x1.b16) - v(x1.d)
+let v2 = v(x1.c16) - v(x1.c15)
+let v3 = v(x1.c14) - v(x1.c13)
+print mag(v1) mag(v2)/mag(v1) mag(v3)/mag(v2) mag(v(out))/mag(v3) mag(v(out))
+.endc
+.end

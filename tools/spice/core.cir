@@ -1,0 +1,33 @@
+oscillator core (board 1): where the ramp starts and ends, the sawtooth's middle
+.include models.lib
+.include board1-core.lib
+.options temp=25 tnom=25 reltol=1e-5
+.param iexpo=8.8u r24=10.7k r4=33.2k r25=15k r30=10.7k r16=33.2k r17=10k
+vp vp 0 10
+vn vn 0 -10
+* the expo converter's current: about 220 Hz
+iexp ramp 0 {iexpo}
+x1 ramp saw out vp vn core params: r24={r24} r4={r4} r25={r25} r30={r30} r16={r16} r17={r17}
+.ic v(ramp)=-1
+.control
+tran 20n 30m 10m
+meas tran rhi max v(ramp)
+meas tran rlo min v(ramp)
+meas tran shi max v(saw)
+meas tran slo min v(saw)
+meas tran olo min v(out)
+meas tran ohi max v(out)
+meas tran t1 when v(out)=-3 fall=2
+meas tran t2 when v(out)=-3 rise=2
+meas tran p1 when v(out)=-3 fall=3
+meas tran xlo min v(x1.x)
+meas tran xhi max v(x1.x)
+let mid = (shi + slo) / 2
+let half = (shi - slo) / 2
+let reset = t2 - t1
+let period = p1 - t1
+echo "ramp $&rhi to $&rlo V; sawtooth $&shi to $&slo V, middle $&mid V, half swing $&half V"
+echo "Q5 base $&xhi to $&xlo V"
+echo "Schmitt output $&ohi / $&olo V; reset $&reset s of a $&period s cycle"
+.endc
+.end
