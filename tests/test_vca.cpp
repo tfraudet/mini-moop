@@ -111,3 +111,58 @@ TEST_CASE ("VCA: the output stage clips softly near 3 V each way (ngspice)", "[v
     v.setParams ({});
     CHECK (v.swing() == Approx (2.95).margin (0.03));
 }
+
+TEST_CASE ("VCA: what 2ND VCA BAL leaves clips the output unevenly, with no step (ngspice)", "[vca]")
+{
+    // ngspice (tools/spice/board4-vca.lib, 1ST VCA BAL trimmed, a 220 Hz sine
+    // of 1.33 V from the filter at a 5.22 V contour, near the output's
+    // clipping): H2 against 2ND VCA BAL off its trimmed 0.5, as the loads'
+    // difference (200 ohm per unit of travel): -43.6 / -39.0 / -36.9 dB at
+    // 0.45 / 0.42 / 0.40, -41.4 / -37.7 / -35.8 dB at 0.55 / 0.58 / 0.60.
+    // Trimmed, -60 dB: the netlist's own residue, which makes it uneven.
+    const double fs = 192000.0, f0 = 220.0;
+    auto h2 = [=] (double balance2) {
+        VcaParams p;
+        p.balance2 = balance2;
+        Vca v;
+        v.setParams (p);
+        v.prepare (fs);
+        const int n0 = int (0.2 * fs), n = int (44 * fs / f0);
+        double c1 = 0.0, s1 = 0.0, c2 = 0.0, s2 = 0.0;
+        for (int i = 0; i < n0 + n; ++i)
+        {
+            const double y = v.process (1.33 * std::sin (2.0 * M_PI * f0 * i / fs), 5.22);
+            if (i < n0) continue;
+            const double ph = 2.0 * M_PI * f0 * (i - n0) / fs;
+            c1 += y * std::cos (ph); s1 += y * std::sin (ph);
+            c2 += y * std::cos (2.0 * ph); s2 += y * std::sin (2.0 * ph);
+        }
+        return 10.0 * std::log10 ((c2 * c2 + s2 * s2) / (c1 * c1 + s1 * s1));
+    };
+    CHECK (h2 (0.0) < -90.0); // the model's trimmed pair is exact
+    struct Point { double ohms, db; };
+    for (const auto& p : { Point { 10.0, -42.5 }, Point { 16.0, -38.35 }, Point { 20.0, -36.35 } })
+    {
+        // the netlist's two sides average its residue out
+        INFO (p.ohms << " ohm: " << h2 (p.ohms) << " dB, " << h2 (-p.ohms) << " dB");
+        CHECK (h2 (p.ohms) == Approx (p.db).margin (1.0));
+        CHECK (h2 (-p.ohms) == Approx (p.db).margin (1.0));
+    }
+
+    // Q21's tail does not follow the contour: opening the VCA with no signal
+    // leaves the output where it was
+    auto step = [=] (double balance2) {
+        VcaParams p;
+        p.balance2 = balance2;
+        Vca v;
+        v.setParams (p);
+        v.prepare (fs);
+        double rest = 0.0, peak = 0.0;
+        for (int i = 0; i < int (1.0 * fs); ++i)
+            rest = v.process (0.0, -0.5);
+        for (int i = 0; i < int (0.1 * fs); ++i)
+            peak = std::fmax (peak, std::abs (v.process (0.0, 5.22) - rest));
+        return peak;
+    };
+    CHECK (step (-20.0) == Approx (step (0.0)).margin (1.0e-4));
+}

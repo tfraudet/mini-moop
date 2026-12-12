@@ -514,9 +514,14 @@ TEST_CASE ("5.25 Contour generator balance: the contour leaves less than -55 dB 
         v.build (unit);
         Vca vca = v.amplifier();
         vca.prepare (48000.0);
+        // settled at rest first: what 2ND VCA BAL leaves is a standing offset,
+        // which C2 takes a moment to charge to after power-up
+        double rest = 0.0;
+        for (int i = 0; i < 48000; ++i)
+            rest = vca.process (0.0, -0.5);
         double peak = 0.0;
         for (int i = 0; i < 4800; ++i)
-            peak = std::fmax (peak, std::abs (vca.process (0.0, i < 480 ? -0.5 : 4.5)));
+            peak = std::fmax (peak, std::abs (vca.process (0.0, i < 480 ? -0.5 : 4.5) - rest));
         INFO ("unit " << unit << ": " << 20.0 * std::log10 (peak / 0.775 + 1e-12) << " dB");
         CHECK (20.0 * std::log10 (peak / 0.775 + 1e-12) < -55.0);
     }

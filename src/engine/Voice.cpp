@@ -169,6 +169,12 @@ void Voice::build (uint64_t s, bool nominal)
         VcoParams::drawShaperOffsets (rng, vp);
         vco.setParams (vp);
     }
+    // What 2ND VCA BAL leaves, drawn last for the same reason.
+    {
+        VcaParams vp = vca.params();
+        VcaParams::drawBalance2 (rng, vp);
+        vca.setParams (vp);
+    }
 
     // The bench: what the service manual's adjustment procedures (section 5,
     // and R. J. Folkman's field service manual) have a technician do.

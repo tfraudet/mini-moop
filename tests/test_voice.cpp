@@ -99,6 +99,15 @@ TEST_CASE ("The nominal unit draws nothing: its parts are the rated values", "[v
             drawnDiffers = drawnDiffers || drawn.voice (v).vco (i).params().foldAt != rated.foldAt;
         }
     CHECK (drawnDiffers);
+    // the VCA's trimmers set exactly
+    bool vcaDiffers = false;
+    for (int v = 0; v < SynthEngine::maxVoices; ++v)
+    {
+        CHECK (nominal.voice (v).amplifier().params().balance2 == 0.0);
+        CHECK (nominal.voice (v).amplifier().params().balance1 == 0.0);
+        vcaDiffers = vcaDiffers || drawn.voice (v).amplifier().params().balance2 != 0.0;
+    }
+    CHECK (vcaDiffers);
 }
 
 TEST_CASE ("Extreme settings stay finite (overdriven mixer, full emphasis, fast mod)", "[voice]")

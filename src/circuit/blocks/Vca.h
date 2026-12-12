@@ -121,6 +121,12 @@ struct VcaParams
     // Second VCA
     double rLoad2 = 334.0;        // R18 / R21 330 plus half of R12 100, beside the output pair's bases (2.8K)
     double i2     = 1.374e-3;     // Q21's collector current with the EXT. LOUDNESS jack unplugged (ngspice)
+    double balance2 = 0.0;        // the loads' difference left by 2ND VCA BAL (R12 100), ohm: 200 per unit of
+                                  // the wiper's travel off its trimmed place. Q21's tail is constant, so it
+                                  // leaves no step when the contour opens, only the output pair off balance:
+                                  // it then clips unevenly, which adds even harmonics near full level
+                                  // (drawBalance2). The sign is the model's: it only says whether these add
+                                  // to the filter's own even harmonics or cancel them
 
     // Output stage
     double rEmitter = 9.93;       // R8 / R28 8.2, plus each transistor's own emitter, base and high-injection
@@ -157,12 +163,30 @@ struct VcaParams
         p.q18.bf = rng.tolerance (nominal.q18.bf, 0.4); // the TIS97's gain bin, 250 to 700
         return p;
     }
+
+    /** Adds what 2ND VCA BAL leaves to `p` (the result of `drawn`). Kept apart
+        so that a voice can draw it last, after the other blocks, whose draws
+        are then not shifted. Folkman's procedure trims it with the contour at
+        rest, and nothing the player hears gives a mistrim away: how close it is
+        set, and how far it drifts, is not documented. Assumed: 5 % of R12's
+        travel (10 ohm), which puts a Model D's recording (Starsky Carr's
+        triangle, its even harmonics 3 dB above the trimmed model's: -12 to -14
+        ohm, 6 to 7 %, tools/compare) at 1.3 sigma. */
+    static void drawBalance2 (Rng& rng, VcaParams& p) noexcept
+    {
+        p.balance2 += 10.0 * rng.normal();
+    }
 };
 
 class Vca
 {
 public:
     static constexpr double tableMin = -1.0, tableMax = 10.0, tableStep = 0.005;
+    // v3's offset per ohm of balance2 and per ampere of Q21's tail: ngspice
+    // (board4-vca.lib, 2ND VCA BAL off its trimmed 0.5) gives 0.577 mV per ohm at
+    // 1.374 mA, against the bare pair's 0.5 alpha: the output pair's bases and
+    // R12's wiper take a share of the difference.
+    static constexpr double balance2Share = 0.5774e-3 / 1.374e-3;
     static constexpr int tableSize = int ((tableMax - tableMin) / tableStep) + 2;
     static constexpr double outMax = 0.6, outStep = 0.001; // the output pair's table: v3 from -0.6 to 0.6 V
     static constexpr int outSize = int (2.0 * outMax / outStep) + 2;
@@ -230,7 +254,8 @@ public:
         const double v1 = inHp * inputRatio (i1, vt2);
         const double v2 = alpha() * i1 * (rLoad1Eff * std::tanh ((v1 + p.offset1) / (vt2 + i1 * p.pairRx))
                                           + p.balance1 - rLoad1Eff * tanhOffset1);
-        const double v3Open = gain2 * std::tanh (v2 * inv2);
+        // the second pair, and what 2ND VCA BAL leaves: a standing offset
+        const double v3Open = gain2 * std::tanh (v2 * inv2) + balance2Share * p.i2 * p.balance2;
         // R40 and C8 between the A-440's output and Q14's collector, which
         // carries half of v3 behind about R18
         const double drive = a440 - 0.5 * v3Open;
