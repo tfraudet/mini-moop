@@ -91,6 +91,10 @@ class Keyboard : public juce::MidiKeyboardComponent
 public:
     explicit Keyboard (juce::MidiKeyboardState& s) : MidiKeyboardComponent (s, horizontalKeyboard) {}
 
+    /** Depth of the band below the white keys, in key widths, where their cast
+        shadow falls on whatever lies behind the (transparent) component. */
+    static constexpr float shadowBand = 0.14f;
+
 protected:
     void drawWhiteNote (int note, juce::Graphics&, juce::Rectangle<float> area, bool isDown, bool isOver,
                         juce::Colour lineColour, juce::Colour textColour) override;
