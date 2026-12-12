@@ -485,19 +485,49 @@ void PanelLookAndFeel::drawPotClassic (juce::Graphics& g, juce::Point<float> cen
     auto circle = [&] (float r) { return juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (centre); };
     const float lightAngle = -MC::pi * 0.25f;
     const float R = knobR, capR = R * 0.58f;
-    constexpr int lobes = 8;
+    constexpr int lobes = 7;
 
-    // Grip outline: rounded lobes meeting in sharp flutes, turning with the knob
-    // (a lobe faces the index dot).
+    // Grip outline: 7 convex lobes and 7 concave flutes, drawn as tangent circular
+    // arcs, turning with the knob (a lobe faces the index dot). The flutes'
+    // radius is 2.3 times the lobes', as fitted to the panel drawing.
     auto scallop = [&] (float outer, float inner) {
-        juce::Path p;
-        constexpr int steps = 360;
-        for (int i = 0; i <= steps; ++i)
+        constexpr float fluteToLobe = 2.3f;
+        const float half = MC::pi / float (lobes);
+        // the lobe radius rb that makes the arcs tangent: |Cb - Cv| = rb + rv
+        auto gap = [&] (float rb) {
+            const float a = outer - rb, d = inner + fluteToLobe * rb, s = rb * (1.0f + fluteToLobe);
+            return a * a + d * d - 2.0f * a * d * std::cos (half) - s * s;
+        };
+        float lo = 0.0f, hi = inner;
+        for (int i = 0; i < 40; ++i)
         {
-            const float th = MC::twoPi * float (i) / float (steps);
-            const float f = std::pow (std::abs (std::cos (0.5f * float (lobes) * (th - angle))), 0.6f);
-            const auto pt = centre.getPointOnCircumference (inner + (outer - inner) * f, th);
-            if (i == 0) p.startNewSubPath (pt); else p.lineTo (pt);
+            const float mid = 0.5f * (lo + hi);
+            if ((gap (lo) > 0.0f) == (gap (mid) > 0.0f)) lo = mid; else hi = mid;
+        }
+        const float rb = 0.5f * (lo + hi), rv = fluteToLobe * rb;
+        auto lobeCentre  = [&] (int k) { return centre.getPointOnCircumference (outer - rb, angle + 2.0f * half * float (k)); };
+        auto fluteCentre = [&] (int k) { return centre.getPointOnCircumference (inner + rv, angle + 2.0f * half * float (k) + half); };
+        auto touch = [&] (juce::Point<float> cb, juce::Point<float> cv) { return cb + (cv - cb) * (rb / (rb + rv)); };
+
+        juce::Path p;
+        bool first = true;
+        auto arc = [&] (juce::Point<float> c, float r, juce::Point<float> from, juce::Point<float> to) {
+            const float a0 = std::atan2 (from.y - c.y, from.x - c.x);
+            const float span = std::remainder (std::atan2 (to.y - c.y, to.x - c.x) - a0, MC::twoPi);
+            constexpr int steps = 24;
+            for (int i = 0; i <= steps; ++i)
+            {
+                const float a = a0 + span * float (i) / float (steps);
+                const juce::Point<float> pt (c.x + r * std::cos (a), c.y + r * std::sin (a));
+                if (first) p.startNewSubPath (pt); else p.lineTo (pt);
+                first = false;
+            }
+        };
+        for (int k = 0; k < lobes; ++k)
+        {
+            const auto cb = lobeCentre (k), cv = fluteCentre (k);
+            arc (cb, rb, touch (cb, fluteCentre (k - 1)), touch (cb, cv));
+            arc (cv, rv, touch (cb, cv), touch (lobeCentre (k + 1), cv));
         }
         p.closeSubPath();
         return p;
@@ -519,7 +549,7 @@ void PanelLookAndFeel::drawPotClassic (juce::Graphics& g, juce::Point<float> cen
     g.drawEllipse (circle (R - 0.6f), 0.9f);
 
     // grip: shadow on the skirt, black body, lobes shaded by the light they face
-    const float gripOuter = R * 0.92f, gripInner = R * 0.84f;
+    const float gripOuter = R * 0.885f, gripInner = R * 0.811f;
     const auto grip = scallop (gripOuter, gripInner);
     g.setColour (juce::Colours::black.withAlpha (0.6f));
     g.fillPath (grip, juce::AffineTransform::translation (0.8f, 1.8f));
