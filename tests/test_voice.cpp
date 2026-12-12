@@ -81,6 +81,26 @@ TEST_CASE ("A held note produces a sound of sensible level", "[voice]")
     CHECK (tail.peak < 0.01);
 }
 
+TEST_CASE ("The nominal unit draws nothing: its parts are the rated values", "[voice]")
+{
+    // tools/compare renders it, so that a gap is the model's and not a unit's
+    const VcoParams rated;
+    SynthEngine nominal, drawn;
+    nominal.build (7, true);
+    drawn.build (7);
+    bool drawnDiffers = false;
+    for (int v = 0; v < SynthEngine::maxVoices; ++v)
+        for (int i = 0; i < 3; ++i)
+        {
+            const auto& p = nominal.voice (v).vco (i).params();
+            CHECK (p.foldAt == rated.foldAt);
+            CHECK (p.thrSquare == rated.thrSquare);
+            CHECK (p.thrNarrow == rated.thrNarrow);
+            drawnDiffers = drawnDiffers || drawn.voice (v).vco (i).params().foldAt != rated.foldAt;
+        }
+    CHECK (drawnDiffers);
+}
+
 TEST_CASE ("Extreme settings stay finite (overdriven mixer, full emphasis, fast mod)", "[voice]")
 {
     SynthEngine e;

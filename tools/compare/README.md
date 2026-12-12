@@ -2,8 +2,10 @@
 
 Measures how far Mini Moop is from recordings of a Model D on simple patches
 (v1: one oscillator, held note). The C++ renderer `MiniMoopRender` plays the
-patch. The Python scripts measure both sounds, compare them and write an
-HTML report.
+patch on the nominal unit: every part at its rated value and every trim set
+exactly, so the comparison judges the model and not one unit's tolerances (the
+plug-in's units are drawn; `MiniMoopRender --unit N` renders one of them). The
+Python scripts measure both sounds, compare them and write an HTML report.
 
 ## Setup
 
@@ -73,12 +75,14 @@ All measurements are taken on the held part of the note, with phase ignored. The
 
 | Measurement | Verdict |
 |---|---|
-| Harmonics H1…20 kHz, dB re H1, DFT at k·f0 (Blackman-Harris, whole periods) | H2–H10 ±1/±3 dB, H11–H30 ±2/±6 dB |
+| Harmonics H1…20 kHz, dB re H1, DFT at k·f0 (Blackman-Harris) on frames of 32 periods, each at its own f0, powers averaged | H2–H10 ±1/±3 dB, H11–H30 ±2/±6 dB |
 | Reference noise floor around each harmonic | harmonics less than 6 dB above it are hollow and not judged |
 | Mean gap per octave band (H2–3, H4–7, H8–15…) | ±1/±3 dB: shows a tilt such as "brighter at the top" |
 | Spectral slope (dB/octave) and centroid | ±0.5/±1.5 dB/oct, ±3/±10 % |
 | Even/odd ratio (from H3) | ±3/±6 dB: waveform asymmetry |
 | THD, f0 drift and jitter, 20 ms RMS level, averaged period | shown only |
+
+**Why frames:** a hardware unit's pitch wanders. A tenth of a cent is 1 Hz at 20 kHz. A single DFT over a held note of several seconds smears the top harmonics off their bins: a Model D sawtooth at 65 Hz then looks 4 dB darker at 18–20 kHz than a render that does not wander. On frames of 32 periods the wander is negligible (the selftest checks it).
 
 f0 is not judged: on the hardware it depends on the TUNE knob. The VST is rendered at the reference's f0:
 - f0 is estimated with YIN, with a check for octave errors, then refined by the phase advance of the fundamental;

@@ -51,8 +51,10 @@ class Voice
 public:
     static constexpr int controlInterval = 32; // samples between control-rate updates
 
-    /** Draws the component values for this "unit" and calibrates it. */
-    void build (uint64_t seed);
+    /** Draws the component values for this "unit" and calibrates it. With
+        `nominal`, no draw: every part at its rated value and every trim set
+        exactly (the seed is then unused). */
+    void build (uint64_t seed, bool nominal = false);
 
     void prepare (double oversampledRate);
     void reset();
@@ -100,6 +102,9 @@ public:
 
 private:
     void drawPanel (Rng& rng);
+    /** This unit's generator for one stage of the build (`salt`), or a
+        centred one for the nominal unit. */
+    Rng draws (uint64_t salt) const noexcept { return nominalUnit ? Rng::centred() : Rng (seed ^ salt); }
     void calibrateOscillators();
     void calibrateFilter();
     void calibrateNoise();
@@ -145,6 +150,7 @@ private:
     double whiteLevel = 0.1;                         // NOISE LEVEL trim: the white noise's level (V rms)
 
     uint64_t seed = 1;
+    bool nominalUnit = false;
     double fs = 192000.0;
     int targetNote = 60;
     bool gate = false, firstNote = true;
