@@ -26,6 +26,7 @@ python tools/compare/fetch_refs.py legowelt      # Legowelt's Minimoog pack (rea
 python tools/compare/compare.py             # every refs/*.json; or name sidecars
 open build/compare/index.html               # one tab per source, Starsky Carr first
 python tools/compare/selftest.py            # checks the tool itself
+python tools/compare/export_site.py         # Starsky Carr's results for the presentation site
 ```
 
 `compare.py` writes these files:

@@ -1,8 +1,10 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
-const tr = t(Astro.props.lang).how;
+const { lang } = Astro.props;
+const tr = t(lang).how;
 ---
 <section id="how" class="section">
   <div class="wrap">
@@ -21,5 +23,9 @@ const tr = t(Astro.props.lang).how;
     <ul class="features">
       {tr.features.map((f) => <li>{f}</li>)}
     </ul>
+    <aside class="hw-teaser">
+      <p>{tr.compare.text}</p>
+      <a class="button" href={getRelativeLocaleUrl(lang, 'hardware/')}>{tr.compare.link} →</a>
+    </aside>
   </div>
 </section>

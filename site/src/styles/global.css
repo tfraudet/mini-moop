@@ -344,3 +344,119 @@ svg.format-icon {
   html { scroll-behavior: auto; }
   .shot, .format { transition: none; }
 }
+
+/* Hardware comparison page. Series colours: Model D = the blue rocker,
+   Mini Moop = the orange one, stepped into the dark band (dataviz validator:
+   CVD ΔE 24.8, contrast ≥ 3:1 on the card). Status colours carry an icon and a label. */
+.hw-teaser {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 1.5rem;
+  margin-top: 3rem; padding: 1.25rem 1.5rem; background: var(--card); border: 1px solid var(--line);
+  border-left: 4px solid var(--orange); border-radius: var(--radius);
+}
+.hw-teaser p { margin: 0; color: var(--text); flex: 1 1 22rem; }
+.hw-page { --ref: #4a7fd0; --vst: #e0802a; --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; }
+.hw-page { padding-top: 2.5rem; }
+.hw-back { margin: 0 0 1.5rem; font-size: 0.95rem; }
+.hw-back a { text-decoration: none; }
+.hw-title { font-size: clamp(2rem, 4.5vw, 3rem); }
+.hw-title::after {
+  content: ''; display: block; width: 56px; height: 4px; margin-top: 0.5em;
+  background: linear-gradient(90deg, var(--orange) 50%, var(--blue) 50%); border-radius: 2px;
+}
+.hw-intro { max-width: none; }
+.hw-muted { color: var(--muted); }
+.hw-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-bottom: 1rem; }
+.hw-top h2, .hw-wave h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.hw-method { margin-top: 3.5rem; }
+.hw-method h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.hw-method .features { grid-template-columns: 1fr; }
+.hw-table-wrap { overflow-x: auto; }
+.hw-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.hw-table th, .hw-table td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.hw-table thead th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+.hw-table tbody th { font-weight: 600; }
+.hw-table tbody th a { color: var(--text); }
+.hw-table .num { text-align: right; white-space: nowrap; }
+.hw-table tr.hw-muted th, .hw-table tr.hw-muted td { color: #7d766d; }
+.hw-small { font-size: 0.85rem; width: auto; }
+.hw-small th, .hw-small td { padding: 0.25rem 0.75rem; }
+.hw-verdict { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; font-weight: 600; }
+.hw-verdict > span { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; font-size: 0.8rem; color: #0b0b0b; }
+.hw-verdict.is-OK > span { background: var(--good); color: #fff; }
+.hw-verdict.is-watch > span { background: var(--warning); }
+.hw-verdict.is-KO > span { background: var(--critical); color: #fff; }
+.hw-wave { margin-top: 3.5rem; scroll-margin-top: 4.5rem; }
+.hw-wave-text { color: var(--muted); margin: 0 0 1.5rem; }
+.hw-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 1.25rem; }
+.hw-note { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; min-width: 0; }
+.hw-note-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.hw-note-head h3 { margin: 0; font-size: 1.15rem; }
+.hw-figure { margin: 0 0 1.25rem; }
+.hw-figure figcaption { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem; }
+.hw-legend { display: flex; gap: 1.25rem; list-style: none; margin: 0 0 0.25rem; padding: 0; font-size: 0.8rem; color: var(--muted); }
+.hw-legend li { display: flex; align-items: center; gap: 0.4rem; }
+.hw-legend svg { width: 14px; height: 14px; }
+.hw-legend-note { margin: 0 0 0.25rem; font-size: 0.8rem; color: var(--muted); }
+.hw-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.hw-chart text { font-family: inherit; }
+.hw-grid { stroke: #34302c; stroke-width: 1; }
+.hw-axis { stroke: #5a544c; stroke-width: 1; }
+.hw-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.hw-axis-title { fill: var(--muted); font-size: 11px; }
+.hw-unjudged { fill: rgba(255, 255, 255, 0.035); }
+.hw-unjudged-label { fill: #8a8278; font-size: 10.5px; }
+.hw-ok-zone { fill: rgba(255, 255, 255, 0.07); }
+.hw-watch-zone { fill: rgba(255, 255, 255, 0.03); }
+circle.hw-ref { fill: none; stroke: var(--ref); stroke-width: 2; }
+circle.hw-vst { fill: var(--vst); stroke: var(--card); stroke-width: 1; }
+.hw-legend circle.hw-vst { stroke: none; }
+.hw-bar { fill: var(--vst); }
+.hw-hit { fill: transparent; }
+.hw-mark:hover .hw-hit { fill: rgba(255, 255, 255, 0.06); }
+.hw-mark:hover .hw-bar { fill: #f0974a; }
+.hw-flag circle { stroke: var(--card); stroke-width: 2; }
+.hw-flag text { font-size: 10px; font-weight: 700; fill: #0b0b0b; }
+.hw-flag.is-watch circle { fill: var(--warning); }
+.hw-flag.is-KO circle { fill: var(--critical); }
+.hw-flag.is-KO text { fill: #fff; }
+.hw-flag-label { fill: var(--text); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hw-figures { display: grid; gap: 0.25rem; margin: 0 0 0.75rem; font-size: 0.85rem; }
+.hw-figures div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
+.hw-figures dt { color: var(--muted); }
+.hw-figures dt::after { content: ':'; }
+.hw-figures dd { margin: 0; font-variant-numeric: tabular-nums; }
+.hw-values summary { cursor: pointer; color: var(--orange); font-size: 0.9rem; }
+.hw-values .hw-table-wrap { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2rem; margin-top: 0.75rem; }
+/* Scope view of each waveform */
+.hw-scope { margin: 0 0 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem 1.1rem; }
+.hw-scope figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; }
+.hw-scope .hw-legend { margin: 0; font-weight: 400; }
+.hw-scope .hw-legend svg { width: 18px; height: 6px; }
+.hw-scope .hw-legend-note { margin: 0.5rem 0 0; }
+.hw-scope-screen { fill: #0d0c0b; }
+.hw-scope-grid { stroke: #24221f; stroke-width: 1; }
+.hw-scope-zero { stroke: #3a3631; stroke-width: 1; }
+polyline.hw-scope-ref, polyline.hw-scope-vst { fill: none; stroke-linejoin: round; }
+.hw-scope-ref { stroke: var(--ref); stroke-width: 2.4; }
+.hw-scope-vst { stroke: var(--vst); stroke-width: 1.6; }
+
+/* Reading the measurements */
+.hw-tutorial { margin-top: 3.5rem; }
+.hw-tutorial h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.hw-lessons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; }
+.hw-lesson { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--wood-light); border-radius: var(--radius); padding: 1.25rem 1.5rem 1.5rem; }
+.hw-lesson svg { display: block; width: 100%; height: auto; margin-bottom: 1rem; overflow: visible; }
+.hw-lesson h3 { font-size: 1.1rem; }
+.hw-lesson p { margin: 0; color: var(--muted); }
+.hw-lesson-bar { fill: var(--cream); opacity: 0.85; }
+.hw-lesson-dot { fill: var(--cream); }
+.hw-lesson-wave { fill: none; stroke: var(--cream); stroke-width: 1.6; stroke-linejoin: round; }
+.hw-lesson-slope { stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.hw-lesson-centroid { stroke: var(--blue); stroke-width: 2; }
+.hw-lesson-label { fill: var(--muted); font-size: 11px; }
+.hw-lesson-tick { fill: var(--muted); font-size: 10.5px; }
+.hw-lesson-value { fill: var(--text); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hw-band-a { fill: rgba(255, 255, 255, 0.07); }
+.hw-band-b { fill: rgba(255, 255, 255, 0.02); }
+.hw-credit { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+.hw-credit p { margin: 0 0 0.5rem; }
