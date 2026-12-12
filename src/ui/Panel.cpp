@@ -223,66 +223,143 @@ void Lamp::paint (juce::Graphics& g)
 
 // ============================================================================ Keyboard
 
-void Keyboard::drawWhiteNote (int note, juce::Graphics& g, juce::Rectangle<float> area, bool isDown, bool isOver,
-                              juce::Colour lineColour, juce::Colour textColour)
+void Keyboard::drawWhiteNote (int, juce::Graphics& g, juce::Rectangle<float> area, bool isDown, bool isOver,
+                              juce::Colour, juce::Colour)
 {
-    auto key = area.reduced (0.5f, 0.0f);
-    // A pressed key travels down: shorter visible face, darker tone.
-    juce::ColourGradient face (juce::Colour (0xfff7f1e3), key.getTopLeft(),
-                               juce::Colour (isDown ? 0xffd9cfb8 : 0xffe9e0cb), key.getBottomLeft(), false);
-    face.addColour (0.85, juce::Colour (isDown ? 0xffe2d9c4 : 0xfff2ebdb));
-    g.setGradientFill (face);
-    g.fillRoundedRectangle (key.withTrimmedTop (-4.0f), 3.0f);
-    if (isOver && ! isDown)
-    {
-        g.setColour (findColour (mouseOverKeyOverlayColourId));
-        g.fillRect (key);
-    }
-    if (isDown)
-    {
-        g.setColour (findColour (keyDownOverlayColourId).withMultipliedAlpha (0.5f));
-        g.fillRect (key);
-    }
-    // front lip of the key
-    g.setColour (juce::Colours::black.withAlpha (0.12f));
-    g.fillRect (key.withTop (key.getBottom() - (isDown ? 3.0f : 6.0f)));
-    // separator
-    g.setColour (lineColour);
-    g.drawLine (area.getRight(), area.getY(), area.getRight(), area.getBottom(), 1.0f);
+    // No note names on the keytops, as on the hardware.
+    const float keyW = area.getWidth();
+    // The bottom band is left clear: the key's cast shadow falls on the case's
+    // wood behind it.
+    const float bedH = keyW * shadowBand;
+    const float faceBottom = area.getBottom() - bedH;
 
-    const auto text = getWhiteNoteText (note);
-    if (text.isNotEmpty())
+    // The gaps between keys: black in the shade of the sharps, then the
+    // brown of the key bed towards the front.
+    const float sharpEnd = area.getY() + getBlackNoteLength();
+    juce::ColourGradient gap (juce::Colour (0xff020202), { 0.0f, sharpEnd + area.getHeight() * 0.05f },
+                              juce::Colour (0xff25140b), { 0.0f, sharpEnd + area.getHeight() * 0.18f }, false);
+    g.setGradientFill (gap);
+    g.fillRect (area.withBottom (faceBottom));
+
+    // Flat ivory keytop, square at the back (it runs under the rail), rounded
+    // at the front corners. A pressed key dips under the rail: a slightly
+    // darker top with a deeper shadow at the back, and a shorter cast shadow.
+    const auto key = area.withTrimmedLeft (1.0f).withTrimmedRight (1.0f).withBottom (faceBottom);
+    const float corner = keyW * 0.1f;
+
+    // cast shadow on the key bed, following the key's rounded front
+    const float shadowH = bedH * (isDown ? 0.45f : 0.85f);
+    g.setColour (juce::Colour (0x5a1a0e06));
+    g.fillRoundedRectangle (key.withTop (faceBottom - corner).withBottom (faceBottom + shadowH + 1.0f).expanded (0.5f, 0.0f), corner);
+    g.setColour (juce::Colour (0xc81a0e06));
+    g.fillRoundedRectangle (key.withTop (faceBottom - corner).withBottom (faceBottom + shadowH).reduced (0.5f, 0.0f), corner);
+
+    juce::Path top;
+    top.addRoundedRectangle (key.getX(), key.getY() - 3.0f, key.getWidth(), key.getHeight() + 3.0f,
+                             corner, corner, false, false, true, true);
+    g.setColour (juce::Colour (isDown ? 0xffeeefd9 : 0xfffdffe9));
+    g.fillPath (top);
     {
-        g.setColour (textColour);
-        g.setFont (PanelLookAndFeel::legendFont (9.0f, false));
-        g.drawText (text, key.withTrimmedBottom (10.0f).withTop (key.getBottom() - 24.0f), juce::Justification::centred);
+        juce::Graphics::ScopedSaveState save (g);
+        g.reduceClipRegion (top);
+        const float depth = isDown ? 14.0f : 6.0f;
+        juce::ColourGradient rail (juce::Colours::black.withAlpha (isDown ? 0.45f : 0.55f), key.getTopLeft(),
+                                   juce::Colours::black.withAlpha (0.0f), key.getTopLeft().translated (0.0f, depth), false);
+        g.setGradientFill (rail);
+        g.fillRect (key.withHeight (depth));
+        // the front edge rounds off: a faint highlight, then darker down to the outline
+        const float nose = std::max (2.5f, keyW * 0.07f);
+        juce::ColourGradient edge (juce::Colours::white.withAlpha (0.0f), { 0.0f, faceBottom - nose },
+                                   juce::Colour (0x8a3a3328), { 0.0f, faceBottom }, false);
+        edge.addColour (0.2, juce::Colours::white.withAlpha (0.5f));
+        edge.addColour (0.55, juce::Colour (0x10000000));
+        edge.addColour (0.85, juce::Colour (0x3a2a2418));
+        g.setGradientFill (edge);
+        g.fillRect (key.withTop (faceBottom - nose));
+        g.setColour (juce::Colour (0x66000000));
+        g.strokePath (top, juce::PathStrokeType (1.0f)); // inner half only: clipped to the key
+        if (isOver && ! isDown)
+        {
+            g.setColour (findColour (mouseOverKeyOverlayColourId));
+            g.fillRect (key);
+        }
+        if (isDown)
+        {
+            g.setColour (findColour (keyDownOverlayColourId).withMultipliedAlpha (0.5f));
+            g.fillRect (key);
+        }
     }
 }
 
 void Keyboard::drawBlackNote (int, juce::Graphics& g, juce::Rectangle<float> area, bool isDown, bool isOver, juce::Colour)
 {
-    // shadow on the white keys
-    g.setColour (juce::Colours::black.withAlpha (0.35f));
-    g.fillRoundedRectangle (area.translated (2.0f, 2.0f), 2.5f);
+    // Seen from above, light from the left: a black outline (the key's sides),
+    // a charcoal top shaded where it runs under the rail, lit bevels along both
+    // edges that brighten towards the front, then a U-shaped lip, a dark crease
+    // and the front face. A pressed key tips forward: less front, dimmer bevels.
+    const float w = area.getWidth();
+    juce::Path outline;
+    outline.addRoundedRectangle (area.getX(), area.getY() - 2.0f, w, area.getHeight() + 2.0f,
+                                 2.0f, 2.0f, false, false, true, true);
+    g.setColour (juce::Colour (0xff010206));
+    g.fillPath (outline);
 
-    juce::ColourGradient body (juce::Colour (0xff2b2b2d), area.getTopLeft(), juce::Colour (0xff050505), area.getBottomLeft(), false);
-    g.setGradientFill (body);
-    g.fillRoundedRectangle (area, 2.5f);
+    const float inset = std::max (1.5f, w * 0.1f);
+    const auto body = area.reduced (inset, 0.0f).withTrimmedBottom (inset);
+    const float bw = body.getWidth();
+    const float creaseY = body.getBottom() - bw * (isDown ? 0.22f : 0.42f); // crease at the key's edges
+    const float sag = bw * 0.12f;                                            // how far its middle dips
+    auto lipCurve = [&] (float dy) {
+        juce::Path p;
+        p.startNewSubPath (body.getX(), creaseY + dy);
+        p.quadraticTo (body.getCentreX(), creaseY + dy + 2.0f * sag, body.getRight(), creaseY + dy);
+        return p;
+    };
 
-    // sloped front of the key and glossy top
-    const float front = isDown ? 4.0f : 9.0f;
-    auto top = area.reduced (area.getWidth() * 0.12f, 0.0f).withTrimmedBottom (front);
-    juce::ColourGradient gloss (juce::Colour (isDown ? 0xff1a1a1b : 0xff232325), top.getTopLeft(),
-                                juce::Colour (0xff0b0b0c), top.getBottomLeft(), false);
-    g.setGradientFill (gloss);
-    g.fillRoundedRectangle (top, 2.0f);
-    g.setColour (juce::Colours::white.withAlpha (isDown ? 0.05f : 0.10f));
-    g.drawLine (top.getX() + 1.5f, top.getY(), top.getX() + 1.5f, top.getBottom() - 2.0f, 1.0f);
+    // front face, lit from the left
+    g.setGradientFill (juce::ColourGradient (juce::Colour (isDown ? 0xff36362f : 0xff45453d), body.getBottomLeft(),
+                                             juce::Colour (0xff0a0a0a), body.getBottomRight().translated (-bw * 0.1f, 0.0f), false));
+    g.fillRect (body.withTop (creaseY));
+
+    // top surface, ending on the U of the lip
+    juce::Path top;
+    top.startNewSubPath (body.getTopLeft());
+    top.lineTo (body.getRight(), body.getY());
+    top.lineTo (body.getRight(), creaseY);
+    top.quadraticTo (body.getCentreX(), creaseY + 2.0f * sag, body.getX(), creaseY);
+    top.closeSubPath();
+    juce::ColourGradient topFill (juce::Colour (isDown ? 0xff0a0a0a : 0xff0e0e0e), body.getTopLeft(),
+                                  juce::Colour (isDown ? 0xff1f1f1f : 0xff222222), body.getTopLeft().translated (0.0f, body.getHeight() * 0.3f), false);
+    g.setGradientFill (topFill);
+    g.fillPath (top);
+    {
+        // bevels: dark under the rail, brightest a little before the lip
+        juce::Graphics::ScopedSaveState save (g);
+        g.reduceClipRegion (top);
+        const float bevelW = bw * 0.14f;
+        const float y0 = body.getY(), y1 = creaseY + sag;
+        auto bevel = [&] (float x, juce::Colour peak) {
+            if (isDown) peak = peak.darker (0.35f);
+            juce::ColourGradient grad (juce::Colour (0xff121212), { x, y0 }, peak.darker (0.4f), { x, y1 }, false);
+            grad.addColour (0.3, juce::Colour (0xff2a2a26));
+            grad.addColour (0.8, peak);
+            g.setGradientFill (grad);
+            g.fillRect (juce::Rectangle<float> (x, y0, bevelW, y1 - y0));
+        };
+        bevel (body.getX(), juce::Colour (0xff626258));
+        bevel (body.getRight() - bevelW, juce::Colour (0xff4d4d45));
+    }
+
+    // the lip catches the light, the crease below it is in shadow
+    g.setColour (juce::Colour (isDown ? 0xff38382f : 0xff4a4a40));
+    g.strokePath (lipCurve (-0.5f * std::max (1.0f, bw * 0.08f)), juce::PathStrokeType (1.0f));
+    g.setColour (juce::Colour (0xff050505));
+    g.strokePath (lipCurve (std::max (1.0f, bw * 0.08f)), juce::PathStrokeType (std::max (1.2f, bw * 0.13f)));
 
     if (isDown || isOver)
     {
         g.setColour (findColour (isDown ? keyDownOverlayColourId : mouseOverKeyOverlayColourId).withMultipliedAlpha (0.6f));
-        g.fillRoundedRectangle (area, 2.5f);
+        g.fillPath (outline);
     }
 }
 
@@ -707,16 +784,23 @@ Panel::Panel (MiniMoopProcessor& p)
     addAndMakeVisible (keyboard);
     keyboard.setAvailableRange (41, 84); // 44 keys, F to C
     keyboard.setScrollButtonsVisible (false);
-    keyboard.setBounds (174, 536, 1188, 208);
-    keyboard.setKeyWidth (1188.0f / 26.0f);
+    {
+        // White keys run to the bottom of the key bed; their cast shadow falls
+        // on the case's bottom rail below it.
+        constexpr float keyTop = 536.0f, keyW = 1188.0f / 26.0f, blackLength = 129.0f;
+        const int height = juce::roundToInt (keyBed.getBottom() - keyTop + keyW * Keyboard::shadowBand);
+        keyboard.setBounds (174, int (keyTop), 1188, height);
+        keyboard.setKeyWidth (keyW);
+        keyboard.setBlackNoteLengthProportion (blackLength / float (height));
+    }
     keyboard.setOctaveForMiddleC (4);
     keyboard.setBlackNoteWidthProportion (0.58f);
-    keyboard.setBlackNoteLengthProportion (0.62f);
-    keyboard.setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colour (0xfff3ecdc));
+    // transparent background (also makes the component non-opaque): the keys
+    // paint everything but the shadow band, where the wood shows through
+    keyboard.setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colours::transparentBlack);
     keyboard.setColour (juce::MidiKeyboardComponent::blackNoteColourId, juce::Colour (0xff121212));
-    keyboard.setColour (juce::MidiKeyboardComponent::keySeparatorLineColourId, juce::Colour (0x55000000));
-    keyboard.setColour (juce::MidiKeyboardComponent::shadowColourId, juce::Colour (0x40000000));
-    keyboard.setColour (juce::MidiKeyboardComponent::textLabelColourId, juce::Colour (0xff6b655a));
+    keyboard.setColour (juce::MidiKeyboardComponent::keySeparatorLineColourId, juce::Colours::transparentBlack);
+    keyboard.setColour (juce::MidiKeyboardComponent::shadowColourId, juce::Colours::transparentBlack);
     keyboard.setColour (juce::MidiKeyboardComponent::mouseOverKeyOverlayColourId, colours::rockerOrange.withAlpha (0.15f));
     keyboard.setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, colours::rockerOrange.withAlpha (0.45f));
 
