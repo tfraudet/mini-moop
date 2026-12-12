@@ -253,7 +253,7 @@ steady part {ref.steady[0]:.2f}–{ref.steady[1]:.2f} s · VST level {info["gain
 <p>Judged harmonics: {c["OK"]} OK, {c["watch"]} to watch, {c["KO"]} KO → {badge(s["harmonics"])}</p>
 {fig_spectrum(ref, vst, cmp)}
 {fig_gaps(cmp, th)}
-<h2>Octave bands (mean gap)</h2>
+<h2>Octave bands (energy gap)</h2>
 <table><tr><th>Harmonics</th><th>Frequencies</th><th>Count</th><th>Gap (dB)</th><th></th></tr>{bands}</table>
 <h2>Summary measurements</h2>
 <table><tr><th></th><th>Reference</th><th>VST</th><th>Gap</th><th></th></tr>{"".join(rows)}</table>

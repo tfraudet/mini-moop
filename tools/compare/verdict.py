@@ -42,16 +42,28 @@ def compare(ref: Measurement, vst: Measurement, th: dict, fitted: set[int] | Non
                         h["state"] = grade(gap, band)
         harmonics.append(h)
 
-    # mean gap per octave band (H1-2, H2-4, H4-8, ...), significant harmonics only
+    # energy gap per octave band (H1-2, H2-4, H4-8, ...), significant harmonics only: the
+    # band's power in the render against the reference's, over the same harmonics. Not the
+    # mean of the harmonics' gaps in dB: a pulse's duty cycle puts a comb on its spectrum,
+    # and a few tenths of a percent move the comb's zeros, which sends single harmonics
+    # tens of dB apart and the mean of their gaps several dB off with the band's power
+    # unchanged. The band is meant to show a tilt ("brighter at the top"); the harmonics
+    # are judged one by one above.
+    def energy_gap(hs):
+        num = sum(10.0 ** (h["vst"] / 10.0) for h in hs)
+        den = sum(10.0 ** (h["ref"] / 10.0) for h in hs)
+        return 10.0 * math.log10(num / den)
+
     bands = []
     lo = 1
     while lo <= n:
         hi = min(n, 2 * lo - 1) if lo > 1 else 1
         sig = [h for h in harmonics[lo - 1:hi] if h["significant"] and h["k"] > 1]
-        gaps = [h["gap"] for h in sig if h["k"] not in fitted]
+        judged = [h for h in sig if h["k"] not in fitted]
+        gaps = [h["gap"] for h in judged]
         if sig:
             f_lo, f_hi = lo * ref.f0, (hi + 1) * ref.f0
-            mean = float(np.mean(gaps)) if gaps else float(np.mean([h["gap"] for h in sig]))
+            mean = energy_gap(judged) if judged else energy_gap(sig)
             bands.append({"from": lo, "to": hi, "f_lo": round(f_lo), "f_hi": round(min(f_hi, 20000)),
                           "gap": round(mean, 2), "count": len(gaps),
                           "state": "n/a" if inharmonic else grade(mean, th["octave_bands"]) if gaps else "fitted"})

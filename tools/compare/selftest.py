@@ -2,7 +2,8 @@
 """Checks the comparison tool itself (not the synth):
 
 1. measurements on ideal band-limited waves (known slopes, odd-only spectra),
-   and a pitch that wanders by a tenth of a cent leaves the top harmonics alone;
+   a pitch that wanders by a tenth of a cent leaves the top harmonics alone, and
+   a pulse's duty cycle a little off is not taken for a tilt by the octave bands;
 2. the VST against its own render: every verdict OK (end-to-end, HTML included);
 3. the fit recovers known settings (cutoff 5, emphasis 2) from a render;
 4. a render darkened by a one-pole low-pass is reported (watch or KO).
@@ -24,6 +25,7 @@ from scipy.signal import lfilter
 import compare
 from report import index_page
 import measure
+import verdict
 from render import ROOT, Renderer
 
 SR = 48000.0
@@ -47,6 +49,8 @@ def ideal(kind: str, f0: float = 110.0, seconds: float = 2.0, wander_cents: floa
     for k in range(1, int(0.45 * SR / f0)):
         if kind == "saw":
             a = 1 / k
+        elif kind.startswith("pulse"):  # "pulse48.57": the duty cycle in percent
+            a = np.sin(np.pi * k * float(kind[5:]) / 100) / k
         elif kind == "square":
             a = 1 / k if k % 2 else 0
         else:  # triangle
@@ -72,6 +76,15 @@ def test_ideal() -> None:
     moving = measure.measure(ideal("saw", 65.0, 6.0, wander_cents=0.1), SR)
     top = [b - a for a, b, f in zip(still.harmonics_db, moving.harmonics_db, range(1, 400)) if 15000 < f * 65.0 < 20000]
     check(abs(np.mean(top)) < 0.3, f"saw at 65 Hz, pitch wander 0.1 cent: 15-20 kHz {np.mean(top):+.2f} dB (expected 0)")
+    # a duty cycle a little off moves a pulse's comb, not its brightness: the octave bands
+    # must not take it for a tilt (a Model D's square at 48.75 %, the model's at 48.57 %)
+    th = json.loads((compare.HERE / "thresholds.json").read_text())
+    ref = measure.measure(ideal("pulse48.75", 130.0, 4.0), SR)
+    vst = measure.measure(ideal("pulse48.57", 130.0, 4.0), SR)
+    bands = verdict.compare(ref, vst, th, None)["octave_bands"]
+    worst = max(bands, key=lambda b: abs(b["gap"]))
+    check(all(b["state"] == "OK" for b in bands),
+          f"pulses 48.75 / 48.57 % at 130 Hz: octave bands within {abs(worst['gap']):.2f} dB (H{worst['from']}-{worst['to']})")
 
 
 def sidecar(tmp: pathlib.Path, name: str, x: np.ndarray, values: dict, unknown=()) -> pathlib.Path:
