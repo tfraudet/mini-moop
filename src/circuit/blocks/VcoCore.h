@@ -47,8 +47,8 @@
 // Waveshapers (from the buffered sawtooth), each with the level Fig. 9-3 gives:
 //   sawtooth    : Q3's collector through R34 4300 / R33 4700: +/-2.13 V
 //   triangle    : transistor fold of the sawtooth by Q2 (rounded fold point,
-//                 3 % of the ramp before its middle: the sawtooth's offset),
-//                 follower Q1 and R28 / R23: "+1.7 TO -1.7V"
+//                 slopes 2 % apart: saturated, then inverting), follower Q1
+//                 and R28 / R23: "+1.7 TO -1.7V"
 //   sharktooth  : sawtooth and triangle mixed through the front panel's R030
 //                 47K and R031 10K (drawing 1448, Table 7-2), against the
 //                 board's output dividers (osc 1, 2): 18 % sawtooth
@@ -97,15 +97,24 @@ struct VcoParams
     double tReset     = 1.6e-6;    // reset dead time (s)
     double sawPeak    = 4.0628 * 4.7e3 / 9.0e3; // sawtooth: +3.94 to -4.19 V (the core and the x2 amplifier, core.cir)
                                    // through R34 4300 / R33 4700, unloaded
-    double triPeak    = 1.776;     // triangle: "+1.7 TO -1.7V" (Fig. 9-3); ngspice on the drawn shaper (shapers.cir),
-                                   // fitted with foldRound and foldAt (11 mV rms)
+    double triPeak    = 1.777;     // triangle: "+1.7 TO -1.7V" (Fig. 9-3); ngspice on the drawn shaper (shapers.cir),
+                                   // fitted with foldRound, foldAt and slopeAsym (4.2 mV rms; triangle_fit.py)
     double rectPeak   = 2.157;     // rectangle: 0 to -4.30 V unloaded (ngspice on the drawn Q12, R13, R22: shapers.cir);
                                    // the drawing's "(3.5V)" is loaded (Fig. 9-3)
     double revSawPeak = 1.7;       // oscillator 3's reverse sawtooth: "+1.7 TO -1.7V LOADED" (Fig. 9-3)
-    double foldRound  = 0.0213;    // triangle fold rounding (fraction of swing): Q2's knee, fitted to shapers.cir
-    double foldAt     = -0.0301;   // where the triangle folds (normalised ramp): Q2 turns near 0 V of a sawtooth
-                                   // centred 0.12 V low, so before the ramp's middle (shapers.cir); drawn per
-                                   // unit below. There is no trimmer for it.
+    double foldRound  = 0.0187;    // triangle fold rounding (fraction of swing): Q2's knee, fitted to shapers.cir
+    double slopeAsym  = 0.0216;    // triangle: the slopes differ by this (fraction of the fold's), steeper after
+                                   // the fold: Q2 saturated (its collector follows the sawtooth) against Q2
+                                   // inverting (R3 // R14 over R29). ngspice (shapers.cir); a Model D's
+                                   // recording fits the same (tools/compare, Starsky Carr's triangle)
+    double foldAt     = 0.0;       // where the triangle folds (normalised ramp); drawn per unit below, no
+                                   // trimmer sets it. ngspice puts it at -0.0246 (25 C, generic cards), but the
+                                   // fold's place is the shaper's least certain figure: the reset step it
+                                   // gives (-0.25 V there) moves 7 mV per degree C, -0.18 to -0.30 V over Q5's
+                                   // or Q2's saturation current x3 / 3 (triangle_fit.py), and 60 mV (one sigma)
+                                   // with the resistors. Set from a Model D's recording instead (Starsky Carr's
+                                   // triangle at C2 and C3: 0.000 +/- 0.0004), so that the step comes from
+                                   // slopeAsym alone, -0.08 V. A Behringer MODEL D fits a step of -0.16 V.
     double rSawOut    = 4.3e3 * 4.7e3 / 9.0e3; // sawtooth output divider R34 / R33 (Fig. 9-3): its source resistance
     double rTriOut    = 750.0 * 8.2e3 / 8.95e3; // triangle output, R28 / R23 behind Q1 (Fig. 9-3)
     double rRectOut   = 6.2e3 * 4.7e3 / 10.9e3; // rectangle output, R13 / R22 with Q12 saturated (Fig. 9-3)
@@ -159,8 +168,8 @@ struct VcoParams
         p.thrNarrow += shift;
         p.foldAt += shift;
         // Q2's own fold point: R3 10.7K and R29 10K (1 %), R14 150K (5 %). With
-        // the sawtooth's share, the reset step of about -0.25 V spreads by 60 mV
-        // (one sigma) across units.
+        // the sawtooth's share, the reset step spreads by 60 mV (one sigma)
+        // across units.
         p.foldAt += 0.749 * dev (0.01); // R3
         p.foldAt -= 0.615 * dev (0.01); // R29
         p.foldAt -= 0.110 * dev (0.05); // R14
@@ -371,7 +380,7 @@ private:
     {
         const double e = p.foldRound;
         const double peak = std::sqrt (1.0 + e * e) - e;
-        const double tri = 2.0 * side / peak;
+        const double tri = 2.0 * side / peak + p.slopeAsym;
         return wave == Waveform::Triangle ? p.triPeak * tri
                                           : (1.0 - p.sharkMix()) * p.triPeak * tri - p.sharkMix() * p.sawPeak;
     }
@@ -383,18 +392,20 @@ private:
         const double e = p.foldRound;
         const double peak = std::sqrt (1.0 + e * e) - e;
         const double u = r - p.foldAt;
-        return 2.0 * u / std::sqrt (u * u + e * e) / peak;
+        return 2.0 * u / std::sqrt (u * u + e * e) / peak + p.slopeAsym;
     }
 
     double triangle (double r) const noexcept
     {
-        // Fold point rounded by the transistor knee: smooth |r - foldAt|. The
-        // fold sits before the ramp's middle, so the triangle ends a little
-        // higher than it starts (ngspice: 1.45 V, then 1.76 V) and steps at the reset.
+        // Fold point rounded by the transistor knee: smooth |r - foldAt|, and
+        // the steeper slope after it. Both make the triangle end higher than it
+        // starts, so it steps down at the reset: by 2 slopeAsym triPeak with
+        // the fold in the ramp's middle (ngspice, whose fold comes earlier: 1.47 V,
+        // then 1.72 V).
         const double e = p.foldRound;
         const double peak = std::sqrt (1.0 + e * e) - e;
         const double u = r - p.foldAt;
-        return 2.0 * (std::sqrt (u * u + e * e) - e) / peak - 1.0;
+        return 2.0 * (std::sqrt (u * u + e * e) - e) / peak - 1.0 + p.slopeAsym * u;
     }
 
     bool isPulse() const noexcept { return wave == Waveform::Square || wave == Waveform::WideRect || wave == Waveform::NarrowRect; }
