@@ -188,19 +188,24 @@ TEST_CASE ("Triangle: the drawn shaper's transfer (ngspice)", "[vco]")
 {
     // Q2 saturating then inverting, follower Q1 (Fig. 9-3): ngspice's
     // triangle against the sawtooth (tools/spice/shapers.cir, triangle.dat),
-    // less its fitted -0.179 V centre, at normalised ramp positions: the fold
-    // comes before the middle and the end is higher than the start.
+    // less its fitted -0.184 V centre, at normalised ramp positions, with the
+    // fold where ngspice puts it (the model's nominal fold comes from a
+    // recording): the fold comes before the middle, the slope after it is
+    // steeper, and the end is higher than the start.
+    VcoParams p;
+    CHECK (p.slopeAsym == Approx (0.0216).margin (0.0005));
+    p.foldAt = -0.0246;
     VcoCore core;
-    core.setParams ({});
+    core.setParams (p);
     core.prepare (96000.0, 1);
     core.setWaveform (Waveform::Triangle, false);
-    constexpr std::array<std::pair<double, double>, 9> bench { { { -1.0, 1.645 }, { -0.5, -0.149 }, { -0.1, -1.562 },
-                                                               { -0.05, -1.722 }, { 0.0, -1.753 }, { 0.05, -1.570 },
-                                                               { 0.1, -1.388 }, { 0.5, 0.073 }, { 1.0, 1.893 } } };
+    constexpr std::array<std::pair<double, double>, 9> bench { { { -1.0, 1.650 }, { -0.5, -0.145 }, { -0.1, -1.558 },
+                                                               { -0.05, -1.717 }, { 0.0, -1.748 }, { 0.05, -1.566 },
+                                                               { 0.1, -1.383 }, { 0.5, 0.078 }, { 1.0, 1.898 } } };
     for (const auto& [r, v] : bench)
     {
         INFO ("ramp " << r << ": " << core.shape (r) << " V, ngspice " << v);
-        CHECK (core.shape (r) == Approx (v).margin (0.04));
+        CHECK (core.shape (r) == Approx (v).margin (0.025));
     }
 }
 
@@ -208,8 +213,8 @@ TEST_CASE ("Triangle: the reset step spreads from unit to unit (ngspice toleranc
 {
     // No trimmer sets the fold. R3 / R29 (1 %), R14 (5 %), and the sawtooth's
     // middle through R24 / R4 / R25 and the core's R30 / R16 (1 %), give the
-    // -0.25 V step a 60 mV sigma (tools/spice/fold_spread.py). The sawtooth's
-    // share moves the comparator's thresholds by as much as the fold.
+    // step a 60 mV sigma (tools/spice/fold_spread.py). The sawtooth's share
+    // moves the comparator's thresholds by as much as the fold.
     const VcoParams nominal;
     auto stepOf = [] (const VcoParams& p) {
         VcoCore core;
@@ -217,7 +222,14 @@ TEST_CASE ("Triangle: the reset step spreads from unit to unit (ngspice toleranc
         core.setWaveform (Waveform::Triangle, false);
         return core.shape (-1.0) - core.shape (1.0); // the ramp's start minus its end
     };
-    CHECK (stepOf (nominal) == Approx (-0.245).margin (0.03)); // ngspice: -0.2455
+    // the nominal fold in the ramp's middle (a Model D's recording): the step
+    // is the slopes' difference alone, about -0.08 V
+    CHECK (stepOf (nominal) == Approx (-2.0 * nominal.slopeAsym * nominal.triPeak).margin (0.001));
+    CHECK (stepOf (nominal) == Approx (-0.077).margin (0.01));
+    // with ngspice's fold (25 C): -0.2455
+    VcoParams spice = nominal;
+    spice.foldAt = -0.0246;
+    CHECK (stepOf (spice) == Approx (-0.2455).margin (0.015));
     Rng rng (1234);
     const int n = 4000;
     double sum = 0.0, sum2 = 0.0, cov = 0.0, varThr = 0.0, varFold = 0.0;
