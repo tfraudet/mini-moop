@@ -87,6 +87,11 @@ def run_one(side: pathlib.Path, samples, out: pathlib.Path, th: dict, write_meas
     return results
 
 
+def reference_of(spec: dict) -> str:
+    """The reference a sidecar belongs to (who recorded it): the index groups by it."""
+    return spec.get("reference") or "Other"
+
+
 def run_note(name: str, x: np.ndarray, sr: float, spec: dict, values: dict, unknown: list[str],
              rend: Renderer, out: pathlib.Path, th: dict, log) -> tuple[dict, dict, dict]:
     """One note: fit `unknown` (first note only), match the pitch, render, judge, report.
@@ -116,7 +121,8 @@ def run_note(name: str, x: np.ndarray, sr: float, spec: dict, values: dict, unkn
     y = y * 10 ** (gain_db / 20)
     sf.write(out / f"{name}.vst.wav", y.astype(np.float32), int(sr), subtype="FLOAT")
     fitted = {k: values[k] for k in unknown}
-    info = {"description": spec.get("description", ""), "source": spec.get("source", "?"),
+    info = {"reference": reference_of(spec), "description": spec.get("description", ""),
+            "source": spec.get("source", "?"),
             "license": spec.get("license", "?"), "values": values, "note": note, "gain_db": gain_db,
             "fitted": fitted, "ref_audio": f"{name}.ref.wav", "vst_audio": f"{name}.vst.wav"}
     if unknown:
@@ -124,7 +130,7 @@ def run_note(name: str, x: np.ndarray, sr: float, spec: dict, values: dict, unkn
     report.sample_page(out, name, info, ref, vst, cmp, th, x, y, sr)
     log(f"    → {cmp['summary']['overall']}  ({out / (name + '.html')})")
 
-    result = {"name": name, "summary": cmp["summary"], "fitted": fitted, "note": note, "values": values,
+    result = {"name": name, "reference": reference_of(spec), "summary": cmp["summary"], "fitted": fitted, "note": note, "values": values,
               "f0": ref.f0}
     measured = {"name": name, "note": note, "values": values, "fitted": fitted,
                 "reference": ref.to_json(light=True), "vst": vst.to_json(light=True),

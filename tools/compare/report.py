@@ -27,7 +27,20 @@ th{background:#f6f6f6} .num{text-align:right;font-variant-numeric:tabular-nums}
 .st{display:inline-block;padding:1px 7px;border-radius:9px;color:#fff;font-size:12px}
 .muted{color:#777;font-size:12px} img{max-width:100%} .fitted{color:#7e57c2;font-weight:600}
 button{font-size:14px;padding:6px 14px;margin-right:8px}
+.tabs{margin:12px 0 16px} .tabs a{display:inline-block;padding:6px 14px;margin-right:6px;border:1px solid #ccc;
+border-radius:16px;color:#222;text-decoration:none;font-size:14px} .tabs a.on{background:#222;color:#fff;border-color:#222}
 """
+
+# The index's tabs, in this order; the first is shown by default. Who recorded each:
+SOURCES = {
+    "Starsky Carr": "a Minimoog Model D, Starsky Carr's shootout takes (shared on Gearspace)",
+    "Behringer Model-D": "a Behringer Model-D clone, not a Moog, recorded by Idle Foundry",
+    "Legowelt": "Legowelt's 1970s Minimoog #5529, a sample pack: settings fitted",
+}
+
+
+def source_id(reference: str) -> str:
+    return "".join(c if c.isalnum() else "-" for c in reference.lower()).strip("-") or "other"
 
 AB_JS = """
 <div><audio id="a-ref" src="%s" preload="auto"></audio><audio id="a-vst" src="%s" preload="auto"></audio>
@@ -223,7 +236,7 @@ def sample_page(out: pathlib.Path, name: str, info: dict, ref: Measurement, vst:
     c = s["harmonics_counts"]
     page = f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(name)}</title>
 <style>{CSS}</style></head><body>
-<p class="muted"><a href="index.html">&larr; all samples</a></p>
+<p class="muted"><a href="index.html#{source_id(info.get("reference", ""))}">&larr; {html.escape(info.get("reference", "all samples"))}</a></p>
 <h1>{html.escape(name)} {badge(s["overall"])}</h1>
 <p class="muted">{html.escape(info.get("description", ""))}<br>
 source: {html.escape(info.get("source", "?"))} · licence: {html.escape(info.get("license", "?"))}<br>
@@ -257,8 +270,9 @@ steady part {ref.steady[0]:.2f}–{ref.steady[1]:.2f} s · VST level {info["gain
 
 def index_page(out: pathlib.Path, results: list[dict]) -> None:
     cols = ("overall", "harmonics", "octave_bands", "slope", "centroid", "even_odd")
-    rows = []
+    groups: dict[str, list[str]] = {}
     for r in results:
+        rows = groups.setdefault(r.get("reference") or "Other", [])
         if "error" in r:
             rows.append(f'<tr><td>{html.escape(r["name"])}</td><td colspan="{len(cols) + 1}">'
                         f'{badge("KO")} {html.escape(r["error"])}</td></tr>')
@@ -270,10 +284,31 @@ def index_page(out: pathlib.Path, results: list[dict]) -> None:
                     f'<td class="num">{c["OK"]}/{c["watch"]}/{c["KO"]}</td>'
                     f'<td class="muted">{"fit" if r.get("fitted") else "documented"}'
                     f'{" · inharmonic" if s.get("note") else ""}</td></tr>')
+    order = [g for g in SOURCES if g in groups] + sorted(g for g in groups if g not in SOURCES)
     head = "".join(f"<th>{c.replace('_', ' ')}</th>" for c in cols)
+    tabs, panes = [], []
+    for g in order:
+        gid = source_id(g)
+        states = [r["summary"]["overall"] if "error" not in r else "KO"
+                  for r in results if (r.get("reference") or "Other") == g]
+        count = " / ".join(f"{states.count(k)} {k}" for k in ("OK", "watch", "KO"))
+        tabs.append(f'<a href="#{gid}" data-src="{gid}">{html.escape(g)} <span class="muted">({len(states)})</span></a>')
+        panes.append(f'<section id="{gid}" data-src="{gid}"><p class="muted">{html.escape(SOURCES.get(g, ""))}'
+                     f'{" · " if g in SOURCES else ""}{count}</p>'
+                     f'<table><tr><th>Sample</th>{head}<th>H OK/watch/KO</th><th></th></tr>{"".join(groups[g])}</table>'
+                     f'</section>')
+    default = source_id(order[0]) if order else ""
     page = f"""<!doctype html><html><head><meta charset="utf-8"><title>Mini Moop vs hardware</title>
 <style>{CSS}</style></head><body><h1>Mini Moop vs hardware references</h1>
-<table><tr><th>Sample</th>{head}<th>H OK/watch/KO</th><th></th></tr>{"".join(rows)}</table>
-<p class="muted">Thresholds: tools/compare/thresholds.json</p></body></html>"""
+<nav class="tabs">{"".join(tabs)}</nav>{"".join(panes)}
+<p class="muted">Thresholds: tools/compare/thresholds.json</p>
+<script>
+function show(){{const id=(location.hash||'#{default}').slice(1);
+  const known=[...document.querySelectorAll('section[data-src]')].some(s=>s.id===id);
+  const cur=known?id:'{default}';
+  for(const s of document.querySelectorAll('section[data-src]'))s.style.display=s.id===cur?'':'none';
+  for(const a of document.querySelectorAll('.tabs a'))a.classList.toggle('on',a.dataset.src===cur)}}
+window.addEventListener('hashchange',show);show();
+</script></body></html>"""
     (out / "index.html").write_text(page)
     (out / "summary.json").write_text(json.dumps(results, indent=1))

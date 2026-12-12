@@ -20,11 +20,11 @@ Use `tools/compare/.venv/bin/python` to run the scripts below.
 ## Run
 
 ```sh
-python tools/compare/fetch_refs.py ca72     # downloads the CA-72 references into build/refs
-python tools/compare/fetch_refs.py legowelt # Legowelt's Minimoog pack (real Moog, settings fitted)
-python tools/compare/fetch_refs.py gearspace --zip ~/Downloads/model-d.zip  # Gearspace shootout takes (real Model D)
+python tools/compare/fetch_refs.py starsky-carr  # Starsky Carr's Model D takes (real Moog) into build/refs
+python tools/compare/fetch_refs.py behringer     # the Behringer Model-D takes from Idle Foundry's site
+python tools/compare/fetch_refs.py legowelt      # Legowelt's Minimoog pack (real Moog, settings fitted)
 python tools/compare/compare.py             # every refs/*.json; or name sidecars
-open build/compare/index.html
+open build/compare/index.html               # one tab per source, Starsky Carr first
 python tools/compare/selftest.py            # checks the tool itself
 ```
 
@@ -67,7 +67,7 @@ python tools/compare/selftest.py            # checks the tool itself
 
 ## Takes and notes
 
-A take can hold several notes separated by silence. The CA-72 range and filter takes, for example, contain three A notes an octave apart. Each note is compared on its own and is named `<name>-n1`, `-n2`… When some settings are unknown, they are fitted on the first note and reused for the others.
+A take can hold several notes separated by silence. The Behringer Model-D range and filter takes, for example, contain three A notes an octave apart. Each note is compared on its own and is named `<name>-n1`, `-n2`… When some settings are unknown, they are fitted on the first note and reused for the others.
 
 ## Measurements
 
@@ -88,25 +88,16 @@ f0 is not judged: on the hardware it depends on the TUNE knob. The VST is render
 - f0 is estimated with YIN, with a check for octave errors, then refined by the phase advance of the fundamental;
 - the renderer chooses a note and a TUNE that come within 0.5 cent of that f0.
 
-**Inharmonic references:** a note can carry more than −20 dB of its energy between the harmonics, for example when the filter self-oscillates (the CA-72 emphasis 8 take). Such a sound is not periodic, so its harmonics are not judged. Only the frequency of its strongest inharmonic component is judged, within ±50/±200 cents.
+**Inharmonic references:** a note can carry more than −20 dB of its energy between the harmonics, for example when the filter self-oscillates (the Behringer Model-D emphasis 8 take). Such a sound is not periodic, so its harmonics are not judged. Only the frequency of its strongest inharmonic component is judged, within ±50/±200 cents.
 
 Thresholds are in `thresholds.json`. Harmonics weaker than −40 dB re H1 in the reference are shown but not judged: the even/odd ratio judges them as a group.
 
 ## Sources
 
-- **`ca72`**: [Idle Foundry's CA-72 comparison](https://www.idlefoundry.com/ca-72/comparison).
-  - The recordings are 48 kHz / 24-bit. Each take has a panel photo, a `settings.toml` and checksums.
-  - The instrument is a **Behringer MODEL D**, a clone and not a Moog, so it is a proxy reference.
-  - The takes used are the 6 waveforms, the 5 sawtooth ranges, and 4 filter takes (cutoff 0 and −2, emphasis 4 and 8).
-  - For the filter takes, `settings.toml` holds CA-72's *fitted* values, so the cutoff and emphasis are taken from the take's name.
-  - No licence is given for the audio. It stays in `build/refs` for local analysis.
-- **`legowelt`**: Legowelt's free Minimoog pack (2018), recorded from a **real 1970s Moog** (serial #5529).
-  - The 223 WAV files (44.1 kHz / 16-bit) are played patches with no settings. Only two are plain held notes on one oscillator: `SYNTH-SimpleWave1` (C4) and `SYNTH-SimpleWave2` (C3), both an open-filter sawtooth.
-  - Their waveform and cutoff are fitted (`unknown`), so they judge the *shape* of the spectrum only. The recording chain is not documented either.
-  - No licence beyond "use it in your own sampler". The pack stays in `build/refs/legowelt` for local analysis.
+The sidecars are grouped by who recorded the samples, one tab each in `index.html`.
 
-- **`gearspace`**: the hardware Model D takes shared in the Gearspace thread [Software Minimoog Shootout](https://gearspace.com/threads/software-minimoog-shootout.1147110/), which goes with the YouTube video [Minimoog Softsynth Shootout: Diva MiniV3 Monark Legend Minimonsta vs Model D](https://www.youtube.com/watch?v=S1h07ws--CM).
-  - Download the zip by hand from the thread and pass it with `--zip`.
+- **`starsky-carr`** (tab *Starsky Carr*, shown first): Starsky Carr's hardware Model D takes, a **real Moog**, shared as attachments in the Gearspace thread [Software Minimoog Shootout](https://gearspace.com/threads/software-minimoog-shootout.1147110/). They go with Starsky Carr's YouTube video [Minimoog Softsynth Shootout: Diva MiniV3 Monark Legend Minimonsta vs Model D](https://www.youtube.com/watch?v=S1h07ws--CM).
+  - The script downloads all eight takes from the thread's attachment links (only three have sidecars so far) and checks their checksums. Gearspace sits behind a Cloudflare check that may refuse scripts: the script then lists the links to download from a browser into `build/refs/starsky-carr/aif` (or takes the thread's zip with `--zip`).
   - The files are 44.1 kHz / 24-bit AIFF, recorded through a UA Apollo. The version of the Model D is not stated.
   - Each file chains several patches played from MIDI. Only the three single-oscillator passes are used, through `window`:
     - sawtooth: `Model D#02`, 3.5–25 s;
@@ -115,6 +106,16 @@ Thresholds are in `thresholds.json`. Harmonics weaker than −40 dB re H1 in the
 
     Each pass is C2, then C3, held for 7.6 s.
   - Their settings were checked on the audio: one oscillator, filter open. The mixer level is 10.
-  - No licence is given. The files stay in `build/refs/gearspace` for local analysis.
+  - No licence is given. The files stay in `build/refs/starsky-carr` for local analysis.
+- **`behringer`** (tab *Behringer Model-D*): a **Behringer Model-D**, a clone and not a Moog, so a proxy reference. The samples come from [Idle Foundry's site](https://www.idlefoundry.com/ca-72/comparison), which recorded them for the comparison of its CA-72.
+  - The recordings are 48 kHz / 24-bit. Each take has a panel photo, a `settings.toml` and checksums.
+  - The takes used are the 6 waveforms, the 5 sawtooth ranges, and 4 filter takes (cutoff 0 and −2, emphasis 4 and 8).
+  - The Model-D's settings are published only as a photo of its panel; `settings.toml` is CA-72's settings file. For the waveform and range takes it holds the Model-D's panel.
+  - For the filter takes, `settings.toml` holds CA-72's *fitted* values, so the cutoff and emphasis are taken from the take's name. The other controls were checked against the photos and agree.
+  - No licence is given for the audio (© Idle Foundry). It stays in `build/refs/behringer` for local analysis.
+- **`legowelt`** (tab *Legowelt*): Legowelt's free Minimoog pack (2018), recorded from a **real 1970s Moog** (serial #5529).
+  - The 223 WAV files (44.1 kHz / 16-bit) are played patches with no settings. Only two are plain held notes on one oscillator: `SYNTH-SimpleWave1` (C4) and `SYNTH-SimpleWave2` (C3), both an open-filter sawtooth.
+  - Their waveform and cutoff are fitted (`unknown`), so they judge the *shape* of the spectrum only. The recording chain is not documented either.
+  - No licence beyond "use it in your own sampler". The pack stays in `build/refs/legowelt` for local analysis.
 
 To record a new reference on a real Minimoog, see [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md).
