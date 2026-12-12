@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks the comparison tool itself (not the synth):
 
-1. measurements on ideal band-limited waves (known slopes, odd-only spectra);
+1. measurements on ideal band-limited waves (known slopes, odd-only spectra),
+   and a pitch that wanders by a tenth of a cent leaves the top harmonics alone;
 2. the VST against its own render: every verdict OK (end-to-end, HTML included);
 3. the fit recovers known settings (cutoff 5, emphasis 2) from a render;
 4. a render darkened by a one-pole low-pass is reported (watch or KO).
@@ -35,8 +36,13 @@ def check(cond: bool, what: str) -> None:
         FAILS.append(what)
 
 
-def ideal(kind: str, f0: float = 110.0, seconds: float = 2.0) -> np.ndarray:
+def ideal(kind: str, f0: float = 110.0, seconds: float = 2.0, wander_cents: float = 0.0) -> np.ndarray:
     t = np.arange(int(seconds * SR)) / SR
+    # a slow random pitch wander of `wander_cents` rms (as a hardware unit's)
+    walk = np.cumsum(np.random.default_rng(2).standard_normal(len(t))) if wander_cents else np.zeros_like(t)
+    walk = np.convolve(walk - walk.mean(), np.ones(4800) / 4800, mode="same")
+    walk *= wander_cents / max(walk.std(), 1e-30)
+    phase = np.cumsum(f0 * 2.0 ** (walk / 1200.0)) / SR   # cycles of the fundamental
     x = np.zeros_like(t)
     for k in range(1, int(0.45 * SR / f0)):
         if kind == "saw":
@@ -45,7 +51,7 @@ def ideal(kind: str, f0: float = 110.0, seconds: float = 2.0) -> np.ndarray:
             a = 1 / k if k % 2 else 0
         else:  # triangle
             a = (1 / k ** 2) * (1 if k % 4 == 1 else -1) if k % 2 else 0
-        x += a * np.sin(2 * np.pi * k * f0 * t)
+        x += a * np.sin(2 * np.pi * k * phase)
     x *= 0.3 / np.max(np.abs(x))
     return x + 1e-5 * np.random.default_rng(1).standard_normal(len(x))  # -100 dBFS noise floor
 
@@ -61,6 +67,11 @@ def test_ideal() -> None:
         else:
             even = [m.harmonics_db[i] for i in range(1, 20, 2) if m.significant[i]]
             check(not even, f"{kind}: no even harmonic above the noise ({len(even)} found)")
+    # over a long note, a pitch wander smears the top harmonics off a whole-segment DFT
+    still = measure.measure(ideal("saw", 65.0, 6.0), SR)
+    moving = measure.measure(ideal("saw", 65.0, 6.0, wander_cents=0.1), SR)
+    top = [b - a for a, b, f in zip(still.harmonics_db, moving.harmonics_db, range(1, 400)) if 15000 < f * 65.0 < 20000]
+    check(abs(np.mean(top)) < 0.3, f"saw at 65 Hz, pitch wander 0.1 cent: 15-20 kHz {np.mean(top):+.2f} dB (expected 0)")
 
 
 def sidecar(tmp: pathlib.Path, name: str, x: np.ndarray, values: dict, unknown=()) -> pathlib.Path:

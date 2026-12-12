@@ -31,9 +31,11 @@
 //   --hold s         note-off after s seconds (default: held to the end)
 //   --quality q      0 = 2x, 1 = 4x, 2 = 8x oversampling (default 2)
 //   --drift d        analog drift 0..3 (default 0: deterministic)
+//   --unit u         `nominal` (default) or a unit number 1..999
 //
-// The unit is always the default one (seed 1): other units need an engine
-// rebuild, which the plug-in does asynchronously on the message thread.
+// The nominal unit has every part at its rated value and every trim set
+// exactly: the comparison then judges the model, not one unit's tolerances.
+// A unit number renders that drawn unit, as the plug-in's Unit setting does.
 
 #include "../../src/PluginProcessor.h"
 
@@ -98,7 +100,7 @@ int main (int argc, char** argv)
         values = obj->getProperties();
     int note = patch.hasProperty ("note") ? int (patch["note"]) : 57;
     double rate = 48000.0, seconds = 3.0, hold = -1.0, drift = 0.0;
-    int quality = 2;
+    int quality = 2, unit = 0; // 0: the nominal unit
 
     for (int i = 3; i < argc; ++i)
     {
@@ -112,14 +114,15 @@ int main (int argc, char** argv)
         else if (arg == "--hold") hold = val.getDoubleValue();
         else if (arg == "--quality") quality = juce::jlimit (0, 2, val.getIntValue());
         else if (arg == "--drift") drift = val.getDoubleValue();
+        else if (arg == "--unit") unit = val == "nominal" ? 0 : val.getIntValue();
         else if (arg == "--set" && val.containsChar ('='))
             values.set (juce::Identifier (val.upToFirstOccurrenceOf ("=", false, false).trim()),
                         val.fromFirstOccurrenceOf ("=", false, false).trim().getDoubleValue());
         else
             return fail ("unknown option " + arg + " " + val);
     }
-    if (rate < 8000.0 || seconds <= 0.0 || ! juce::isPositiveAndBelow (note, 128))
-        return fail ("bad --rate, --seconds or --note");
+    if (rate < 8000.0 || seconds <= 0.0 || ! juce::isPositiveAndBelow (note, 128) || unit < 0 || unit > 999)
+        return fail ("bad --rate, --seconds, --note or --unit");
 
     MiniMoopProcessor proc;
     const auto unknown = applyValues (proc, values);
@@ -128,6 +131,9 @@ int main (int argc, char** argv)
     setParam (proc, mm::params::id::quality, float (quality));
     setParam (proc, mm::params::id::drift, float (drift));
     setParam (proc, mm::params::id::voiceMode, 0.0f);
+    if (unit > 0)
+        setParam (proc, mm::params::id::unitSeed, float (unit));
+    proc.setNominalUnit (unit == 0); // builds the unit now (the plug-in does it asynchronously)
 
     constexpr int block = 512;
     proc.setPlayConfigDetails (0, 2, rate, block);

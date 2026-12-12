@@ -4,7 +4,10 @@ Everything is computed on the steady part of the note: after the attack,
 before the release. The harmonic amplitudes are DFTs at exact multiples of the
 measured f0 (as tools/spice/a440_harmonics.py does), with a Blackman-Harris
 window, so a recording chain that shifts phases (AC coupling, converters)
-does not change them.
+does not change them. They are taken on frames of 32 periods, each at its own
+f0, and their powers averaged: over the whole segment, a hardware unit's pitch
+wander (a tenth of a cent is 1 Hz at 20 kHz) would smear the top harmonics off
+their bins, and a render that does not wander would look several dB brighter.
 
     python measure.py <file.wav|flac>    prints the measurements
 """
@@ -24,6 +27,7 @@ MAX_HARMONICS = 400
 NOISE_MARGIN_DB = 6.0     # a harmonic must be this far above the noise floor to count
 ENV_WINDOW = 0.020        # 20 ms RMS windows (level over time)
 PERIOD_BINS = 256         # averaged period resolution
+FRAME_PERIODS = 32        # harmonic levels: frame length (Blackman-Harris lobe of 4 bins = f0 / 8)
 
 
 def load(path) -> tuple[np.ndarray, float]:
@@ -183,6 +187,29 @@ def refine_f0(x: np.ndarray, sr: float, f0: float) -> float:
     return f0
 
 
+def harmonic_levels(seg: np.ndarray, sr: float, f0: float, ks: np.ndarray,
+                    tt: np.ndarray, tf: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+    """Harmonic amplitudes (rms over frames of FRAME_PERIODS periods, half
+    overlapping, each frame at its own f0 from the pitch track `tt`, `tf`),
+    the frames' averaged amplitude spectrum and its bin width. A segment
+    shorter than two frames is one frame."""
+    size = int(round(FRAME_PERIODS * sr / f0))
+    if len(seg) < 2 * size:
+        size = len(seg)
+    hop = max(1, size // 2)
+    w = get_window("blackmanharris", size)
+    starts = np.arange(0, len(seg) - size + 1, hop)
+    power = np.zeros(len(ks))
+    spec = np.zeros(size // 2 + 1)
+    for a in starts:
+        frame = seg[a:a + size]
+        inside = (tt >= a / sr) & (tt <= (a + size) / sr)
+        fl = float(np.mean(tf[inside])) if inside.any() else f0
+        power += np.abs(dft_at(frame, w, ks * fl, sr)) ** 2
+        spec += (np.abs(np.fft.rfft(frame * w)) * 2.0 / w.sum()) ** 2
+    return np.sqrt(power / len(starts)), np.sqrt(spec / len(starts)), sr / size
+
+
 @dataclass
 class Measurement:
     sr: float
@@ -232,16 +259,14 @@ def measure(x: np.ndarray, sr: float, f0_hint: float | None = None) -> Measureme
     kmax = int(min(MAX_HARMONICS, min(MAX_FREQ, 0.49 * sr) // f0))
     ks = np.arange(1, kmax + 1)
     w = get_window("blackmanharris", len(seg))
-    amp = dft_at(seg, w, ks * f0, sr)
-    mag = np.abs(amp)
+    tt, tf = pitch_track(seg, sr, f0)
+    mag, spec, df = harmonic_levels(seg, sr, f0, ks, tt, tf)
     abs_db = 20 * np.log10(np.maximum(mag, 1e-12))
     rel_db = abs_db - abs_db[0]
 
-    # noise floor: 90th percentile of the bins between harmonics, same window
-    # and scale (a noise bin is Rayleigh-distributed: the median would let a
-    # tenth of pure-noise "harmonics" through a 6 dB margin)
-    spec = np.abs(np.fft.rfft(seg * w)) * 2.0 / w.sum()
-    df = sr / len(seg)
+    # noise floor: 90th percentile of the bins between harmonics, same frames,
+    # window and scale (a noise bin is Rayleigh-distributed: the median would
+    # let a tenth of pure-noise "harmonics" through a 6 dB margin)
     freqs = np.arange(len(spec)) * df
     lobe = 6 * df   # Blackman-Harris main lobe half-width is 4 bins
     noise = np.empty(kmax)
@@ -266,7 +291,12 @@ def measure(x: np.ndarray, sr: float, f0_hint: float | None = None) -> Measureme
     even_odd = float(10 * np.log10(max(even, 1e-24) / max(odd, 1e-24)))
     thd = float(100 * math.sqrt(np.sum(mag[1:][use[1:]] ** 2)) / mag[0])
 
-    # energy between the harmonics (a self-oscillating filter, noise, beating)
+    # energy between the harmonics (a self-oscillating filter, noise, beating),
+    # on the whole segment
+    spec = np.abs(np.fft.rfft(seg * w)) * 2.0 / w.sum()
+    df = sr / len(seg)
+    freqs = np.arange(len(spec)) * df
+    lobe = 6 * df
     off = np.abs(((freqs / f0) + 0.5) % 1.0 - 0.5) * f0 > max(lobe, 0.1 * f0)
     off &= (freqs > 0.5 * f0) & (freqs < kmax * f0)
     p_all = np.sum(spec[(freqs > 0.5 * f0) & (freqs < kmax * f0)] ** 2)
@@ -274,14 +304,13 @@ def measure(x: np.ndarray, sr: float, f0_hint: float | None = None) -> Measureme
     inharm_peak = float(freqs[off][np.argmax(spec[off])]) if off.any() else float("nan")
 
     # averaged period, starting where the fundamental's phase is 0
-    phase0 = np.angle(amp[0])
+    phase0 = np.angle(dft_at(seg, w, np.array([f0]), sr)[0])
     n = np.arange(len(seg))
     cyc = (n * f0 / sr + phase0 / (2 * np.pi)) % 1.0
     bins = np.minimum((cyc * PERIOD_BINS).astype(int), PERIOD_BINS - 1)
     period = np.bincount(bins, seg, PERIOD_BINS) / np.maximum(np.bincount(bins, None, PERIOD_BINS), 1)
 
     env_t, env_db = rms_envelope(x, sr)
-    tt, tf = pitch_track(seg, sr, f0)
     cents = 1200 * np.log2(tf / f0)
     if len(cents) >= 3:
         fit = np.polyfit(tt, cents, 1)

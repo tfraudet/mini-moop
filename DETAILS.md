@@ -95,6 +95,8 @@ Each voice draws its own component values from the "Unit" seed, then is **calibr
 
 The filter's trimmers are set on what the unit does (the pitch the filter sings at is measured), not on its formulas. Changing the "Unit" is like playing a different example of the instrument.
 
+The hardware comparison (`tools/compare`) renders the **nominal unit** instead: every part at its rated value, the same procedures with every trim set exactly. A gap there is the model's, not one unit's tolerances. The plug-in does not offer it: its units are all drawn.
+
 ### Oscillator board revision: revision 2
 
 The oscillator board (board 1) exists in three revisions, and they do not drift or track in the same way:

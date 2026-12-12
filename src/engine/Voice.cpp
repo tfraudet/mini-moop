@@ -133,10 +133,11 @@ bool regenerates (LadderFilter f, double amps, double k)
 }
 } // namespace
 
-void Voice::build (uint64_t s)
+void Voice::build (uint64_t s, bool nominal)
 {
     seed = s;
-    Rng rng (seed);
+    nominalUnit = nominal;
+    Rng rng = draws (0);
 
     const ExpoConverterParams vcoExpoNominal; // Board 1 rev 2 values (see ExpoConverter.h)
     for (int i = 0; i < 3; ++i)
@@ -231,7 +232,7 @@ void Voice::drawPanel (Rng& rng)
         // Oscillator 3's free-running network (Table 7-5 tolerances), from its
         // own draw so the units' other parts stay as they were. R79 is not
         // drawn here: the converter's drawn R79 / R42 (its hfTrim) sets it.
-        Rng r3 (seed ^ 0x05C3ull);
+        Rng r3 = draws (0x05C3ull);
         const Osc3Free n;
         osc3Free.r150 = r3.tolerance (n.r150, 0.01);
         osc3Free.r155 = r3.tolerance (n.r155, 0.01);
@@ -356,7 +357,7 @@ void Voice::calibrateOscillators()
     // high-frequency compensation is the fixed R42.
     const double high = double (highA - 69) / 12.0 + FrontPanel::rangeOctaves[5]; // CV of high A at 2'
     const double low = double (lowA - 69) / 12.0 + FrontPanel::rangeOctaves[5];
-    Rng rng (seed ^ 0xCA1Bull);
+    Rng rng = draws (0xCA1Bull);
     for (int i = 0; i < 3; ++i)
     {
         auto& ex = vcoExpo[size_t (i)];
@@ -380,7 +381,7 @@ void Voice::calibrateFilter()
 {
     filterExpo.setTemperature (298.15);
     ladder.setTemperature (298.15);
-    Rng rng (seed ^ 0xF117ull);
+    Rng rng = draws (0xF117ull);
     // The standing current for 440 Hz in the small-signal approximation: where
     // the bench starts from.
     double i440 = 4.0 * ladder.params().c[0] * phys::thermalVoltage (298.15) * 2.0 * M_PI * 440.0;

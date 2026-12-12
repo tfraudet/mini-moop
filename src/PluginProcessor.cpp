@@ -77,9 +77,15 @@ void MiniMoopProcessor::handleAsyncUpdate()
     suspendProcessing (false);
 }
 
+void MiniMoopProcessor::setNominalUnit (bool nominal)
+{
+    nominalUnit = nominal;
+    rebuildEngine();
+}
+
 void MiniMoopProcessor::rebuildEngine()
 {
-    engine.build (uint64_t (cache.unitSeed()));
+    engine.build (uint64_t (cache.unitSeed()), nominalUnit);
     engine.prepare (sampleRate, blockSize, cache.oversampling());
 }
 
