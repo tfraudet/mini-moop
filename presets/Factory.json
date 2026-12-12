@@ -52,8 +52,16 @@
         {
           "name": "Soft Rez Bass",
           "values": { "glide": 1, "modMix": 0, "oscMod": 0, "filterMod": 0, "osc1Range": 2, "osc1Wave": 0, "osc1Vol": 10, "osc1On": 1, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 2, "emphasis": 5, "contourAmt": 5, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 2, "fSustain": 2, "lAttack": 0, "lDecay": 2, "lSustain": 10, "volume": 9, "glideOn": 1, "decayOn": 1 }
+        },
+        {
+          "name": "TR Emerson Fat Bass",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 1, "osc1Range": 1, "osc1Wave": 2, "osc1Vol": 10, "osc1On": 1, "osc2Range": 2, "osc2Wave": 2, "osc2Freq": 0, "osc2Vol": 10, "osc2On": 1, "osc3Range": 2, "osc3Wave": 2, "osc3Freq": 0, "osc3Vol": 10, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 5, "contourAmt": 3.5, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 2.5, "fSustain": 0, "lAttack": 0, "lDecay": 3.9, "lSustain": 5, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Running Rhythm",
+          "values": { "tune": 0, "glide": 5, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 0, "osc1Range": 2, "osc1Wave": 0, "osc1Vol": 8, "osc1On": 1, "osc2Range": 2, "osc2Wave": 0, "osc2Freq": 0, "osc2Vol": 8, "osc2On": 1, "osc3Range": 0, "osc3Wave": 3, "osc3Freq": 3, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 4, "contourAmt": 4, "kbd1": 0, "kbd2": 0, "fAttack": 0, "fDecay": 3, "fSustain": 10, "lAttack": 0, "lDecay": 3, "lSustain": 10, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 10 }
         }
-     ]
+      ]
     },
     {
       "name": "Lead",
@@ -153,6 +161,46 @@
         {
           "name": "Outlaw",
           "values": { "glide": 0, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 1, "osc1Range": 5, "osc1Wave": 3, "osc1Vol": 5, "osc1On": 1, "osc2Range": 1, "osc2Wave": 0, "osc2Freq": 0, "osc2Vol": 8, "osc2On": 1, "osc3Range": 2, "osc3Wave": 0, "osc3Freq": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 0, "emphasis": 0, "contourAmt": 10, "kbd1": 1, "kbd2": 0, "fAttack": 0, "fDecay": 2, "fSustain": 0, "lAttack": 0, "lDecay": 6, "lSustain": 10, "volume": 9, "glideOn": 0, "decayOn": 1 }
+        },
+        {
+          "name": "TR Aquatarkus (ELP)",
+          "values": { "tune": 0, "glide": 0, "modMix": 0, "oscMod": 0, "filterMod": 0, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 8, "osc1On": 1, "osc2Range": 3, "osc2Wave": 2, "osc2Freq": 4.17, "osc2Vol": 8, "osc2On": 1, "osc3Range": 3, "osc3Wave": 2, "osc3Freq": 5.83, "osc3Vol": 8, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 1.5, "emphasis": 6, "contourAmt": 6, "kbd1": 1, "kbd2": 1, "fAttack": 0.8, "fDecay": 1.7, "fSustain": 5, "lAttack": 0, "lDecay": 3, "lSustain": 3, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Trilogy (ELP)",
+          "values": { "tune": 0, "glide": 5, "modMix": 0, "oscMod": 0, "filterMod": 0, "osc3Control": 1, "osc1Range": 2, "osc1Wave": 4, "osc1Vol": 2, "osc1On": 1, "osc2Range": 5, "osc2Wave": 4, "osc2Freq": 0, "osc2Vol": 8, "osc2On": 1, "osc3Range": 2, "osc3Wave": 4, "osc3Freq": 0, "osc3Vol": 2, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 4, "emphasis": 6, "contourAmt": 3, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 5.1, "fSustain": 0, "lAttack": 0, "lDecay": 3, "lSustain": 10, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Catherine of Aragon",
+          "values": { "oscMod": 0, "filterMod": 0, "osc1Range": 1, "osc1Wave": 2, "osc1Vol": 6, "osc1On": 1, "osc2Range": 2, "osc2Wave": 2, "osc2Freq": 0, "osc2Vol": 6, "osc2On": 1, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 4, "emphasis": 6.8, "contourAmt": 4, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 5.1, "fSustain": 0, "lAttack": 0, "lDecay": 6.2, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Good Sound",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 0, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 5, "osc1On": 1, "osc2Range": 5, "osc2Wave": 4, "osc2Freq": 3.33, "osc2Vol": 5, "osc2On": 1, "osc3Range": 4, "osc3Wave": 2, "osc3Freq": 5.83, "osc3Vol": 5, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 1.5, "emphasis": 3, "contourAmt": 6, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 1.7, "fSustain": 5, "lAttack": 0, "lDecay": 3.9, "lSustain": 5, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Goom",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 4, "osc1Vol": 6, "osc1On": 1, "osc2Range": 3, "osc2Wave": 4, "osc2Freq": 0, "osc2Vol": 6, "osc2On": 1, "osc3Range": 3, "osc3Wave": 4, "osc3Freq": 0, "osc3Vol": 6, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 3.5, "emphasis": 0, "contourAmt": 7, "kbd1": 0, "kbd2": 0, "fAttack": 0, "fDecay": 5.1, "fSustain": 8, "lAttack": 0.8, "lDecay": 6.2, "lSustain": 5, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR The Moog Sound",
+          "values": { "tune": 0, "glide": 4, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 2, "osc1Wave": 2, "osc1Vol": 8, "osc1On": 1, "osc2Range": 2, "osc2Wave": 4, "osc2Freq": 5.83, "osc2Vol": 5, "osc2On": 1, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 2, "emphasis": 7, "contourAmt": 7, "kbd1": 1, "kbd2": 1, "fAttack": 6.2, "fDecay": 3.9, "fSustain": 5, "lAttack": 0, "lDecay": 6.2, "lSustain": 7, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR The T.L.R. Sound",
+          "values": { "tune": 0, "glide": 5, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 2, "osc1Wave": 5, "osc1Vol": 8, "osc1On": 1, "osc2Range": 5, "osc2Wave": 5, "osc2Freq": 0, "osc2Vol": 8, "osc2On": 1, "osc3Range": 0, "osc3Wave": 1, "osc3Freq": 5, "osc3On": 0, "extOn": 0, "noiseVol": 8, "noiseOn": 0, "noiseColor": 0, "cutoff": 2, "emphasis": 0, "contourAmt": 0, "kbd1": 1, "kbd2": 1, "lAttack": 0, "lDecay": 5.1, "lSustain": 5, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 10 }
+        },
+        {
+          "name": "TR Moon Chord",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 0, "osc3Control": 1, "osc1Range": 2, "osc1Wave": 3, "osc1Vol": 3, "osc1On": 1, "osc2Range": 2, "osc2Wave": 2, "osc2Freq": 0, "osc2Vol": 6, "osc2On": 1, "osc3Range": 2, "osc3Wave": 3, "osc3Freq": 5, "osc3Vol": 3, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 4, "emphasis": 7, "contourAmt": 4, "kbd1": 0, "kbd2": 0, "fAttack": 3.9, "fDecay": 3.9, "fSustain": 5, "lAttack": 0, "lDecay": 6.7, "lSustain": 10, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Hindemoog",
+          "values": { "tune": 0, "glide": 5, "modMix": 0, "oscMod": 1, "filterMod": 1, "osc3Control": 0, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 8, "osc1On": 1, "osc2Range": 3, "osc2Wave": 2, "osc2Freq": 5.83, "osc2Vol": 8, "osc2On": 1, "osc3Range": 0, "osc3Wave": 4, "osc3Freq": -1, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 0, "contourAmt": 0, "kbd1": 1, "kbd2": 1, "lAttack": 0, "lDecay": 3.9, "lSustain": 0, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 3.6 }
+        },
+        {
+          "name": "TR Hommage a Badings",
+          "values": { "tune": 0, "glide": 8, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 0, "osc1Vol": 8, "osc1On": 1, "osc2Range": 3, "osc2Wave": 0, "osc2Freq": 3.33, "osc2Vol": 8, "osc2On": 1, "osc3Range": 4, "osc3Wave": 0, "osc3Freq": -3.33, "osc3Vol": 8, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 0, "emphasis": 0, "contourAmt": 5, "kbd1": 0, "kbd2": 0, "fAttack": 3, "fDecay": 4.5, "fSustain": 5, "lAttack": 3, "lDecay": 4.5, "lSustain": 5, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 10 }
         }
       ]
     },
@@ -162,6 +210,96 @@
         {
           "name": "Poly Brass",
           "values": { "voiceMode": 1, "voices": 6, "osc1Wave": 2, "osc2Wave": 2, "osc2Freq": 0.12, "osc2On": 1, "osc2Vol": 9, "cutoff": 3, "emphasis": 1, "contourAmt": 6, "fAttack": 4.5, "fDecay": 5, "fSustain": 5, "lAttack": 3, "lDecay": 6, "lSustain": 9, "decayOn": 1, "volume": 9 }
+        }
+      ]
+    },
+    {
+      "name": "Keys",
+      "presets": [
+        {
+          "name": "TR Harpsichord",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 3, "osc1On": 1, "osc2Range": 3, "osc2Wave": 5, "osc2Freq": 0, "osc2Vol": 5, "osc2On": 1, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 10, "emphasis": 7, "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 0, "lDecay": 2.5, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 0 }
+        },
+        {
+          "name": "TR Electric Piano",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 3, "osc1Wave": 0, "osc1Vol": 6, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3.5, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 1.5, "emphasis": 5, "contourAmt": 4, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 3.9, "fSustain": 0, "lAttack": 0, "lDecay": 3.9, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 5 }
+        },
+        {
+          "name": "TR Shamisen",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 0, "osc1Range": 4, "osc1Wave": 2, "osc1Vol": 5, "osc1On": 1, "osc2Range": 4, "osc2Wave": 2, "osc2Freq": 0, "osc2Vol": 5, "osc2On": 1, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 4, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 4, "contourAmt": 6, "kbd1": 0, "kbd2": 0, "fAttack": 0, "fDecay": 3, "fSustain": 4, "lAttack": 0, "lDecay": 3.9, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Xylophone",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc1Range": 5, "osc1Wave": 0, "osc1Vol": 8, "osc1On": 1, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 1, "emphasis": 4, "contourAmt": 7, "kbd1": 1, "kbd2": 0, "fAttack": 0.6, "fDecay": 1.7, "fSustain": 0, "lAttack": 0.6, "lDecay": 3.9, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Tinkling Bells",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 0, "osc1Range": 5, "osc1Wave": 0, "osc1Vol": 3, "osc1On": 1, "osc2Range": 5, "osc2Wave": 0, "osc2Freq": 7, "osc2Vol": 5, "osc2On": 1, "osc3Range": 0, "osc3Wave": 5, "osc3Freq": 4, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 4, "emphasis": 6, "contourAmt": 0, "kbd1": 1, "kbd2": 1, "lAttack": 0.8, "lDecay": 5.1, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 3 }
+        }
+      ]
+    },
+    {
+      "name": "Orchestra",
+      "presets": [
+        {
+          "name": "TR Violin",
+          "values": { "tune": 0, "glide": 4, "modMix": 0, "oscMod": 1, "filterMod": 1, "osc3Control": 0, "osc1Range": 4, "osc1Wave": 2, "osc1Vol": 6, "osc1On": 1, "osc2Range": 4, "osc2Wave": 5, "osc2Freq": 0, "osc2Vol": 2, "osc2On": 1, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 5, "emphasis": 3, "contourAmt": 3, "kbd1": 0, "kbd2": 1, "fAttack": 3, "fDecay": 6.2, "fSustain": 6, "lAttack": 3.5, "lDecay": 6.2, "lSustain": 6, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 0 }
+        },
+        {
+          "name": "TR Viola",
+          "values": { "tune": 0, "glide": 4, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 0, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 6, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 5, "emphasis": 3, "contourAmt": 3, "kbd1": 0, "kbd2": 1, "fAttack": 3.9, "fDecay": 6.2, "fSustain": 6, "lAttack": 3.9, "lDecay": 5.1, "lSustain": 6, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 0 }
+        },
+        {
+          "name": "TR Cello",
+          "values": { "tune": 0, "glide": 5, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 0, "osc1Range": 2, "osc1Wave": 0, "osc1Vol": 3, "osc1On": 1, "osc2Range": 2, "osc2Wave": 2, "osc2Freq": 0, "osc2Vol": 6, "osc2On": 1, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 5, "emphasis": 0, "contourAmt": 3, "kbd1": 1, "kbd2": 0, "fAttack": 1.7, "fDecay": 5.1, "fSustain": 7, "lAttack": 3.9, "lDecay": 6.2, "lSustain": 7, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 0 }
+        },
+        {
+          "name": "TR Bass Viol Bowed",
+          "values": { "tune": 0, "glide": 5, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 0, "osc1Range": 1, "osc1Wave": 2, "osc1Vol": 6, "osc1On": 1, "osc2Range": 1, "osc2Wave": 0, "osc2Freq": 0, "osc2Vol": 4, "osc2On": 1, "osc3Range": 0, "osc3Freq": 2.5, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 0, "contourAmt": 3.5, "kbd1": 1, "kbd2": 0, "fAttack": 3, "fDecay": 6.2, "fSustain": 7, "lAttack": 3.9, "lDecay": 6.2, "lSustain": 6, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Bass Viol Plucked",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 1, "osc1Wave": 1, "osc1Vol": 8, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": -7, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 2, "emphasis": 4, "contourAmt": 4, "kbd1": 1, "kbd2": 0, "fAttack": 0, "fDecay": 2.5, "fSustain": 4, "lAttack": 0, "lDecay": 4.5, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Piccolo",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 5, "osc1Wave": 0, "osc1Vol": 5, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 4, "osc3On": 0, "extOn": 0, "noiseVol": 0.3, "noiseOn": 1, "noiseColor": 0, "cutoff": 3, "emphasis": 0, "contourAmt": 4, "kbd1": 1, "kbd2": 0, "fAttack": 1.7, "fDecay": 1.7, "fSustain": 8, "lAttack": 1.7, "lDecay": 1.7, "lSustain": 8, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Flute",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 4, "osc1Wave": 0, "osc1Vol": 5, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 4, "osc3On": 0, "extOn": 0, "noiseVol": 0.3, "noiseOn": 1, "noiseColor": 0, "cutoff": 4, "emphasis": 4, "contourAmt": 2, "kbd1": 0, "kbd2": 1, "fAttack": 1.7, "fDecay": 2.1, "fSustain": 2, "lAttack": 3, "lDecay": 2.1, "lSustain": 6.5, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Recorder",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 5, "osc1Wave": 0, "osc1Vol": 4, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 4, "osc3On": 0, "extOn": 0, "noiseVol": 0.3, "noiseOn": 1, "noiseColor": 0, "cutoff": 1, "emphasis": 5, "contourAmt": 6, "kbd1": 0, "kbd2": 0, "fAttack": 0.8, "fDecay": 5.1, "fSustain": 6, "lAttack": 1.5, "lDecay": 1.7, "lSustain": 8, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 0 }
+        },
+        {
+          "name": "TR Clarinet",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc1Range": 3, "osc1Wave": 3, "osc1Vol": 5, "osc1On": 1, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseVol": 0.3, "noiseOn": 1, "noiseColor": 0, "cutoff": 5, "emphasis": 5, "contourAmt": 2, "kbd1": 1, "kbd2": 0, "fAttack": 1.7, "fDecay": 3, "fSustain": 8, "lAttack": 1.7, "lDecay": 2.5, "lSustain": 8, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 0 }
+        },
+        {
+          "name": "TR Oboe",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 1, "filterMod": 1, "osc3Control": 0, "osc1Range": 4, "osc1Wave": 4, "osc1Vol": 4, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 5, "emphasis": 5, "contourAmt": 3, "kbd1": 1, "kbd2": 0, "fAttack": 0.8, "fDecay": 3.9, "fSustain": 8, "lAttack": 1.5, "lDecay": 1.7, "lSustain": 8, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Bassoon",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 1, "filterMod": 1, "osc3Control": 0, "osc1Range": 2, "osc1Wave": 4, "osc1Vol": 5, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 4, "emphasis": 6.5, "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 1.5, "lDecay": 1.7, "lSustain": 8, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Trumpet",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 5, "osc1On": 1, "osc2Range": 3, "osc2Wave": 2, "osc2Freq": 0, "osc2Vol": 7, "osc2On": 1, "osc3Range": 3, "osc3Wave": 2, "osc3Freq": 0, "osc3Vol": 9, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 2, "emphasis": 0, "contourAmt": 4, "kbd1": 1, "kbd2": 0, "fAttack": 3, "fDecay": 3, "fSustain": 10, "lAttack": 1.7, "lDecay": 3, "lSustain": 10, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Horn",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 5, "osc1On": 1, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 0, "contourAmt": 4, "kbd1": 0, "kbd2": 0, "fAttack": 2.9, "fDecay": 2.5, "fSustain": 8, "lAttack": 0.8, "lDecay": 2.5, "lSustain": 9, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Trombone",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 1, "filterMod": 1, "osc3Control": 0, "osc1Range": 3, "osc1Wave": 2, "osc1Vol": 5, "osc1On": 1, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 4.5, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 2.5, "emphasis": 2, "contourAmt": 4.5, "kbd1": 0, "kbd2": 0, "fAttack": 3.5, "fDecay": 3, "fSustain": 8, "lAttack": 3, "lDecay": 2.5, "lSustain": 8, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Tuba",
+          "values": { "tune": 0, "modMix": 10, "oscMod": 0, "filterMod": 1, "osc1Range": 1, "osc1Wave": 2, "osc1Vol": 5, "osc1On": 1, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 2, "emphasis": 0, "contourAmt": 4, "kbd1": 1, "kbd2": 0, "fAttack": 3, "fDecay": 3, "fSustain": 8, "lAttack": 1.7, "lDecay": 2.8, "lSustain": 7, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
         }
       ]
     },
@@ -187,6 +325,26 @@
         {
           "name": "Rez Hit",
           "values": { "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 4, "osc1Vol": 6, "osc1On": 1, "osc2Range": 1, "osc2Wave": 1, "osc2Freq": 0, "osc2Vol": 6, "osc2On": 1, "osc3Range": 2, "osc3Wave": 3, "osc3Freq": 0, "osc3Vol": 6, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 0, "emphasis": 9, "contourAmt": 3, "kbd1": 0, "kbd2": 0, "fAttack": 0, "fDecay": 0.5, "fSustain": 0, "lAttack": 0, "lDecay": 2, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 0 }
+        },
+        {
+          "name": "TR Temple Blocks",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc1Range": 4, "osc1Wave": 0, "osc1Vol": 8, "osc1On": 1, "osc2Range": 4, "osc2Wave": 0, "osc2Freq": 0.25, "osc2Vol": 8, "osc2On": 1, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 6, "emphasis": 0, "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 0.6, "lDecay": 0.8, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 0 }
+        },
+        {
+          "name": "TR Drum Roll",
+          "values": { "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3Range": 1, "osc3Wave": 1, "osc3Freq": -4, "osc3On": 0, "extOn": 0, "noiseVol": 8, "noiseOn": 1, "noiseColor": 0, "cutoff": 6, "emphasis": 0, "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 0, "lSustain": 10, "volume": 9, "glideOn": 0, "decayOn": 0, "modAmount": 10 }
+        },
+        {
+          "name": "TR Bass Drum",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 1, "osc1Range": 1, "osc1Wave": 2, "osc1Vol": 8, "osc1On": 1, "osc2Range": 1, "osc2Wave": 2, "osc2Freq": -2, "osc2Vol": 8, "osc2On": 1, "osc3Range": 1, "osc3Wave": 2, "osc3Freq": -5, "osc3Vol": 8, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 1, "emphasis": 0, "contourAmt": 5, "kbd1": 1, "kbd2": 0, "fAttack": 0, "fDecay": 3.9, "fSustain": 0, "lAttack": 0, "lDecay": 5.1, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Emerson Steel Drum",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1Range": 5, "osc1Wave": 2, "osc1Vol": 10, "osc1On": 1, "osc2Range": 5, "osc2Wave": 2, "osc2Freq": 0, "osc2Vol": 10, "osc2On": 1, "osc3Range": 2, "osc3Wave": 2, "osc3Freq": 7, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 5, "contourAmt": 5, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 0.8, "fSustain": 0, "lAttack": 0, "lDecay": 3, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 10 }
+        },
+        {
+          "name": "TR Steel Drum",
+          "values": { "tune": 0, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 0, "osc1Vol": 8, "osc1On": 1, "osc2Range": 4, "osc2Wave": 0, "osc2Freq": 3, "osc2Vol": 8, "osc2On": 1, "osc3Range": 2, "osc3Wave": 0, "osc3Freq": 3.5, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 1, "emphasis": 0, "contourAmt": 6, "kbd1": 0, "kbd2": 0, "fAttack": 0, "fDecay": 5.1, "fSustain": 0, "lAttack": 0, "lDecay": 3, "lSustain": 6, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
         }
       ]
     },
@@ -240,6 +398,54 @@
         {
           "name": "Midnight Funk",
           "values": { "glide": 1, "modMix": 10, "oscMod": 1, "filterMod": 1, "osc3Control": 1, "osc1Range": 5, "osc1Wave": 5, "osc1Vol": 5, "osc1On": 1, "osc2Range": 2, "osc2Wave": 5, "osc2Freq": 0, "osc2Vol": 9, "osc2On": 1, "osc3Range": 2, "osc3Wave": 2, "osc3Freq": 0, "osc3Vol": 10, "osc3On": 1, "extVol": 7, "extOn": 1, "feedback": 1, "noiseOn": 0, "cutoff": 1, "emphasis": 7, "contourAmt": 6, "kbd1": 0, "kbd2": 1, "fAttack": 0, "fDecay": 2, "fSustain": 4, "lAttack": 0, "lDecay": 5, "lSustain": 10, "volume": 9, "glideOn": 1, "decayOn": 0 }
+        },
+        {
+          "name": "TR Ring Modulator Effects",
+          "values": { "tune": 0, "glide": 8, "modMix": 0, "oscMod": 1, "filterMod": 0, "osc3Control": 1, "osc1Range": 3, "osc1Wave": 3, "osc1Vol": 8, "osc1On": 1, "osc2On": 0, "osc3Range": 1, "osc3Wave": 3, "osc3Freq": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 0, "emphasis": 0, "contourAmt": 6, "kbd1": 1, "kbd2": 0, "fAttack": 1.7, "fDecay": 4.5, "fSustain": 5, "lAttack": 1.7, "lDecay": 4.5, "lSustain": 5, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 10 }
+        },
+        {
+          "name": "TR Vree Oo Bleep-Bleep",
+          "values": { "modMix": 0, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3Range": 0, "osc3Wave": 3, "osc3Freq": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 0, "emphasis": 10, "contourAmt": 10, "kbd1": 0, "kbd2": 0, "fAttack": 6.2, "fDecay": 8.1, "fSustain": 0, "lAttack": 0, "lDecay": 8.1, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 5 }
+        },
+        {
+          "name": "TR Night Creatures",
+          "values": { "tune": 0, "glide": 0, "modMix": 0, "oscMod": 1, "filterMod": 1, "osc3Control": 1, "osc1Range": 4, "osc1Wave": 0, "osc1Vol": 5, "osc1On": 1, "osc2Range": 4, "osc2Wave": 0, "osc2Freq": 1, "osc2Vol": 5, "osc2On": 1, "osc3Range": 0, "osc3Wave": 2, "osc3Freq": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 4, "emphasis": 5, "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 0, "lDecay": 5.1, "lSustain": 0, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 10 }
+        },
+        {
+          "name": "TR Jet Plane",
+          "values": { "tune": 0, "modMix": 10, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseVol": 10, "noiseOn": 1, "noiseColor": 1, "cutoff": 0, "emphasis": 0, "contourAmt": 10, "kbd1": 0, "kbd2": 0, "fAttack": 8.9, "fDecay": 8.9, "fSustain": 10, "lAttack": 7.3, "lDecay": 8.9, "lSustain": 10, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Surf",
+          "values": { "glide": 10, "modMix": 10, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseVol": 8, "noiseOn": 1, "noiseColor": 1, "cutoff": 3, "emphasis": 0, "contourAmt": 4, "kbd1": 1, "kbd2": 1, "fAttack": 7, "fDecay": 6.2, "fSustain": 2, "lAttack": 5.1, "lDecay": 7, "lSustain": 0, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 5 }
+        },
+        {
+          "name": "TR Thunder",
+          "values": { "glide": 10, "modMix": 8, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseVol": 8, "noiseOn": 1, "noiseColor": 1, "cutoff": 2, "emphasis": 0, "contourAmt": 4, "kbd1": 1, "kbd2": 1, "fAttack": 0, "fDecay": 5.1, "fSustain": 0, "lAttack": 0, "lDecay": 7.3, "lSustain": 0, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 5 }
+        },
+        {
+          "name": "TR Wind",
+          "values": { "glide": 10, "modMix": 8, "oscMod": 0, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": -7, "osc3On": 0, "extOn": 0, "noiseVol": 8, "noiseOn": 1, "noiseColor": 0, "cutoff": 3, "emphasis": 7, "contourAmt": 5, "kbd1": 1, "kbd2": 1, "fAttack": 7.3, "fDecay": 7.3, "fSustain": 0, "lAttack": 7.3, "lDecay": 7.3, "lSustain": 0, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Exploding Bomb",
+          "values": { "tune": 0, "oscMod": 0, "filterMod": 0, "osc3Control": 0, "osc1Range": 1, "osc1Wave": 0, "osc1Vol": 4, "osc1On": 1, "osc2Range": 1, "osc2Wave": 0, "osc2Freq": -1, "osc2Vol": 4, "osc2On": 1, "osc3On": 0, "extOn": 0, "noiseVol": 8, "noiseOn": 1, "noiseColor": 1, "cutoff": 0, "emphasis": 0, "contourAmt": 7, "kbd1": 0, "kbd2": 0, "fAttack": 0, "fDecay": 6.2, "fSustain": 0, "lAttack": 0, "lDecay": 7.3, "lSustain": 5, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Gasoline Engine",
+          "values": { "tune": 0, "modMix": 10, "oscMod": 1, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3Range": 1, "osc3Wave": 5, "osc3Freq": -5, "osc3Vol": 8, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 6, "emphasis": 0, "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 0, "lDecay": 1.7, "lSustain": 8, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 5 }
+        },
+        {
+          "name": "TR Heartbeat",
+          "values": { "oscMod": 0, "filterMod": 0, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3Range": 0, "osc3Wave": 4, "osc3Freq": -2.5, "osc3Vol": 8, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 3, "emphasis": 0, "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lAttack": 8.9, "lDecay": 8.9, "lSustain": 10, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Siren",
+          "values": { "oscMod": 0, "filterMod": 0, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3On": 0, "extOn": 0, "noiseOn": 0, "cutoff": 1, "emphasis": 10, "contourAmt": 5, "kbd1": 0, "kbd2": 0, "fAttack": 7.3, "fDecay": 7.3, "fSustain": 5, "lAttack": 1.7, "lDecay": 7.3, "lSustain": 5, "volume": 9, "glideOn": 0, "decayOn": 1, "modAmount": 0 }
+        },
+        {
+          "name": "TR Whistlers",
+          "values": { "glide": 5, "modMix": 8, "oscMod": 1, "filterMod": 1, "osc3Control": 0, "osc1On": 0, "osc2On": 0, "osc3Range": 0, "osc3Wave": 0, "osc3Freq": 3, "osc3Vol": 8, "osc3On": 1, "extOn": 0, "noiseOn": 0, "cutoff": 4, "emphasis": 10, "contourAmt": 0, "kbd1": 1, "kbd2": 1, "lAttack": 1.7, "lDecay": 1.7, "lSustain": 5, "volume": 9, "glideOn": 1, "decayOn": 1, "modAmount": 0 }
         }
       ]
     }
