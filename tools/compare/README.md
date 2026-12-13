@@ -2,11 +2,12 @@
 
 Measures how far Mini Moop is from recordings of a Model D on simple patches:
 one oscillator on a held note, the filter self-oscillating alone, the feedback
-patch in overdrive. The C++ renderer `MiniMoopRender` plays the
-patch on the nominal unit: every part at its rated value and every trim set
-exactly, so the comparison judges the model and not one unit's tolerances (the
-plug-in's units are drawn; `MiniMoopRender --unit N` renders one of them). The
-Python scripts measure both sounds, compare them and write an HTML report.
+patch in overdrive, and notes dying away, judged on their level over time.
+The C++ renderer `MiniMoopRender` plays the patch on the nominal unit: every
+part at its rated value and every trim set exactly, so the comparison judges
+the model and not one unit's tolerances (the plug-in's units are drawn;
+`MiniMoopRender --unit N` renders one of them). The Python scripts measure
+both sounds, compare them and write an HTML report.
 
 ## Setup
 
