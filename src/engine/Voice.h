@@ -165,6 +165,18 @@ private:
     // starsky-carr-feedback). FEEDBACK LOW-PASS in the settings strip turns
     // it off.
     static constexpr double feedbackPatchCorner = 1000.0; // Hz
+    // The loudness contour as the first VCA's current source Q18 sees it. Not
+    // from the drawings either: on the drawn network (ngspice) Q18 turns on at
+    // about 0.25 V of contour and saturates from about 4.3 V, so the 5.22 V peak
+    // holds the VCA fully open for only the first moments of a decay. A
+    // recorded Model D (Starsky Carr's notes dying away, SUSTAIN 0, three
+    // waveforms at two pitches) holds its plateau longer: 1 dB down at 265 ms
+    // where the drawn circuit is at 150 ms, with the same tail. That is the
+    // contour's swing above Q18's turn-on 1.3 times larger, as if Q18 saturated
+    // near 3.4 V (the contour's peak, 5 V by the service manual, is kept). The
+    // VCA block itself stays as drawn (tools/compare, starsky-carr-decay-*).
+    static constexpr double q18TurnOn = 0.25;         // V
+    static constexpr double loudnessDriveScale = 1.3;
     double feedbackCoef = 1.0;
     double osc3Last = 0.0;
 

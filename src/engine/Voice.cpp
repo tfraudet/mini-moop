@@ -760,7 +760,8 @@ void Voice::render (const PanelState& p, double* out, const double* extIn, int n
         const double filtered = ladder.process (mixed);
 
         // VCA, output stage and VOLUME: volts at the main output jack
-        const double y = vca.process (filtered, lContour, a440 ? a440[s] : 0.0) * volume;
+        const double q18Drive = q18TurnOn + loudnessDriveScale * (lContour - q18TurnOn);
+        const double y = vca.process (filtered, q18Drive, a440 ? a440[s] : 0.0) * volume;
         feedbackSample = feedbackLowPass ? feedbackSample + feedbackCoef * (y - feedbackSample) : y;
         lastOut = y;
         out[s] += y;

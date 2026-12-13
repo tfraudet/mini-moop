@@ -31,6 +31,7 @@ import fit as fitting
 import measure
 import report
 import verdict
+import envelope
 from render import ROOT, Renderer, match_cutoff, match_pitch
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -121,9 +122,12 @@ def run_one(side: pathlib.Path, samples, out: pathlib.Path, th: dict, write_meas
         if ref_gains:
             anchor = ref_gains[i] if len(ref_gains) == len(clips) else float(np.mean(ref_gains))
         # `fit_each`: the unknown settings changed from note to note (fitted on each)
-        r, m, values = run_note(label, clip, sr, spec, values, unknown if i == 0 or spec.get("fit_each") else [],
-                                rend, out, th, log,
-                                anchor_gain=anchor)
+        fit_now = unknown if i == 0 or spec.get("fit_each") else []
+        if spec.get("kind") == "envelope":  # the level over time, not the spectrum (envelope.py)
+            r, m, values = envelope.run_note(label, clip, sr, spec | {"reference": reference_of(spec)}, values,
+                                             fit_now, rend, out, th, log, initial_note, anchor_gain=anchor)
+        else:
+            r, m, values = run_note(label, clip, sr, spec, values, fit_now, rend, out, th, log, anchor_gain=anchor)
         results.append(r)
         measured.append(m)
     anchors[name] = [r["gain_db"] for r in results]

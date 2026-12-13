@@ -174,6 +174,16 @@ def main() -> int:
     check(len(got) == 2 and None not in got and abs(got[0] - 5) <= 0.2 and abs(got[1] - 6.5) <= 0.2,
           f"cutoffs fitted per note {got} (expected 5, 6.5)")
 
+    print("8. envelope test: DECAY recovered on a note dying away")
+    decay = SAW | {"lSustain": 0, "decayOn": 1, "lDecay": 3.0}
+    y = np.concatenate([lead, rend.render(decay, 48, 1.4, hold=1.3), np.zeros(int(0.2 * SR))])
+    r = compare.run_one(sidecar(tmp, "decay", y, decay | {"lDecay": 4.5}, ["lDecay"], kind="envelope",
+                                notes=[[0.0, len(y) / SR]], fit_range={"lDecay": [2, 6]}),
+                        None, args.out, th, False, lambda s: None)[0]
+    results.append(r)
+    check(abs(r["fitted"]["lDecay"] - 3.0) <= 0.03, f"lDecay {r['fitted']['lDecay']} (expected 3)")
+    check(r["summary"]["overall"] == "OK", f"overall {r['summary']['overall']}")
+
     index_page(args.out, results)
     print(f"\nreports: {args.out}")
     print("FAILED: " + "; ".join(FAILS) if FAILS else "all checks passed")
