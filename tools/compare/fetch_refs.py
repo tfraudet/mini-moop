@@ -67,7 +67,7 @@ BEHRINGER_BASE = "https://www.idlefoundry.com/media/ca-72/comparison"
 BEHRINGER_PAGE = "https://www.idlefoundry.com/ca-72/comparison"
 BEHRINGER_LICENSE = "none stated (© Idle Foundry Ltd): local analysis only, do not redistribute"
 
-# v1 scope: one oscillator, held note
+# Behringer takes: the waveforms, then the sawtooth on each footage
 BEHRINGER_WAVES = ["triangle", "triangle-saw-hybrid", "sawtooth", "square", "wide-rectangle", "narrow-rectangle"]
 BEHRINGER_RANGES = ["sawtooth-32ft", "sawtooth-16ft", "sawtooth-8ft", "sawtooth-4ft", "sawtooth-2ft"]
 # filter takes: the Model-D's knobs, named by the take and seen on its photo
