@@ -216,7 +216,7 @@ const fr: Dict = {
       labels: { clean: 'propre', overdriven: 'saturé' },
       correctionsTitle: 'Deux corrections tirées de ces enregistrements',
       corrections: [
-        'Le patch de feedback saturé était trop brillant. Un léger passe-bas à 1 kHz sur le patch colle au Moog ; il est actif par défaut et se coupe dans la barre de réglages (LOW-PASS).',
+        'Le patch de feedback saturé était trop brillant. Un léger passe-bas à 1 kHz sur le patch colle au Moog ; il est actif par défaut et se coupe dans l’écran Settings du menu (FEEDBACK LOW-PASS).',
         'Sans correction, les notes qui s’éteignent gardent leur plein niveau trop peu de temps. Le contour de volume attaque désormais l’amplificateur un peu plus fort, ce qui tient le début de la note aussi longtemps que sur le Moog.',
       ],
       correctionsNote: 'Rien dans les schémas n’explique ces deux écarts : ils sont ajustés sur ce plugin.',
