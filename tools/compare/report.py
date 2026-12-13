@@ -274,7 +274,7 @@ steady part {ref.steady[0]:.2f}–{ref.steady[1]:.2f} s · VST level {info["gain
 
 
 def index_page(out: pathlib.Path, results: list[dict]) -> None:
-    cols = ("overall", "harmonics", "octave_bands", "slope", "centroid", "even_odd", "level")
+    cols = ("overall", "harmonics", "octave_bands", "slope", "centroid", "even_odd", "level", "envelope")
     groups: dict[str, list[str]] = {}
     for r in results:
         rows = groups.setdefault(r.get("reference") or "Other", [])
@@ -284,7 +284,7 @@ def index_page(out: pathlib.Path, results: list[dict]) -> None:
             continue
         s = r["summary"]
         cells = "".join(f"<td>{badge(s.get(c, 'n/a'))}</td>" for c in cols)
-        c = s["harmonics_counts"]
+        c = s.get("harmonics_counts", {"OK": 0, "watch": 0, "KO": 0})
         rows.append(f'<tr><td><a href="{html.escape(r["name"])}.html">{html.escape(r["name"])}</a></td>{cells}'
                     f'<td class="num">{c["OK"]}/{c["watch"]}/{c["KO"]}</td>'
                     f'<td class="muted">{"fit" if r.get("fitted") else "documented"}'

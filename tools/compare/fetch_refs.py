@@ -292,6 +292,25 @@ STARSKY = {
                  "what": "one triangle, filter open; C2 then C3 held from MIDI",
                  "values": NEUTRAL | {"osc1Wave": 0, "osc1Vol": 10, "cutoff": 10}, "unknown": [],
                  "level_ref": "starsky-carr-saw"},
+    # the waveform chapters also play notes that die away (SUSTAIN 0, ATTACK 0, the level at 0 dB
+    # within 5 ms): judged on their level over time (`kind: envelope`), DECAY fitted on the first
+    # note and kept for the others. These three are the isolated ones (the others are struck again
+    # before they end): C3, C2, C3
+    "decay-saw": {"file": "Model D#03 1.aif", "notes": [[9.9, 11.4], [13.9, 15.4], [15.9, 17.4]],
+                  "kind": "envelope",
+                  "what": "one sawtooth, filter open, SUSTAIN 0: three notes dying away (C3, C2, C3)",
+                  "values": SAW10 | {"lSustain": 0, "decayOn": 1}, "unknown": ["lDecay"],
+                  "fit_range": {"lDecay": [2, 6]}, "level_ref": "starsky-carr-saw"},
+    "decay-square": {"file": "Model D#03 1.aif", "notes": [[75.9, 77.4], [79.9, 81.4], [81.9, 83.4]],
+                     "kind": "envelope",
+                     "what": "one square, filter open, SUSTAIN 0: three notes dying away (C3, C2, C3)",
+                     "values": NEUTRAL | {"osc1Wave": 3, "osc1Vol": 10, "cutoff": 10, "lSustain": 0, "decayOn": 1},
+                     "unknown": ["lDecay"], "fit_range": {"lDecay": [2, 6]}, "level_ref": "starsky-carr-saw"},
+    "decay-triangle": {"file": "Model D#03 2.aif", "notes": [[47.7, 49.2], [51.7, 53.2], [53.7, 55.2]],
+                       "kind": "envelope",
+                       "what": "one triangle, filter open, SUSTAIN 0: three notes dying away (C3, C2, C3)",
+                       "values": NEUTRAL | {"osc1Wave": 0, "osc1Vol": 10, "cutoff": 10, "lSustain": 0, "decayOn": 1},
+                       "unknown": ["lDecay"], "fit_range": {"lDecay": [2, 6]}, "level_ref": "starsky-carr-saw"},
     # chapter Filter Resonance: a pure sine (H2 -31, H3 -35 dB, nothing else). The video's card at
     # 21:21 gives the patch: "All oscillators off, Reso on full, Cutoff around 12 o'clock", then
     # the filter tuned by ear or analyser to one frequency on each synth. CUTOFF is matched to
@@ -403,7 +422,7 @@ def fetch_starsky(names: list[str], zpath: pathlib.Path | None, dest: pathlib.Pa
             "values": spec["values"],
             "unknown": spec["unknown"],
         }
-        side |= {k: spec[k] for k in ("window", "notes", "pitch_by", "level_ref", "fit_range", "fit_each") if k in spec}
+        side |= {k: spec[k] for k in ("window", "notes", "kind", "pitch_by", "level_ref", "fit_range", "fit_each") if k in spec}
         (refs / f"starsky-carr-{n}.json").write_text(json.dumps(side, indent=1) + "\n")
         print(f"{n}: {f} [{t0}, {t1}] s")
     return errors
