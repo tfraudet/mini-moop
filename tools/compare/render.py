@@ -1,4 +1,5 @@
-"""Calls MiniMoopRender (tools/render/Render.cpp) and matches a reference's pitch."""
+"""Calls MiniMoopRender (tools/render/Render.cpp) and matches a reference's pitch
+(by the note and TUNE, or by CUTOFF for a self-oscillating filter)."""
 from __future__ import annotations
 
 import json
@@ -86,3 +87,39 @@ def match_pitch(rend: Renderer, values: dict, note: int, f_target: float,
         if not 0 <= note <= 127:
             raise ValueError(f"no note plays {f_target:.2f} Hz with these settings")
     return values | {"tune": round(tune, 4)}, note, err
+
+
+def match_cutoff(rend: Renderer, values: dict, note: int, f_target: float,
+                 quality: int | None = None, tolerance_cents: float = 0.5) -> tuple[dict, int, float]:
+    """Finds the CUTOFF (0..10) at which the self-oscillating filter plays `f_target`.
+
+    For references whose pitch is the filter's own (EMPHASIS high, the
+    oscillators off): the note and TUNE do not set it. Secant on the cents,
+    starting from one octave per unit of the dial. Returns (values with
+    cutoff, note, remaining error in cents)."""
+    values = dict(values)
+    cutoff = float(values.get("cutoff", 5.0))
+    prev = None
+    err = float("nan")
+    for _ in range(8):
+        x = rend.render(values | {"cutoff": cutoff}, note, 1.0, quality=quality)
+        a, b = measure.steady_region(x, rend.sr, min_seconds=0.3)
+        seg = x[a:b]
+        if 20 * math.log10(max(float(np.sqrt(np.mean(seg ** 2))), 1e-12)) < -60.0:
+            raise ValueError(f"the filter does not oscillate at cutoff {cutoff:.2f}: raise EMPHASIS")
+        f = measure.refine_f0(seg, rend.sr, measure.fix_octave(seg, rend.sr, measure.coarse_f0(seg, rend.sr)))
+        err = 1200 * math.log2(f / f_target)
+        if abs(err) <= tolerance_cents:
+            break
+        slope = 1200.0  # cents per unit of the dial
+        if prev is not None and abs(cutoff - prev[0]) > 1e-6:
+            s = (err - prev[1]) / (cutoff - prev[0])
+            if s > 100.0:  # trust a secant only when it is sane
+                slope = s
+        prev = (cutoff, err)
+        nxt = float(np.clip(cutoff - err / slope, 0.0, 10.0))
+        if nxt == cutoff:
+            raise ValueError(f"the self-oscillating filter cannot reach {f_target:.1f} Hz "
+                             f"(cutoff {cutoff:.2f} plays {f:.1f} Hz)")
+        cutoff = nxt
+    return values | {"cutoff": round(cutoff, 4)}, note, err

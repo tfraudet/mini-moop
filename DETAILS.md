@@ -179,6 +179,7 @@ No value comes from another emulation or from a modern recreation of the instrum
 | Summing node into the ladder's input pair | C27 10 µF, R54 470 Ω | Moog (Fig. 9-11) |
 | EXTERNAL INPUT volume, pre-amp gain, couplings | R9 1 MΩ audio, R66 100 kΩ, gain 201 (1 + R61/R62), C23, C26, C20 | Moog (Fig. 9-11, 9-16) |
 | Pre-amp saturation | +9.8 / −7.7 V | Moog (derived from the rails, R57 and the mixer load) |
+| FEEDBACK patch low-pass (FEEDBACK LOW-PASS, on by default) | one pole at 1 kHz from the output to the external input. Nothing drawn explains it: the pre-amp is flat to 42 kHz and slews at 2.5 V/µs in ngspice. But a recorded Model D rounds the edge the saturated loop makes over about 0.5 ms; without it the patch is about 6 dB too bright from H32 to H63 | Fitted (`tools/compare`, starsky-carr-feedback: within 1.5 dB up to H149) |
 | OVERLOAD lamp driver: C14 peak detector, R56 / R48, Q31, Q34, threshold | the lamp from a 1.5 V peak at the pre-amp's output: Q31's base current lifts its base by some 0.7 V (the manual's 2.12: "approximately 1.2 volts"); C14 relaxes towards −4.5 V | Moog, ngspice (Fig. 9-11; drawing 1442; `overload.cir`); the transistor cards: Other |
 | C14's charge through Q25; the lamp filament's heating and cooling | 50 µs; 25 / 60 ms | Assumed |
 

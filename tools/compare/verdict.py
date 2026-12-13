@@ -88,7 +88,12 @@ def compare(ref: Measurement, vst: Measurement, th: dict, fitted: set[int] | Non
     scalars["inharmonic_peak_hz"] = {"ref": ref.inharmonic_peak_hz, "vst": vst.inharmonic_peak_hz,
                                      "gap": peak_cents, "unit": "cents",
                                      "state": grade(peak_cents, th["inharmonic_peak_cents"])}
-    scalars["slope_db_per_oct"]["state"] = grade(scalars["slope_db_per_oct"]["gap"], th["slope_db_per_oct"])
+    # a slope needs a spectrum: on a near-sine (a self-oscillating filter) only harmonics far
+    # below min_level_db would set it, and those are not judged one by one either
+    strong = sum(1 for i in range(len(ref.harmonics_db))
+                 if ref.significant[i] and ref.harmonics_db[i] >= th["min_level_db"])
+    scalars["slope_db_per_oct"]["state"] = (grade(scalars["slope_db_per_oct"]["gap"], th["slope_db_per_oct"])
+                                            if strong >= 4 else "n/a")
     scalars["centroid_hz"]["state"] = grade(centroid_pct, th["centroid_percent"])
     scalars["even_odd_db"]["state"] = grade(scalars["even_odd_db"]["gap"], th["even_odd_db"])
     for k in ("thd_percent", "f0_drift_cents_per_s", "f0_jitter_cents"):
@@ -115,3 +120,18 @@ def compare(ref: Measurement, vst: Measurement, th: dict, fitted: set[int] | Non
     else:
         summary["overall"] = worst(summary[k] for k in ("harmonics", "octave_bands", "slope", "centroid", "even_odd"))
     return {"harmonics": harmonics, "octave_bands": bands, "scalars": scalars, "summary": summary}
+
+
+def add_relative_level(cmp: dict, gap_db: float, anchor: str, th: dict) -> None:
+    """Judges a note's level against another sample of the same recording chain.
+
+    `gap_db` is the VST's level minus the reference's, both taken relative to
+    the anchor sample (`level_ref`): the gain that matches the VST to the
+    reference on the anchor, minus the one on this note. Positive: the VST is
+    too loud here, compared with the anchor."""
+    state = grade(gap_db, th["relative_level_db"])
+    cmp["scalars"]["relative_level_db"] = {"ref": None, "vst": None, "gap": gap_db, "state": state,
+                                           "anchor": anchor}
+    s = cmp["summary"]
+    s["level"] = state
+    s["overall"] = worst([s["overall"], state])

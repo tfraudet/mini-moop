@@ -35,14 +35,17 @@ attachments in the Gearspace thread "Software Minimoog Shootout" (recorded
 through a UA Apollo, no preamp; 44.1 kHz / 24-bit AIFF), which go with Starsky
 Carr's YouTube video "Minimoog Softsynth Shootout: Diva MiniV3 Monark Legend
 Minimonsta vs Model D". The takes are downloaded from the thread's
-attachment links, all eight of them, though only three have sidecars
-so far. Gearspace sits behind a Cloudflare check that refuses
-scripts: the script then lists the links to download from a browser into
-DIR/starsky-carr/aif (or takes the thread's zip with --zip). Their checksums
-are verified. Each file chains several patches played from MIDI; the
-sidecars point at the single-oscillator passes (C2 then C3 held 7.6 s)
-through `window`. Their settings were checked on the audio, not taken from a
-panel sheet. Kept in DIR/starsky-carr, not redistributed.
+attachment links, all eight of them; seven have sidecars so far. Gearspace
+sits behind a Cloudflare check that refuses scripts: the script then lists
+the links to download from a browser into DIR/starsky-carr/aif (or takes the
+thread's zip with --zip). Their checksums are verified. Each file chains
+several patches played from MIDI; the sidecars point at the parts with a
+known patch through `window` (or `notes`): the single-oscillator passes (C2
+then C3 held 7.6 s), the filter self-oscillating alone, the feedback patch
+in overdrive with the clean pass before it, and high sawtooth notes. Their
+settings were checked on the audio, not taken from a panel sheet, and each
+take's level is judged against the sawtooth's (`level_ref`). Kept in
+DIR/starsky-carr, not redistributed.
 
 Standard library only.
 """
@@ -244,9 +247,8 @@ def fetch_legowelt(names: list[str], dest: pathlib.Path, refs: pathlib.Path) -> 
 
 STARSKY_PAGE = "https://gearspace.com/threads/software-minimoog-shootout.1147110/"
 STARSKY_LICENSE = "none stated (shared in a forum thread for comparison): local analysis only"
-STARSKY_DESC = ("Minimoog Model D (version not stated), Starsky Carr's shootout take {file!r} {t0}-{t1} s: "
-                "{what}; C2 then C3 held from MIDI. Settings checked on the audio; mixer level 10 from the "
-                "audio (the video notes' ~5 does not fit)")
+STARSKY_DESC = ("Minimoog Model D (version not stated), Starsky Carr's shootout take {file!r} {span}: "
+                "{what}. Settings checked on the audio")
 # the thread's attachments, all fetched (only some have sidecars yet): file -> (link, sha256)
 STARSKY_FILES = {
     "Model D#01 Reso Harmonics.aif": ("https://gearspace.com/attachments/model-d-01-reso-harmonics-aif.652726/",
@@ -266,19 +268,75 @@ STARSKY_FILES = {
     "Minimoog Shootout FM 2.aif": ("https://gearspace.com/attachments/minimoog-shootout-fm-2-aif.652733/",
                                    "b23a97e2ce614a080b221642cb5732352fe4c1d400950d2464dcb3a4857ad1ce"),
 }
-# window: the single-oscillator pass of a file that chains several patches.
+# window: the part of a file that chains several patches; notes: [start, end] of each note, for
+# notes that silence does not separate. All the takes went through the same chain at one session:
+# the sawtooth's C3 is at -10.4 dBFS in both #02 and #07, as is the VST's at VOLUME 8 and mixer 10.
+# So `level_ref` judges each take's level against the sawtooth (or the clean pass of its own take).
 # Mixer level: the video notes say about 5, but the audio says 10. A fit of osc1Vol on the
 # sawtooth's spectrum gives 9.9, the triangle's wants 10 or more, and the passes' levels against
 # the sawtooth (square +4.0 dB, triangle -0.2 dB) are the VST's at VOLUME 10 (at 5: +4.6, -0.8).
+SAW10 = NEUTRAL | {"osc1Wave": 2, "osc1Vol": 10, "cutoff": 10}
+# the filter alone: no oscillator in the mixer, EMPHASIS 10; its pitch is matched by CUTOFF
+SELF_OSC = NEUTRAL | {"osc1On": 0, "emphasis": 10, "cutoff": 5}
 STARSKY = {
-    "saw": {"file": "Model D#02.aif", "window": [3.5, 25.0], "what": "one sawtooth, filter open",
-            "values": NEUTRAL | {"osc1Wave": 2, "osc1Vol": 10, "cutoff": 10}, "unknown": []},
+    "saw": {"file": "Model D#02.aif", "window": [3.5, 25.0],
+            "what": "one sawtooth, filter open; C2 then C3 held from MIDI",
+            "values": SAW10, "unknown": []},
     # its odd harmonics dip 5-14 dB between 2 and 8 kHz then recover: not a low-pass (a fit on them
     # gives cutoff 10), so the filter is taken as open like the other passes
-    "square": {"file": "Model D#03 1.aif", "window": [29.5, 51.0], "what": "one square, filter open",
-               "values": NEUTRAL | {"osc1Wave": 3, "osc1Vol": 10, "cutoff": 10}, "unknown": []},
-    "triangle": {"file": "Model D#03 2.aif", "window": [1.3, 23.0], "what": "one triangle, filter open",
-                 "values": NEUTRAL | {"osc1Wave": 0, "osc1Vol": 10, "cutoff": 10}, "unknown": []},
+    "square": {"file": "Model D#03 1.aif", "window": [29.5, 51.0],
+               "what": "one square, filter open; C2 then C3 held from MIDI",
+               "values": NEUTRAL | {"osc1Wave": 3, "osc1Vol": 10, "cutoff": 10}, "unknown": [],
+               "level_ref": "starsky-carr-saw"},
+    "triangle": {"file": "Model D#03 2.aif", "window": [1.3, 23.0],
+                 "what": "one triangle, filter open; C2 then C3 held from MIDI",
+                 "values": NEUTRAL | {"osc1Wave": 0, "osc1Vol": 10, "cutoff": 10}, "unknown": [],
+                 "level_ref": "starsky-carr-saw"},
+    # chapter Filter Resonance: a pure sine (H2 -31, H3 -35 dB, nothing else). The video's card at
+    # 21:21 gives the patch: "All oscillators off, Reso on full, Cutoff around 12 o'clock", then
+    # the filter tuned by ear or analyser to one frequency on each synth. CUTOFF is matched to
+    # that pitch (5.19 for 1002 Hz: about 12 o'clock); the keyboard tracking does not matter.
+    # The video's panel shots are one still reused across the chapters, so they give no other
+    # setting
+    "self-osc": {"file": "Model D#06 Reso tuning.aif", "window": [2.9, 12.3],
+                 "what": "the filter self-oscillating alone at about 1002 Hz (EMPHASIS 10, mixer off), "
+                         "gated by one held key",
+                 "values": SELF_OSC, "unknown": [], "pitch_by": "cutoff", "level_ref": "starsky-carr-saw"},
+    # the same, higher, held for about a second during a sweep of the CUTOFF knob
+    "self-osc-high": {"file": "Model D#05 4th LPF.aif", "window": [57.75, 58.6],
+                      "what": "the filter self-oscillating alone at about 1475 Hz (EMPHASIS 10, mixer off), "
+                              "a steady second of a sweep of CUTOFF",
+                      "values": SELF_OSC | {"cutoff": 5.7}, "unknown": [], "pitch_by": "cutoff",
+                      "level_ref": "starsky-carr-saw"},
+    # chapter Feedback/Overdrive: the take opens on a clean sawtooth (C3, 25 cents sharp), then the
+    # output is patched back into EXTERNAL INPUT and its level raised by hand (15-23.5 s: the even
+    # harmonics fall to -38 dB, then come back as the knob is turned back). The steady part
+    # after it is compared, against the clean pass: same take, same chain
+    "feedback-clean": {"file": "Model D#07 Distortion.aif", "window": [6.3, 8.1],
+                       "what": "one sawtooth, filter open, before the feedback patch is raised",
+                       "values": SAW10, "unknown": [], "level_ref": "starsky-carr-saw"},
+    "feedback": {"file": "Model D#07 Distortion.aif", "window": [26.6, 28.32],
+                 "what": "the same sawtooth with the output patched into EXTERNAL INPUT, its level "
+                         "raised into overdrive: a steady part (the level is fitted)",
+                 "values": SAW10 | {"feedback": 1, "extOn": 1, "extVol": 1.5}, "unknown": ["extVol"],
+                 # the even harmonics trace one path as the level rises: H2 -10 dB at 21 s, then -38 dB
+                 # at the take's peak (23.5 s), then back to -17 dB here, on the way down. With the
+                 # patch's low-pass on (the default), the model's H2 has its null near extVol 1.9 and
+                 # passes -17 dB at 1.3 below it; above 2.2 it breaks into subharmonics, which the take
+                 # never does, and a fit over the whole dial can land in that chaotic part
+                 "fit_range": {"extVol": [0.75, 2.0]}, "level_ref": "starsky-carr-feedback-clean"},
+    # chapter Frequency Modulation opens on plain sawtooths high up (G6, C6 32 cents sharp, B5, A5,
+    # G5), with the same spectrum as #02's up to 8 kHz. Above, the filter is not quite open, and
+    # not by the same amount from note to note: at 19 kHz the take is 0.6 dB (G6) to 6.5 dB (C6)
+    # darker than the open filter, and its 8-20 kHz energy moves by 1 to 1.5 dB within a note.
+    # The cutoff moves during the take (a hand on the knob or a slow modulation): it is fitted
+    # on each note. No `level_ref`: they are 1.3 to 1.7 dB louder than #02's sawtooth on the
+    # hardware (the VST plays them at its level), and nothing says the chapter kept VOLUME
+    "high-saw": {"file": "Minimoog Shootout FM 2.aif",
+                 "notes": [[2.71, 3.05], [3.97, 4.29], [4.31, 4.63], [5.07, 5.51], [5.91, 6.35]],
+                 "what": "one sawtooth, filter nearly open, five short notes from 1599 down to 798 Hz "
+                         "(the cutoff is fitted on each)",
+                 "values": SAW10, "unknown": ["cutoff"], "fit_each": True, "fit_range": {"cutoff": [5, 10]}},
 }
 
 
@@ -329,19 +387,23 @@ def fetch_starsky(names: list[str], zpath: pathlib.Path | None, dest: pathlib.Pa
         if not f.exists() or sha256(f) != STARSKY_FILES[spec["file"]][1]:
             errors += 1
             continue
-        t0, t1 = spec["window"]
+        if "window" in spec:
+            t0, t1 = spec["window"]
+        else:
+            t0, t1 = spec["notes"][0][0], spec["notes"][-1][1]
+        span = f"{t0}-{t1} s"
         side = {
             "name": f"starsky-carr-{n}",
             "reference": "Starsky Carr",
-            "description": STARSKY_DESC.format(file=spec["file"], t0=t0, t1=t1, what=spec["what"]),
+            "description": STARSKY_DESC.format(file=spec["file"], span=span, what=spec["what"]),
             "audio": f"starsky-carr/aif/{spec['file']}",
-            "window": spec["window"],
             "source": f"{STARSKY_PAGE} ({STARSKY_FILES[spec['file']][0]})",
             "license": STARSKY_LICENSE,
             "file_sha256": STARSKY_FILES[spec["file"]][1],
             "values": spec["values"],
             "unknown": spec["unknown"],
         }
+        side |= {k: spec[k] for k in ("window", "notes", "pitch_by", "level_ref", "fit_range", "fit_each") if k in spec}
         (refs / f"starsky-carr-{n}.json").write_text(json.dumps(side, indent=1) + "\n")
         print(f"{n}: {f} [{t0}, {t1}] s")
     return errors

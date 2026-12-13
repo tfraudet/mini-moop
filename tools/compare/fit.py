@@ -10,8 +10,10 @@ Limit: with the cutoff unknown, a smooth tilt of the model's spectrum can be
 absorbed by a slightly different cutoff. Fitted samples judge the spectrum's
 *shape*; documented samples (nothing unknown) judge everything.
 
-Continuous settings (0..10 dials): a coarse grid, then Nelder-Mead from its
-best point. Waveforms, if unknown, are discrete: each is tried and the best
+Continuous settings (0..10 dials, or the sidecar's `fit_range` for a
+setting whose upper travel the hardware take never reached and the model
+turns chaotic in, such as a feedback patch's EXTERNAL INPUT level): a coarse
+grid, then Nelder-Mead from its best point. Waveforms, if unknown, are discrete: each is tried and the best
 kept. RANGE and TUNE are never fitted: they trade with the played note for
 the same pitch.
 """
@@ -51,8 +53,9 @@ def distance(ref: measure.Measurement, vst: measure.Measurement, ks: list[int]) 
 
 
 def fit(rend: Renderer, ref: measure.Measurement, values: dict, note: int, unknown: list[str],
-        ks: list[int], log=print) -> tuple[dict, int, float]:
-    """Returns (fitted values, note, distance in dB on the calibration harmonics)."""
+        ks: list[int], log=print, ranges: dict | None = None) -> tuple[dict, int, float]:
+    """`ranges`: {setting: [low, high]} to search instead of the whole dial.
+    Returns (fitted values, note, distance in dB on the calibration harmonics)."""
     bad = sorted(set(unknown) & NOT_FITTABLE)
     if bad:
         raise ValueError(f"cannot be estimated from the spectrum: {', '.join(bad)} (give them in `values`)")
@@ -60,6 +63,8 @@ def fit(rend: Renderer, ref: measure.Measurement, values: dict, note: int, unkno
         raise ValueError(f"{len(ks)} calibration harmonics for {len(unknown)} unknowns: not enough")
     discrete = [k for k in unknown if k in DISCRETE]
     continuous = [k for k in unknown if k not in DISCRETE]
+    bounds = np.array([(ranges or {}).get(k, DIAL) for k in continuous], dtype=float).reshape(-1, 2)
+    lo, hi = bounds[:, 0], bounds[:, 1]
     best = (math.inf, values, note)
 
     for combo in itertools.product(*[DISCRETE[k] for k in discrete]):
@@ -67,21 +72,26 @@ def fit(rend: Renderer, ref: measure.Measurement, values: dict, note: int, unkno
         trial, n, _ = match_pitch(rend, trial, note, ref.f0, quality=FIT_QUALITY)
 
         def cost(p):
-            v = trial | {k: float(np.clip(x, *DIAL)) for k, x in zip(continuous, p)}
+            p = np.asarray(p, dtype=float)
+            v = trial | {k: float(x) for k, x in zip(continuous, np.clip(p, lo, hi))}
             x = rend.render(v, n, FIT_SECONDS, quality=FIT_QUALITY)
             m = measure.measure(x, rend.sr, f0_hint=ref.f0)
-            over = sum(max(0.0, abs(xi - 5.0) - 5.0) for xi in p)  # outside the dial
+            over = float(np.sum(np.maximum(0.0, lo - p) + np.maximum(0.0, p - hi)))  # outside the range
             return distance(ref, m, ks) + 10 * over
 
         if continuous:
-            levels = np.linspace(0.5, 9.5, 5 if len(continuous) <= 2 else 3)
-            grid = sorted((cost(p), p) for p in itertools.product(levels, repeat=len(continuous)))
+            count = 5 if len(continuous) <= 2 else 3
+            # the dial's 0.5..9.5 for the whole dial, the same 5 % margins in a narrower range
+            axes = [np.linspace(a + 0.05 * (b - a), b - 0.05 * (b - a), count) for a, b in zip(lo, hi)]
+            grid = sorted((cost(p), p) for p in itertools.product(*axes))
             x0 = np.array(grid[0][1])
-            step = levels[1] - levels[0]
-            simplex = [x0] + [x0 + step / 2 * np.eye(len(x0))[i] * (1 if x0[i] < 5 else -1) for i in range(len(x0))]
+            step = np.array([ax[1] - ax[0] for ax in axes])
+            mid = (lo + hi) / 2
+            simplex = [x0] + [x0 + step[i] / 2 * np.eye(len(x0))[i] * (1 if x0[i] < mid[i] else -1)
+                              for i in range(len(x0))]
             r = minimize(cost, x0, method="Nelder-Mead",
                          options={"initial_simplex": simplex, "xatol": 0.05, "fatol": 0.02, "maxfev": 40})
-            trial = trial | {k: round(float(np.clip(x, *DIAL)), 2) for k, x in zip(continuous, r.x)}
+            trial = trial | {k: round(float(x), 2) for k, x in zip(continuous, np.clip(r.x, lo, hi))}
             d = float(min(r.fun, grid[0][0]))
         else:
             d = cost([])

@@ -181,6 +181,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
 
     // Non-original
     l.add (sw (id::feedback, "Feedback Patch (Output -> Ext In)", false));
+    // Instrument setting: a pole fitted on a recorded Model D (Voice.h)
+    l.add (sw (id::fbLowPass, "Feedback Patch Low-Pass", true));
     l.add (std::make_unique<APC> (juce::ParameterID { id::voiceMode, 1 }, "Voice Mode",
                                   juce::StringArray { "Mono", "Poly" }, 0));
     l.add (std::make_unique<API> (juce::ParameterID { id::voices, 1 }, "Poly Voices", 2, 8, 6));
@@ -226,6 +228,7 @@ void ParameterCache::attach (juce::AudioProcessorValueTreeState& s)
     lAttack = get (s, id::lAttack); lDecay = get (s, id::lDecay); lSustain = get (s, id::lSustain);
     volume = get (s, id::volume); mainOn = get (s, id::mainOn); a440 = get (s, id::a440);
     glideOn = get (s, id::glideOn); decayOn = get (s, id::decayOn); feedback = get (s, id::feedback);
+    fbLowPass = get (s, id::fbLowPass);
     voiceModeP = get (s, id::voiceMode); voicesP = get (s, id::voices); qualityP = get (s, id::quality);
     drift = get (s, id::drift); unitSeedP = get (s, id::unitSeed); bendRange = get (s, id::bendRange);
     modAmount = get (s, id::modAmount);
@@ -276,6 +279,7 @@ void ParameterCache::read (PanelState& p) const noexcept
     p.glideOn = on (glideOn);
     p.decayOn = on (decayOn);
     p.feedbackPatch = on (feedback);
+    p.feedbackLowPass = on (fbLowPass);
     p.drift = double (drift->load());
     p.bendRange = double (bendRange->load());
     p.modAmount = pot01 (modAmount);

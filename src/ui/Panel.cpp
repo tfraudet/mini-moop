@@ -952,10 +952,10 @@ void Panel::buildExtras()
 
     caption ("VOICES", 372, 80);
     combo (id::voiceMode, 372, 84);
-    caption ("POLY", 474, 80);
-    incDec (id::voices, 474, 108);
-    caption ("QUALITY", 598, 100);
-    combo (id::quality, 598, 122);
+    caption ("POLY", 472, 80);
+    incDec (id::voices, 472, 92);
+    caption ("QUALITY", 580, 100);
+    combo (id::quality, 580, 122);
 
     // Faders: the help bubble shows "<name>: <value>" and follows the value.
     auto fader = [&] (const char* pid, const juce::String& name, int x, int w) {
@@ -970,16 +970,18 @@ void Panel::buildExtras()
         sliderAtt.push_back (std::make_unique<SliderAttachment> (proc.state, pid, *s));
         sliders.push_back (std::move (s));
     };
-    caption ("DRIFT", 736, 70);
-    fader (id::drift, "DRIFT", 736, 70);
-    caption ("MOD. AMT", 822, 70);
-    fader (id::modAmount, "MOD. AMT", 822, 70);
-    caption ("UNIT", 908, 80);
-    incDec (id::unitSeed, 908, 108);
-    caption ("BEND", 1032, 80);
-    incDec (id::bendRange, 1032, 108);
-    caption ("FEEDBACK", 1153, 56);
-    rocker (id::feedback, lyingRocker ({ 1178, y + h / 2 }), "orange").getProperties().set (props::rockerHorizontal, true);
+    caption ("DRIFT", 716, 70);
+    fader (id::drift, "DRIFT", 716, 70);
+    caption ("MOD. AMT", 800, 70);
+    fader (id::modAmount, "MOD. AMT", 800, 70);
+    caption ("UNIT", 884, 80);
+    incDec (id::unitSeed, 884, 92);
+    caption ("BEND", 990, 80);
+    incDec (id::bendRange, 990, 92);
+    caption ("FEEDBACK", 1094, 56);
+    rocker (id::feedback, lyingRocker ({ 1119, y + h / 2 }), "orange").getProperties().set (props::rockerHorizontal, true);
+    caption ("LOW-PASS", 1154, 56);
+    rocker (id::fbLowPass, lyingRocker ({ 1179, y + h / 2 }), "orange").getProperties().set (props::rockerHorizontal, true);
 }
 
 void Panel::applyTheme (Theme theme)

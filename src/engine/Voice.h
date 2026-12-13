@@ -156,6 +156,16 @@ private:
     bool gate = false, firstNote = true;
     int controlCounter = 0;
     double lastOut = 0.0, feedbackSample = 0.0;
+    // The FEEDBACK patch's low-pass. Not from the drawings: no part of the
+    // drawn path (output stage, VOLUME, the EXT pre-amp, flat to 42 kHz in
+    // ngspice, 2.5 V/us) rounds the edge the loop makes when it saturates,
+    // but a recorded Model D (Starsky Carr's feedback take) rounds it over
+    // about half a millisecond. One pole at 1 kHz on the patch matches that
+    // take's spectrum within 1.5 dB up to H149 (tools/compare,
+    // starsky-carr-feedback). FEEDBACK LOW-PASS in the settings strip turns
+    // it off.
+    static constexpr double feedbackPatchCorner = 1000.0; // Hz
+    double feedbackCoef = 1.0;
     double osc3Last = 0.0;
 
     // Control-rate snapshot
@@ -165,7 +175,7 @@ private:
     double modOsc3 = 1.0, modNoise = 0.0; // MODULATION MIX weights
     double modFloor = -1.7;               // the modulation amplifier's lowest output (V), for the line's load
     double modOffset = 0.0;               // and its standing offset (V)
-    bool osc3Kbd = true, pink = false, feedback = false;
+    bool osc3Kbd = true, pink = false, feedback = false, feedbackLowPass = true;
 };
 
 } // namespace mm

@@ -123,6 +123,7 @@ The engine is plain C++20 with no JUCE dependency. Full architecture notes are i
 - **Bend**: pitch bend range.
 - **Mod. Amt**: stored modulation depth.
 - **Feedback**: output to External Input, with the mixer controlling the level.
+- **Low-Pass**: rounds the feedback patch's overdrive with a 1 kHz low-pass, fitted on a recorded Model D (on by default; kept across programs).
 
 ## Sound banks
 
