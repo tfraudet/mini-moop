@@ -117,11 +117,11 @@ const fr: Dict = {
   hardware: {
     metaTitle: 'Mini Moop comparé à un vrai Minimoog Model D',
     metaDescription:
-      'Mesures harmonique par harmonique de Mini Moop face à des enregistrements d’un vrai Minimoog Model D : dent de scie, carré et triangle, filtre ouvert.',
+      'Mesures harmonique par harmonique de Mini Moop face à des enregistrements d’un vrai Minimoog Model D : dent de scie, carré et triangle, filtre ouvert, ainsi que le filtre en auto-oscillation, le patch de feedback et des notes qui s’éteignent.',
     back: 'Comment fonctionne l’émulation',
     title: 'Comparé à un vrai Minimoog',
     intro:
-      'Mini Moop est construit à partir des schémas, pas réglé à l’oreille. Pour vérifier le résultat, il est mesuré face à des enregistrements d’un vrai Model D réalisés par Starsky Carr. Trois patchs, chacun avec un seul oscillateur et le filtre grand ouvert, sont joués sur deux notes. Mini Moop joue le même patch à la même hauteur sur son exemplaire nominal : chaque composant à sa valeur nominale et chaque réglage interne parfaitement ajusté.',
+      'Mini Moop est construit à partir des schémas, pas réglé à l’oreille. Pour vérifier le résultat, il est mesuré face à des enregistrements d’un vrai Model D réalisés par Starsky Carr. Cinq patchs sont détaillés : les trois formes d’onde d’un oscillateur, filtre grand ouvert, jouées chacune sur deux notes, puis le filtre en auto-oscillation et le patch de feedback. Mini Moop joue le même patch à la même hauteur sur son exemplaire nominal : chaque composant à sa valeur nominale et chaque réglage interne parfaitement ajusté.',
     methodTitle: 'Comment les résultats sont jugés',
     method: [
       'Seule la partie tenue de chaque note est mesurée. Le niveau de chaque harmonique jusqu’à 20 kHz est pris par rapport à la fondamentale.',
@@ -170,7 +170,7 @@ const fr: Dict = {
     },
     summaryTitle: 'En un coup d’œil',
     columns: {
-      waveform: 'Forme d’onde',
+      waveform: 'Patch',
       note: 'Note',
       verdict: 'Résultat',
       harmonics: 'Harmoniques conformes',
@@ -184,14 +184,50 @@ const fr: Dict = {
       },
       square: {
         name: 'Carré',
-        text: 'Le carré de Mini Moop s’écarte un peu plus de 50 % que celui de ce Moog : environ 48,6 % contre 48,75 %, bien dans les tolérances des composants. Ses harmoniques pairs, faibles, sortent environ 1 dB plus forts, et ses harmoniques impairs autour de H25–H29 décroissent un peu plus tôt. L’énergie de chaque bande d’octave reste à moins de 0,1 dB.',
+        text: 'Le carré de Mini Moop s’écarte un peu plus de 50 % que celui de ce Moog : environ 48,6 % contre 48,75 %, bien dans les tolérances des composants. Ses harmoniques pairs, faibles, sortent environ 1 dB plus forts, et ses harmoniques impairs autour de H25–H29 décroissent un peu plus tôt. L’énergie de chaque bande d’octave reste à environ 0,1 dB près.',
+      },
+      selfOsc: {
+        name: 'Filtre en auto-oscillation',
+        text: 'Emphasis à 10 et aucun oscillateur : le filtre siffle tout seul, une sinusoïde presque pure dont la hauteur se règle avec le bouton de cutoff, comme sur le Moog. Les seuls harmoniques assez forts pour être jugés, H2 et H3, sont environ 32 et 35 dB sous le son ; Mini Moop les a 2 à 3 dB plus faibles, d’où « Proche ». Son niveau est environ 0,6 dB sous celui du Moog, mesuré par rapport à la dent de scie de la même séance.',
+      },
+      feedback: {
+        name: 'Patch de feedback',
+        text: 'La sortie renvoyée dans l’entrée externe, le classique truc de saturation. La prise commence par une dent de scie propre, puis le niveau d’entrée est monté jusqu’à saturer le son ; ce niveau n’est pas connu, il est donc estimé à partir du son. La note propre concorde à 0,2 dB près. La note saturée reste à 1,5 dB près de H2 jusqu’à 20 kHz ; ses bandes d’octave au-dessus de 4 kHz sont 1 à 1,5 dB trop brillantes, d’où « Proche ». Il faut pour cela le passe-bas décrit plus bas : à l’oscilloscope, le front créé par la boucle est arrondi comme sur le Moog.',
       },
       triangle: {
         name: 'Triangle',
-        text: 'Le triangle a peu d’harmoniques forts : seuls quatre sont assez forts pour être jugés un à un, si bien qu’un seul peut décider du résultat. Trois concordent. Le quatrième, H2 (l’octave au-dessus de la note), est 2,9 dB trop faible sur C2, juste sous la limite de 3 dB, d’où « Proche » ; sur C3, il est 3,5 dB trop faible, juste au-delà, d’où « Écart ». Tout le reste concorde : les bandes d’octave restent à environ 0,5 dB près jusqu’à 20 kHz. La cause tient au Moog enregistré plutôt qu’au modèle : l’un de ses réglages internes (l’équilibre du VCA, l’amplificateur) semble légèrement décalé, ce qui ajoute ce genre d’harmonique. Dans le plugin, chaque exemplaire a un tel petit décalage, mais l’exemplaire mesuré ici est parfaitement réglé. Avec le même décalage, les deux notes concordent. L’écart porte sur un harmonique environ 30 dB sous la note elle-même et s’entend à peine.',
+        text: 'Le triangle a peu d’harmoniques forts : seuls quatre sont assez forts pour être jugés un à un, si bien qu’un seul peut décider du résultat. Trois concordent. Le quatrième, H2 (l’octave au-dessus de la note), est 2,8 dB trop faible sur C2, juste sous la limite de 3 dB, d’où « Proche » ; sur C3, il est 3,4 dB trop faible, juste au-delà, d’où « Écart ». Tout le reste concorde : les bandes d’octave restent à environ 0,5 dB près jusqu’à 20 kHz. La cause tient au Moog enregistré plutôt qu’au modèle : l’un de ses réglages internes (l’équilibre du VCA, l’amplificateur) semble légèrement décalé, ce qui ajoute ce genre d’harmonique. Dans le plugin, chaque exemplaire a un tel petit décalage, mais l’exemplaire mesuré ici est parfaitement réglé. Avec le même décalage, les deux notes concordent. L’écart porte sur un harmonique environ 30 dB sous la note elle-même et s’entend à peine.',
       },
     },
-    scopeTitle: 'Oscilloscope : {periods} périodes du {note}, prises dans la partie tenue',
+    others: {
+      title: 'Autres tests',
+      intro: 'D’autres prises de Starsky Carr testent d’autres parties de l’instrument. Quand un enregistrement ne dit pas un réglage, il est estimé à partir du son lui-même.',
+      columns: { test: 'Test', result: 'Résultat par note' },
+      rows: {
+        highSaw: {
+          name: 'Dents de scie aiguës',
+          text: 'Cinq notes courtes de 800 à 1600 Hz, à 0,1 dB près jusqu’à 8 kHz. Au-delà, le filtre enregistré n’est pas tout à fait ouvert et bouge d’une note à l’autre : le cutoff est donc estimé sur chaque note.',
+        },
+        decay: {
+          name: 'Notes qui s’éteignent',
+          text: 'Sustain à 0 : on suit le niveau au fil du temps plutôt que le spectre (temps de decay estimé). Sur C3, il concorde à 5 % près ; sur C2, la fin de la décroissance est environ 3 % trop lente.',
+        },
+      },
+      labels: { clean: 'propre', overdriven: 'saturé' },
+      correctionsTitle: 'Deux corrections tirées de ces enregistrements',
+      corrections: [
+        'Le patch de feedback saturé était trop brillant. Un léger passe-bas à 1 kHz sur le patch colle au Moog ; il est actif par défaut et se coupe dans la barre de réglages (LOW-PASS).',
+        'Sans correction, les notes qui s’éteignent gardent leur plein niveau trop peu de temps. Le contour de volume attaque désormais l’amplificateur un peu plus fort, ce qui tient le début de la note aussi longtemps que sur le Moog.',
+      ],
+      correctionsNote: 'Rien dans les schémas n’explique ces deux écarts : ils sont ajustés sur ce plugin.',
+    },
+    listen: {
+      miniMoop: 'Écouter Mini Moop :',
+      play: 'Écouter Mini Moop, {note}',
+      pause: 'Mettre en pause Mini Moop, {note}',
+      error: 'Impossible de lire cet extrait.',
+    },
+    scopeTitle: 'Oscilloscope : {periods} périodes ({note}), prises dans la partie tenue',
     scopeNote: 'L’enregistrement brut face à Mini Moop au même niveau, recalé dans le temps. La chaîne d’enregistrement modifie les phases des harmoniques, donc un peu la forme : elle est montrée, pas jugée.',
     inverted: 'inversé',
     harmonicsTitle: 'Harmoniques, en dB par rapport à la fondamentale',
@@ -212,7 +248,7 @@ const fr: Dict = {
     band: 'Bande',
     gap: 'Écart',
     credit:
-      'Enregistrements de référence de Starsky Carr, partagés dans le fil « Software Minimoog Shootout » de Gearspace. Ils servent ici uniquement à la mesure : le site en montre les chiffres et quelques périodes tracées en courbe, pas les enregistrements.',
+      'Enregistrements de référence de Starsky Carr, partagés dans le fil « Software Minimoog Shootout » de Gearspace. Ils servent ici uniquement à la mesure : le site en montre les chiffres et quelques périodes tracées en courbe, pas les enregistrements. Les extraits à écouter sont les rendus de Mini Moop sur les mêmes patchs.',
     creditLink: 'Le fil Gearspace',
     tool: 'Mesuré avec l’outil de comparaison du dépôt, sur le modèle au commit {commit} :',
     toolLink: 'tools/compare',

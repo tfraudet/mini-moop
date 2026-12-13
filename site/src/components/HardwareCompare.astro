@@ -12,6 +12,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const tr = t(lang).hardware;
 const GEARSPACE_URL = 'https://gearspace.com/threads/software-minimoog-shootout.1147110/';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 type Verdict = 'OK' | 'watch' | 'KO';
 type Wave = keyof typeof tr.waves;
@@ -29,6 +30,12 @@ const icon: Record<Verdict, string> = { OK: '✓', watch: '≈', KO: '✕' };
 const verdictOf = (v: string) => v as Verdict;
 const largestBand = (bands: { gap: number }[]) =>
   bands.reduce((a, b) => (Math.abs(b.gap) > Math.abs(a.gap) ? b : a)).gap;
+type Part = keyof typeof tr.others.labels;
+/** "C3", "C3 clean", "1002 Hz": a note's label, with its part of the take. */
+const noteLabel = (n: { note: string; part?: string | null }) =>
+  n.part ? `${n.note} ${tr.others.labels[n.part as Part]}` : n.note;
+/** The frequency beside a note's name (not when the label is already one). */
+const showF0 = (n: { note: string }) => !n.note.endsWith('Hz');
 
 // --- Chart geometry (SVG user units; the SVG scales to its container) -------
 const W = 520, H = 250;
@@ -88,7 +95,7 @@ function scopeChart(sc: { ms: number; ref: number[]; vst: number[] }) {
   const x = (i: number, n: number) => SM.left + (i / (n - 1)) * pw;
   const y = (v: number) => SM.top + ((lim - v) / (2 * lim)) * ph;
   const line = (sig: number[]) => sig.map((v, i) => `${x(i, sig.length).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const msStep = sc.ms > 30 ? 10 : 5;
+  const msStep = sc.ms > 30 ? 10 : sc.ms > 8 ? 5 : 1;
   const ticks = Array.from({ length: Math.floor(sc.ms / msStep) + 1 }, (_, i) => i * msStep);
   return { pw, ph, y, ref: line(sc.ref), vst: line(sc.vst), ticks, msX: (ms: number) => SM.left + (ms / sc.ms) * pw,
            vGrid: Array.from({ length: 11 }, (_, i) => SM.left + (i / 10) * pw), hGrid: [-0.5, 0, 0.5].map(y) };
@@ -128,7 +135,7 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
               {data.waves.flatMap((w) => w.notes.map((n, i) => (
                 <tr>
                   {i === 0 && <th scope="row" rowspan={w.notes.length}><a href={`#${w.wave}`}>{tr.waves[w.wave as Wave].name}</a></th>}
-                  <td class="nowrap">{n.note} <span class="hw-muted">({num(n.f0, 1)} Hz)</span></td>
+                  <td class="nowrap">{noteLabel(n)} {showF0(n) && <span class="hw-muted">({num(n.f0, 1)} Hz)</span>}</td>
                   <td><span class={`hw-verdict is-${n.verdict}`}><span aria-hidden="true">{icon[verdictOf(n.verdict)]}</span> {tr.verdicts[verdictOf(n.verdict)]}</span></td>
                   <td class="num">{n.counts.OK} / {n.counts.OK + n.counts.watch + n.counts.KO}</td>
                   <td class="num">{signed(largestBand(n.bands), 2)} dB</td>
@@ -156,16 +163,30 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
         {(() => {
           const sc = scopeChart(w.scope);
           return (
+            <>
+            <div class="hw-listen">
+              <span class="hw-listen-label">{tr.listen.miniMoop}</span>
+              {w.notes.filter((n) => n.audio).map((n) => (
+                <button class="hw-play" type="button" data-src={`${base}${n.audio}`}
+                        aria-label={fill(tr.listen.play, { note: noteLabel(n) })}
+                        data-play-label={fill(tr.listen.play, { note: noteLabel(n) })}
+                        data-pause-label={fill(tr.listen.pause, { note: noteLabel(n) })}>
+                  <svg class="hw-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                  <svg class="hw-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" /></svg>
+                  {noteLabel(n)}
+                </button>
+              ))}
+            </div>
             <figure class="hw-scope">
               <figcaption>
-                <span>{fill(tr.scopeTitle, { periods: String(w.scope.periods), note: w.scope.note })}</span>
+                <span>{fill(tr.scopeTitle, { periods: String(w.scope.periods), note: noteLabel(w.scope) })}</span>
                 <ul class="hw-legend">
                   <li><svg viewBox="0 0 18 6" aria-hidden="true"><line class="hw-scope-ref" x1="1" x2="17" y1="3" y2="3" /></svg>{tr.legendRef}</li>
                   <li><svg viewBox="0 0 18 6" aria-hidden="true"><line class="hw-scope-vst" x1="1" x2="17" y1="3" y2="3" /></svg>{tr.legendVst}{w.scope.inverted ? ` (${tr.inverted})` : ''}</li>
                 </ul>
               </figcaption>
               <svg class="hw-chart" viewBox={`0 0 ${SW} ${SH}`} role="img"
-                   aria-label={`${fill(tr.scopeTitle, { periods: String(w.scope.periods), note: w.scope.note })} · ${tr.waves[w.wave as Wave].name}`}>
+                   aria-label={`${fill(tr.scopeTitle, { periods: String(w.scope.periods), note: noteLabel(w.scope) })} · ${tr.waves[w.wave as Wave].name}`}>
                 <rect class="hw-scope-screen" x={SM.left} y={SM.top} width={sc.pw} height={sc.ph} rx="6" />
                 {sc.vGrid.map((gx) => <line class="hw-scope-grid" x1={gx} x2={gx} y1={SM.top} y2={SM.top + sc.ph} />)}
                 {sc.hGrid.map((gy, i) => <line class={i === 1 ? 'hw-scope-zero' : 'hw-scope-grid'} x1={SM.left} x2={SM.left + sc.pw} y1={gy} y2={gy} />)}
@@ -177,18 +198,19 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
               </svg>
               <p class="hw-legend-note">{tr.scopeNote}</p>
             </figure>
+            </>
           );
         })()}
         <div class="hw-notes">
-          {w.notes.map((n) => {
+          {w.notes.map((n, i) => {
             const hc = harmonicsChart(n.harmonics);
             const bc = bandsChart(n.bands);
             const gc = gapsChart(n.harmonics);
-            const id = `${w.wave}-${n.note}`;
+            const id = `${w.wave}-${i}`;
             return (
               <article class="hw-note" aria-labelledby={`${id}-title`}>
                 <header class="hw-note-head">
-                  <h3 id={`${id}-title`}>{n.note} <span class="hw-muted">· {num(n.f0, 1)} Hz</span></h3>
+                  <h3 id={`${id}-title`}>{noteLabel(n)} {showF0(n) && <span class="hw-muted">· {num(n.f0, 1)} Hz</span>}</h3>
                   <span class={`hw-verdict is-${n.verdict}`}><span aria-hidden="true">{icon[verdictOf(n.verdict)]}</span> {tr.verdicts[verdictOf(n.verdict)]}</span>
                 </header>
 
@@ -199,7 +221,7 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
                     <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle class="hw-vst" cx="7" cy="7" r="3.5" /></svg>{tr.legendVst}</li>
                   </ul>
                   <svg class="hw-chart" viewBox={`0 0 ${W} ${H}`} role="img"
-                       aria-label={`${tr.harmonicsTitle} · ${tr.waves[w.wave as Wave].name} ${n.note}`}>
+                       aria-label={`${tr.harmonicsTitle} · ${tr.waves[w.wave as Wave].name} ${noteLabel(n)}`}>
                     {hc.yMin < hc.minLevel && (
                       <>
                         <rect class="hw-unjudged" x={M.left} y={hc.y(hc.minLevel)} width={PW} height={M.top + PH - hc.y(hc.minLevel)} />
@@ -231,7 +253,7 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
                   <figcaption>{tr.gapsTitle}</figcaption>
                   <p class="hw-legend-note">{tr.gapsNote}</p>
                   <svg class="hw-chart" viewBox={`0 0 ${W} ${H}`} role="img"
-                       aria-label={`${tr.gapsTitle} · ${tr.waves[w.wave as Wave].name} ${n.note}`}>
+                       aria-label={`${tr.gapsTitle} · ${tr.waves[w.wave as Wave].name} ${noteLabel(n)}`}>
                     {gc.zones.map((z) => (
                       <g>
                         <rect class="hw-watch-zone" x={z.x0} y={gc.y(z.watch)} width={z.x1 - z.x0} height={gc.y(-z.watch) - gc.y(z.watch)} />
@@ -280,7 +302,7 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
                   <figcaption>{tr.bandsTitle}</figcaption>
                   <p class="hw-legend-note">{tr.tolerance}</p>
                   <svg class="hw-chart" viewBox={`0 0 ${W} ${H}`} role="img"
-                       aria-label={`${tr.bandsTitle} · ${tr.waves[w.wave as Wave].name} ${n.note}`}>
+                       aria-label={`${tr.bandsTitle} · ${tr.waves[w.wave as Wave].name} ${noteLabel(n)}`}>
                     <rect class="hw-watch-zone" x={M.left} y={bc.y(3)} width={PW} height={bc.y(-3) - bc.y(3)} />
                     <rect class="hw-ok-zone" x={M.left} y={bc.y(1)} width={PW} height={bc.y(-1) - bc.y(1)} />
                     {bc.ticks.map((d) => (
@@ -342,9 +364,93 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
       </section>
     ))}
 
+    <section class="hw-others" id="others" aria-labelledby="others-title">
+      <h2 id="others-title">{tr.others.title}</h2>
+      <p class="hw-wave-text">{tr.others.intro}</p>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead>
+            <tr><th scope="col">{tr.others.columns.test}</th><th scope="col">{tr.others.columns.result}</th></tr>
+          </thead>
+          <tbody>
+            {data.others.map((row) => {
+              const r = tr.others.rows[row.key as keyof typeof tr.others.rows];
+              return (
+                <tr>
+                  <th scope="row">{r.name}<p class="hw-others-text">{r.text}</p></th>
+                  <td>
+                    {row.parts.map((part) => (
+                      <div class="hw-others-part">
+                        {part.label && (
+                          <span class="hw-muted">{part.label in tr.waves ? tr.waves[part.label as Wave].name
+                            : tr.others.labels[part.label as keyof typeof tr.others.labels]}</span>
+                        )}
+                        {part.results.map((res) => {
+                          const label = part.label ? `${res.note} (${part.label in tr.waves ? tr.waves[part.label as Wave].name
+                            : tr.others.labels[part.label as keyof typeof tr.others.labels]})` : res.note;
+                          return (
+                            <span class="hw-others-result">
+                              <span class={`hw-verdict is-${res.verdict}`} title={tr.verdicts[verdictOf(res.verdict)]}>
+                                <span aria-hidden="true">{icon[verdictOf(res.verdict)]}</span>{res.note}
+                                <span class="sr-only">{tr.verdicts[verdictOf(res.verdict)]}</span>
+                              </span>
+                              {res.audio && (
+                                <button class="hw-play is-icon" type="button" data-src={`${base}${res.audio}`}
+                                        aria-label={fill(tr.listen.play, { note: label })}
+                                        data-play-label={fill(tr.listen.play, { note: label })}
+                                        data-pause-label={fill(tr.listen.pause, { note: label })}>
+                                  <svg class="hw-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                                  <svg class="hw-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" /></svg>
+                                </button>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <h3>{tr.others.correctionsTitle}</h3>
+      <ul class="features">
+        {tr.others.corrections.map((c) => <li>{c}</li>)}
+      </ul>
+      <p class="hw-legend-note hw-others-note">{tr.others.correctionsNote}</p>
+    </section>
+
     <footer class="hw-credit">
       <p>{tr.credit} <a href={GEARSPACE_URL} rel="noopener">{tr.creditLink}</a></p>
       <p>{fill(tr.tool, { commit: data.commit })} <a href={`${REPO_URL}/tree/main/tools/compare`} rel="noopener">{tr.toolLink}</a></p>
     </footer>
+    <p class="hw-play-error" role="status" hidden>{tr.listen.error}</p>
   </div>
 </section>
+
+<script>
+  // One clip at a time: a button plays its clip, or pauses it if it is the one playing.
+  const audio = new Audio();
+  const error = document.querySelector<HTMLElement>('.hw-play-error');
+  let current: HTMLButtonElement | undefined;
+  const show = (button: HTMLButtonElement | undefined, playing: boolean) => {
+    if (!button) return;
+    button.classList.toggle('is-playing', playing);
+    button.setAttribute('aria-label', (playing ? button.dataset.pauseLabel : button.dataset.playLabel) ?? '');
+  };
+  audio.addEventListener('ended', () => show(current, false));
+  audio.addEventListener('pause', () => show(current, false));
+  audio.addEventListener('play', () => show(current, true));
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.hw-play')) {
+    button.addEventListener('click', () => {
+      if (current === button && !audio.paused) { audio.pause(); return; }
+      show(current, false);
+      current = button;
+      if (error) error.hidden = true;
+      audio.src = button.dataset.src ?? '';
+      audio.play().catch(() => { show(button, false); if (error) error.hidden = false; });
+    });
+  }
+</script>
