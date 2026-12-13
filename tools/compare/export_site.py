@@ -7,7 +7,7 @@ three waveforms, the verdicts, the first harmonics, the octave bands and the
 spectral figures of each note, and for the first note of each take a scope
 view: a few raw periods from the middle of the held part, read from the notes
 compare.py writes to build/compare; for the other tests (OTHERS), the
-verdict of each note. Every note also gets a short clip of Mini Moop's render
+verdict of each note. Every note shown in full also gets a short clip of Mini Moop's render
 (site/public/audio/compare, AAC through macOS's afconvert or ffmpeg). The
 Model D's recordings are never exported.
 
@@ -173,7 +173,7 @@ def export_note(n: dict, th: dict, label: str, part: str | None) -> dict:
     }
 
 
-def export_others(enc: list[str] | None) -> list:
+def export_others() -> list:
     """One row per test: the verdict of each note, labelled by its note (or its
     frequency, for the self-oscillating filter, which no key sets)."""
     rows = []
@@ -182,8 +182,7 @@ def export_others(enc: list[str] | None) -> list:
         for side, label in parts:
             notes = json.loads((HERE / "refs" / f"starsky-carr-{side}.measured.json").read_text())["notes"]
             out.append({"label": label, "results": [
-                {"note": note_label(side, n), "verdict": n["summary"]["overall"],
-                 "audio": clip(n["name"], enc)} for n in notes]})
+                {"note": note_label(side, n), "verdict": n["summary"]["overall"]} for n in notes]})
         rows.append({"key": key, "parts": out})
     return rows
 
@@ -214,7 +213,7 @@ def main() -> None:
         "thresholds": {"harmonics": th["harmonics"], "minLevelDb": th["min_level_db"],
                        "octaveBands": th["octave_bands"]},
         "waves": waves,
-        "others": export_others(enc),
+        "others": export_others(),
     }
     OUT.write_text(json.dumps(data, indent=1) + "\n")
     print(f"wrote {OUT.relative_to(ROOT)} ({sum(len(w['notes']) for w in waves)} notes, model {commit})")

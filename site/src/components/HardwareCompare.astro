@@ -385,27 +385,12 @@ function barPath(cx: number, w: number, y0: number, y1: number) {
                           <span class="hw-muted">{part.label in tr.waves ? tr.waves[part.label as Wave].name
                             : tr.others.labels[part.label as keyof typeof tr.others.labels]}</span>
                         )}
-                        {part.results.map((res) => {
-                          const label = part.label ? `${res.note} (${part.label in tr.waves ? tr.waves[part.label as Wave].name
-                            : tr.others.labels[part.label as keyof typeof tr.others.labels]})` : res.note;
-                          return (
-                            <span class="hw-others-result">
-                              <span class={`hw-verdict is-${res.verdict}`} title={tr.verdicts[verdictOf(res.verdict)]}>
-                                <span aria-hidden="true">{icon[verdictOf(res.verdict)]}</span>{res.note}
-                                <span class="sr-only">{tr.verdicts[verdictOf(res.verdict)]}</span>
-                              </span>
-                              {res.audio && (
-                                <button class="hw-play is-icon" type="button" data-src={`${base}${res.audio}`}
-                                        aria-label={fill(tr.listen.play, { note: label })}
-                                        data-play-label={fill(tr.listen.play, { note: label })}
-                                        data-pause-label={fill(tr.listen.pause, { note: label })}>
-                                  <svg class="hw-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-                                  <svg class="hw-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" /></svg>
-                                </button>
-                              )}
-                            </span>
-                          );
-                        })}
+                        {part.results.map((res) => (
+                          <span class={`hw-verdict is-${res.verdict}`} title={tr.verdicts[verdictOf(res.verdict)]}>
+                            <span aria-hidden="true">{icon[verdictOf(res.verdict)]}</span>{res.note}
+                            <span class="sr-only">{tr.verdicts[verdictOf(res.verdict)]}</span>
+                          </span>
+                        ))}
                       </div>
                     ))}
                   </td>

@@ -1,6 +1,6 @@
 {
  "_comment": "Written by tools/compare/export_site.py: do not edit by hand.",
- "commit": "9f223dc",
+ "commit": "41092b2",
  "thresholds": {
   "harmonics": [
    {
@@ -5487,28 +5487,23 @@
      "results": [
       {
        "note": "G6",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-high-saw-n1.m4a"
+       "verdict": "OK"
       },
       {
        "note": "C6",
-       "verdict": "watch",
-       "audio": "audio/compare/starsky-carr-high-saw-n2.m4a"
+       "verdict": "watch"
       },
       {
        "note": "B5",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-high-saw-n3.m4a"
+       "verdict": "OK"
       },
       {
        "note": "A5",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-high-saw-n4.m4a"
+       "verdict": "OK"
       },
       {
        "note": "G5",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-high-saw-n5.m4a"
+       "verdict": "OK"
       }
      ]
     }
@@ -5522,18 +5517,15 @@
      "results": [
       {
        "note": "C3",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-decay-saw-n1.m4a"
+       "verdict": "OK"
       },
       {
        "note": "C2",
-       "verdict": "watch",
-       "audio": "audio/compare/starsky-carr-decay-saw-n2.m4a"
+       "verdict": "watch"
       },
       {
        "note": "C3",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-decay-saw-n3.m4a"
+       "verdict": "OK"
       }
      ]
     },
@@ -5542,18 +5534,15 @@
      "results": [
       {
        "note": "C3",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-decay-square-n1.m4a"
+       "verdict": "OK"
       },
       {
        "note": "C2",
-       "verdict": "watch",
-       "audio": "audio/compare/starsky-carr-decay-square-n2.m4a"
+       "verdict": "watch"
       },
       {
        "note": "C3",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-decay-square-n3.m4a"
+       "verdict": "OK"
       }
      ]
     },
@@ -5562,18 +5551,15 @@
      "results": [
       {
        "note": "C3",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-decay-triangle-n1.m4a"
+       "verdict": "OK"
       },
       {
        "note": "C2",
-       "verdict": "watch",
-       "audio": "audio/compare/starsky-carr-decay-triangle-n2.m4a"
+       "verdict": "watch"
       },
       {
        "note": "C3",
-       "verdict": "OK",
-       "audio": "audio/compare/starsky-carr-decay-triangle-n3.m4a"
+       "verdict": "OK"
       }
      ]
     }

@@ -398,8 +398,6 @@ svg.format-icon {
 .hw-play svg { width: 1rem; height: 1rem; fill: var(--orange); }
 .hw-play .hw-pause-icon, .hw-play.is-playing .hw-play-icon { display: none; }
 .hw-play.is-playing .hw-pause-icon { display: block; }
-.hw-play.is-icon { padding: 0.2rem; }
-.hw-others-result { display: inline-flex; align-items: center; gap: 0.2rem; }
 .hw-play-error { color: var(--critical); font-size: 0.85rem; }
 .hw-others-text { margin: 0.25rem 0 0; font-weight: 400; font-size: 0.85rem; color: var(--muted); max-width: 46ch; }
 .hw-others-part { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.8rem; margin: 0.2rem 0; }
