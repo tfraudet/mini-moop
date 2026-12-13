@@ -5,26 +5,36 @@ oscillator waveshapers (board 1): triangle transfer, rectangle widths, output le
 .param vw=0 rw=1
 vp vp 0 10
 vn vn 0 -10
-* one cycle every 8 ms: +4 V falling to -4 V, then the reset
-vsaw saw 0 pulse(4 -4 0 8m 1u 0 8.001m)
+* the sawtooth on Q3's collector: the ramp on C1 runs from +0.014 to -3.977 V (core.cir:
+* Q10 discharges it to ground, the Schmitt trigger Q5 / Q6 fires when Q5's base reaches
+* -0.70 V; the drawing's "0V / -4V") and the JFET pair Q7 holds the gate of its other half
+* on it, the node of R24 10.7K 1 % from Q3's collector, R4 33.2K 1 % from +10 V and R25 15K
+* 1 % to -10 V, so out = R24 (vg (1/R24 + 1/R4 + 1/R25) - 10/R4 + 10/R25): gain 2.036,
+* +3.939 to -4.186 V (the drawing's "+4V / -4V", centred 0.12 V low). One cycle every 8 ms,
+* then the reset.
+.param r24=10.7k r4=33.2k r25=15k rtop=0.0142 rend=-3.9775
+.param vhi={r24*(rtop*(1/r24+1/r4+1/r25)-10/r4+10/r25)}
+.param vlo={r24*(rend*(1/r24+1/r4+1/r25)-10/r4+10/r25)}
+vsaw saw 0 pulse({vhi} {vlo} 0 8m 1u 0 8.001m)
 * the width bias: -10 V, R32 7.5K, R33 1K, R34 1.5K, ground (Fig. 9-16), as its Thevenin
 vwid wsrc 0 {vw}
 rwid wsrc width {rw}
 x1 saw width sawo tri rect vp vn shapers
 .control
 * triangle against the sawtooth, unloaded
-dc vsaw 4 -4 -0.02
+dc vsaw 3.94 -4.19 -0.01
 wrdata triangle.dat v(tri) v(x1.n)
-meas dc tstart find v(tri) at=4
-meas dc tend find v(tri) at=-4
+meas dc tstart find v(tri) at=3.939
+meas dc tend find v(tri) at=-4.186
 meas dc tmin min v(tri)
 meas dc smin min_at v(tri)
-meas dc nstart find v(x1.n) at=4
-meas dc nend find v(x1.n) at=-4
+meas dc nstart find v(x1.n) at=3.939
+meas dc nend find v(x1.n) at=-4.186
 meas dc nmin min v(x1.n)
 echo "triangle output: $&tstart V at the start, $&tmin V at sawtooth $&smin V, $&tend V at the end; Q2's collector $&nstart / $&nmin / $&nend"
-meas dc sawhi find v(sawo) at=4
-echo "sawtooth output: +/-$&sawhi V"
+meas dc sawhi find v(sawo) at=3.939
+meas dc sawlo find v(sawo) at=-4.186
+echo "sawtooth output: $&sawhi to $&sawlo V"
 * rectangle widths: the part of the cycle the output is high
 foreach w 0 -1.5 -2.5
   alterparam vw = $w

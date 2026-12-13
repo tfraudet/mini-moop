@@ -21,6 +21,7 @@ npm run preview     # serves site/dist
 | Styles | `src/styles/global.css` |
 | Sound samples | `src/data/samples.ts` and the files in `public/audio/` (see below) |
 | Panel screenshots | `src/assets/panel-modern.jpg`, `panel-classic.jpg` (see below) |
+| Hardware comparison page (`/hardware/`, `/fr/hardware/`) | `src/components/HardwareCompare.astro`, data in `src/data/hardware-compare.json` (see below) |
 
 ## Sound samples
 
@@ -42,6 +43,18 @@ for theme in modern classic; do
   sips -s format jpeg -s formatOptions 70 /tmp/panel-$theme.png --out site/src/assets/panel-$theme.jpg
 done
 ```
+
+## Hardware comparison
+
+The page linked from "How the emulation works" shows Mini Moop against Starsky Carr's recordings of a real Model D, measured by the comparison tool (`tools/compare`, see its README). Only the measurements and, for each waveform, three periods drawn as curves (the scope view) are published: the recordings carry no licence and stay out of the repository. The export reads the scope view from the notes `compare.py` leaves in `build/compare`, so run both on the same machine. After a change to the model, measure again and export:
+
+```sh
+cd tools/compare
+.venv/bin/python compare.py refs/starsky-carr-saw.json refs/starsky-carr-square.json refs/starsky-carr-triangle.json
+.venv/bin/python export_site.py   # writes site/src/data/hardware-compare.json
+```
+
+The comments on each waveform (`hardware.waves` in `en.ts` and `fr.ts`) are written by hand: check that they still match the new figures.
 
 ## Downloads and releases
 

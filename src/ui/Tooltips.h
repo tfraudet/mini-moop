@@ -119,6 +119,7 @@ inline SwitchHelp switchHelpFor (const juce::String& id)
 
         // Added settings
         { "feedback", { "FEEDBACK", "OFF", "ON", "Patches the output back into the EXTERNAL INPUT (the classic overdrive trick). Its level is set by the EXTERNAL INPUT VOLUME." } },
+        { "fbLowPass", { "FEEDBACK LOW-PASS", "OFF", "ON", "Rounds the FEEDBACK patch's overdrive with a 1 kHz low-pass, as heard on a recorded Model D (not in the service drawings). Off: the patch as drawn, brighter and harsher. A setting of the instrument: programs do not change it." } },
     };
     for (const auto& [key, help] : table)
         if (id == key)

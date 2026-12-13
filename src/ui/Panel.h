@@ -19,12 +19,13 @@
 #pragma once
 // The instrument front panel in a wooden case: CONTROLLERS, OSCILLATOR BANK,
 // MIXER, MODIFIERS, OUTPUT; a settings strip with amber displays for the
-// non-original settings; the left-hand controller (wheels, GLIDE / DECAY)
+// non-original settings (the rarely touched ones are in the Settings overlay); the left-hand controller (wheels, GLIDE / DECAY)
 // and a 44-key keyboard (F to C).
 
 #include "AboutBox.h"
 #include "BankManager.h"
 #include "PanelLookAndFeel.h"
+#include "SettingsBox.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -91,6 +92,10 @@ class Keyboard : public juce::MidiKeyboardComponent
 public:
     explicit Keyboard (juce::MidiKeyboardState& s) : MidiKeyboardComponent (s, horizontalKeyboard) {}
 
+    /** Depth of the band below the white keys, in key widths, where their cast
+        shadow falls on whatever lies behind the (transparent) component. */
+    static constexpr float shadowBand = 0.14f;
+
 protected:
     void drawWhiteNote (int note, juce::Graphics&, juce::Rectangle<float> area, bool isDown, bool isOver,
                         juce::Colour lineColour, juce::Colour textColour) override;
@@ -109,6 +114,7 @@ public:
 
     void showAbout() { about.show(); }
     void showBanks() { banks.show(); }
+    void showSettings() { settings.show(); }
     /** Redraws the panel in `theme` (does not store the choice). */
     void applyTheme (Theme theme);
 
@@ -126,7 +132,9 @@ private:
         `boxSize` > size leaves room for legends outside the scale. */
     juce::Slider& knob (const char* paramId, juce::Point<int> centre, int size, const juce::String& kind = "pot",
                         const juce::String& labels = {}, int boxSize = 0);
-    juce::ToggleButton& rocker (const char* paramId, juce::Rectangle<int> area, const juce::String& colour);
+    /** `parent`: the component the rocker goes in (the panel by default). */
+    juce::ToggleButton& rocker (const char* paramId, juce::Rectangle<int> area, const juce::String& colour,
+                                juce::Component* parent = nullptr);
     void legend (const juce::String& text, juce::Rectangle<float> area, float size = 11.0f,
                  juce::Justification just = juce::Justification::centred, bool dim = false);
     void knobLegend (const juce::String& text, juce::Point<int> centre, int size);
@@ -164,6 +172,7 @@ private:
     BurgerButton burger;
     AboutBox about { wood };
     BankManager banks { proc };
+    SettingsBox settings;
     std::shared_ptr<const SoundBank> programListBank; // bank shown in presetBox
 };
 

@@ -24,7 +24,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Target architectures")
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 
-project(MiniMoop VERSION 1.2.0 LANGUAGES C CXX)
+project(MiniMoop VERSION 1.3.0 LANGUAGES C CXX)
 
 string(TIMESTAMP MINIMOOP_BUILD_DATE "%Y-%m-%d")
 
@@ -112,7 +112,8 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
         src/ui/AboutBox.cpp
-        src/ui/BankManager.cpp)
+        src/ui/BankManager.cpp
+        src/ui/SettingsBox.cpp)
 
     target_compile_definitions(MiniMoop PUBLIC
         MINIMOOP_VERSION_STRING="${PROJECT_VERSION}"
@@ -143,12 +144,34 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
         src/ui/AboutBox.cpp
-        src/ui/BankManager.cpp)
+        src/ui/BankManager.cpp
+        src/ui/SettingsBox.cpp)
     target_compile_definitions(MiniMoopSnapshot PRIVATE
         MINIMOOP_VERSION_STRING="${PROJECT_VERSION}"
         MINIMOOP_BUILD_DATE="${MINIMOOP_BUILD_DATE}"
         JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(MiniMoopSnapshot PRIVATE
+        minimoop_dsp MiniMoopAssets juce::juce_audio_utils juce::juce_dsp
+        juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+
+    # Headless audio renderer (one note of a patch to a WAV, for tools/compare)
+    juce_add_console_app(MiniMoopRender PRODUCT_NAME "MiniMoopRender")
+    target_sources(MiniMoopRender PRIVATE
+        tools/render/Render.cpp
+        src/PluginProcessor.cpp
+        src/PluginEditor.cpp
+        src/Parameters.cpp
+        src/SoundBank.cpp
+        src/ui/PanelLookAndFeel.cpp
+        src/ui/Panel.cpp
+        src/ui/AboutBox.cpp
+        src/ui/BankManager.cpp
+        src/ui/SettingsBox.cpp)
+    target_compile_definitions(MiniMoopRender PRIVATE
+        MINIMOOP_VERSION_STRING="${PROJECT_VERSION}"
+        MINIMOOP_BUILD_DATE="${MINIMOOP_BUILD_DATE}"
+        JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(MiniMoopRender PRIVATE
         minimoop_dsp MiniMoopAssets juce::juce_audio_utils juce::juce_dsp
         juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 endif()

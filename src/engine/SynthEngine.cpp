@@ -24,18 +24,19 @@
 namespace mm
 {
 
-void SynthEngine::build (uint64_t unitSeed)
+void SynthEngine::build (uint64_t unitSeed, bool nominal)
 {
     // Drawing and calibrating eight units takes a moment (the bench renders of
     // Voice::build): nothing to do when the units asked for are already there.
-    if (built && unitSeed == builtSeed)
+    if (built && unitSeed == builtSeed && nominal == builtNominal)
         return;
     built = true;
     builtSeed = unitSeed;
+    builtNominal = nominal;
     for (int i = 0; i < maxVoices; ++i)
-        voices[size_t (i)].build (unitSeed * 1000003ull + uint64_t (i) * 7919ull + 1ull);
+        voices[size_t (i)].build (unitSeed * 1000003ull + uint64_t (i) * 7919ull + 1ull, nominal);
     // A-440 Adjustment (service manual 5.7): the trim is set "for 440 +/- 1Hz".
-    Rng rng (unitSeed ^ 0xA440ull);
+    Rng rng = nominal ? Rng::centred() : Rng (unitSeed ^ 0xA440ull);
     refHz = 440.0 + 0.3 * rng.normal();
 }
 

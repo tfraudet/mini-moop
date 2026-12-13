@@ -1,0 +1,185 @@
+---
+// "Reading the measurements": the notions behind the comparison charts, each
+// with a small figure computed here from ideal waveforms.
+import { t, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = t(lang).hardware;
+const tu = tr.tutorial;
+
+const W = 300, H = 150;
+const fmt = (x: number, d = 0) =>
+  new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
+const db = (a: number) => 20 * Math.log10(a);
+
+// 1. Ideal spectra, H1..H12, from 0 down to -40 dB
+const spectra = [
+  { name: tr.waves.sawtooth.name, amp: (n: number) => 1 / n },
+  { name: tr.waves.square.name, amp: (n: number) => (n % 2 ? 1 / n : 0) },
+  { name: tr.waves.triangle.name, amp: (n: number) => (n % 2 ? 1 / (n * n) : 0) },
+];
+const SP = { left: 6, top: 22, w: 80, h: 96, n: 12, floor: -40, gap: 24 };
+const spY = (d: number) => SP.top + (Math.max(SP.floor, Math.min(0, d)) / SP.floor) * SP.h;
+
+// 2. Decibels: amplitude bars
+const levels = [
+  { amp: 1, label: '1' },
+  { amp: 0.5, label: '1/2' },
+  { amp: 0.1, label: '1/10' },
+  { amp: 0.01, label: '1/100' },
+];
+
+// 3. Reading the harmonics chart: three example harmonics
+const examples = [
+  { label: tu.match, ref: 40, vst: 40 },
+  { label: tu.stronger, ref: 64, vst: 46 },
+  { label: tu.weaker, ref: 52, vst: 72 },
+];
+
+// 4. Phases: the same 16 harmonics (1/n), in phase and with shifted phases
+const wave = (phase: (n: number) => number) => {
+  const pts: string[] = [];
+  const N = 240, top = 0, h = 46;
+  const ys: number[] = [];
+  for (let i = 0; i <= N; i++) {
+    const x = (2 * i) / N; // two periods
+    let y = 0;
+    for (let n = 1; n <= 16; n++) y += Math.sin(2 * Math.PI * n * x + phase(n)) / n;
+    ys.push(y);
+  }
+  const peak = Math.max(...ys.map(Math.abs));
+  ys.forEach((y, i) => pts.push(`${(10 + (i / N) * (W - 20)).toFixed(1)},${(top + h / 2 - (y / peak) * (h / 2 - 3)).toFixed(1)}`));
+  return pts.join(' ');
+};
+const inPhase = wave(() => 0);
+const shifted = wave((n) => n * n * 1.3);
+
+// 5 and 6. A sawtooth on a logarithmic harmonic axis, H1..H64
+const LG = { left: 34, right: 10, top: 14, h: 92, floor: -40 };
+const lgX = (n: number) => LG.left + (Math.log2(n) / 6) * (W - LG.left - LG.right);
+const lgY = (d: number) => LG.top + (Math.max(LG.floor, Math.min(0, d)) / LG.floor) * LG.h;
+const harmonics64 = Array.from({ length: 64 }, (_, i) => i + 1);
+const bands = [[1, 1], [2, 3], [4, 7], [8, 15], [16, 31], [32, 63]];
+// power-weighted mean harmonic of the H1..H64 sawtooth, at 65.4 Hz (C2)
+const centroidN = harmonics64.reduce((s, n) => s + n / (n * n), 0) / harmonics64.reduce((s, n) => s + 1 / (n * n), 0);
+const centroidHz = Math.round(centroidN * 65.4);
+---
+<section class="hw-tutorial" aria-labelledby="tutorial-title">
+  <h2 id="tutorial-title">{tu.title}</h2>
+  <p class="hw-wave-text">{tu.intro}</p>
+  <div class="hw-lessons">
+    <article class="hw-lesson">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tu.cards[0].title}>
+        {spectra.map((s, i) => {
+          const x0 = SP.left + i * (SP.w + SP.gap);
+          return (
+            <g>
+              <text class="hw-lesson-label" x={x0 + SP.w / 2} y="12" text-anchor="middle">{s.name}</text>
+              <line class="hw-axis" x1={x0} x2={x0 + SP.w} y1={SP.top + SP.h} y2={SP.top + SP.h} />
+              {Array.from({ length: SP.n }, (_, k) => k + 1).map((n) => {
+                const a = s.amp(n);
+                if (a === 0 || db(a) < SP.floor) return null;
+                const x = x0 + ((n - 0.5) / SP.n) * SP.w;
+                return <rect class="hw-lesson-bar" x={x - 2.5} width="5" y={spY(db(a))} height={SP.top + SP.h - spY(db(a))} rx="1.5" />;
+              })}
+              <text class="hw-lesson-tick" x={x0 + (0.5 / SP.n) * SP.w} y={SP.top + SP.h + 13} text-anchor="middle">H1</text>
+              <text class="hw-lesson-tick" x={x0 + (11.5 / SP.n) * SP.w} y={SP.top + SP.h + 13} text-anchor="middle">H12</text>
+            </g>
+          );
+        })}
+      </svg>
+      <h3>{tu.cards[0].title}</h3>
+      <p>{tu.cards[0].text}</p>
+    </article>
+
+    <article class="hw-lesson">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tu.cards[1].title}>
+        <text class="hw-lesson-label" x="10" y="12">{tu.amplitude}</text>
+        {levels.map((l, i) => {
+          const y = 24 + i * 30;
+          return (
+            <g>
+              <rect class="hw-lesson-bar" x="10" y={y} width={Math.max(2, l.amp * 170)} height="16" rx="3" />
+              <text class="hw-lesson-value" x="196" y={y + 12}>{l.amp === 1 ? '0' : `−${fmt(-db(l.amp))}`} dB</text>
+              <text class="hw-lesson-tick" x="258" y={y + 12}>× {l.label}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <h3>{tu.cards[1].title}</h3>
+      <p>{tu.cards[1].text}</p>
+    </article>
+
+    <article class="hw-lesson">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tu.cards[2].title}>
+        {[30, 60, 90].map((y) => <line class="hw-grid" x1="10" x2={W - 10} y1={y} y2={y} />)}
+        {examples.map((e, i) => {
+          const x = 55 + i * 95;
+          return (
+            <g>
+              <circle class="hw-ref" cx={x} cy={e.ref} r="7" />
+              <circle class="hw-vst" cx={x} cy={e.vst} r="5" />
+              <text class="hw-lesson-tick" x={x} y="125" text-anchor="middle">{e.label}</text>
+            </g>
+          );
+        })}
+        <g class="hw-lesson-key">
+          <circle class="hw-ref" cx="20" cy="142" r="5" /><text class="hw-lesson-tick" x="30" y="146">{tr.legendRef}</text>
+          <circle class="hw-vst" cx="120" cy="142" r="4" /><text class="hw-lesson-tick" x="130" y="146">{tr.legendVst}</text>
+        </g>
+      </svg>
+      <h3>{tu.cards[2].title}</h3>
+      <p>{tu.cards[2].text}</p>
+    </article>
+
+    <article class="hw-lesson">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tu.cards[3].title}>
+        <text class="hw-lesson-label" x="10" y="11">{tu.inPhase}</text>
+        <g transform="translate(0 16)"><polyline class="hw-lesson-wave" points={inPhase} /></g>
+        <text class="hw-lesson-label" x="10" y="85">{tu.shifted}</text>
+        <g transform="translate(0 90)"><polyline class="hw-lesson-wave" points={shifted} /></g>
+      </svg>
+      <h3>{tu.cards[3].title}</h3>
+      <p>{tu.cards[3].text}</p>
+    </article>
+
+    <article class="hw-lesson">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tu.cards[4].title}>
+        {bands.map(([lo, hi], i) => (
+          <g>
+            <rect class={i % 2 ? 'hw-band-b' : 'hw-band-a'} x={lgX(lo)} y={LG.top} width={lgX(hi + 1) - lgX(lo)} height={LG.h} />
+            <text class="hw-lesson-tick" x={(lgX(lo) + lgX(hi + 1)) / 2} y={LG.top + LG.h + 14} text-anchor="middle">
+              {lo === hi ? `H${lo}` : `${lo}–${hi}`}
+            </text>
+          </g>
+        ))}
+        {harmonics64.map((n) => <circle class="hw-lesson-dot" cx={lgX(n)} cy={lgY(db(1 / n))} r="1.8" />)}
+        <text class="hw-lesson-tick" x={LG.left - 4} y={lgY(0) + 4} text-anchor="end">0</text>
+        <text class="hw-lesson-tick" x={LG.left - 4} y={lgY(-40) + 4} text-anchor="end">−40</text>
+        <text class="hw-lesson-label" x={W / 2} y={H - 4} text-anchor="middle">{tu.bandsCaption}</text>
+      </svg>
+      <h3>{tu.cards[4].title}</h3>
+      <p>{tu.cards[4].text}</p>
+    </article>
+
+    <article class="hw-lesson">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tu.cards[5].title}>
+        <line class="hw-axis" x1={LG.left} x2={W - LG.right} y1={lgY(-40)} y2={lgY(-40)} />
+        <line class="hw-lesson-slope" x1={lgX(1)} y1={lgY(0)} x2={lgX(64)} y2={lgY(-6.02 * 6)} />
+        {harmonics64.map((n) => <circle class="hw-lesson-dot" cx={lgX(n)} cy={lgY(db(1 / n))} r="1.8" />)}
+        <text class="hw-lesson-value" x={lgX(10)} y={lgY(-12)}>{tu.slopeLabel}</text>
+        <line class="hw-lesson-centroid" x1={lgX(centroidN)} x2={lgX(centroidN)} y1={LG.top} y2={lgY(-40)} />
+        <text class="hw-lesson-value" x={lgX(centroidN) + 5} y={lgY(-34)}>{`${tu.centroidLabel} ≈ ${centroidHz} Hz`}</text>
+        <text class="hw-lesson-tick" x={LG.left - 4} y={lgY(0) + 4} text-anchor="end">0</text>
+        <text class="hw-lesson-tick" x={LG.left - 4} y={lgY(-40) + 4} text-anchor="end">−40</text>
+        {[1, 2, 4, 8, 16, 32, 64].map((n) => (
+          <text class="hw-lesson-tick" x={lgX(n)} y={LG.top + LG.h + 14} text-anchor="middle">{`H${n}`}</text>
+        ))}
+        <text class="hw-lesson-label" x={W / 2} y={H - 4} text-anchor="middle">{tu.slopeCaption}</text>
+      </svg>
+      <h3>{tu.cards[5].title}</h3>
+      <p>{tu.cards[5].text}</p>
+    </article>
+  </div>
+</section>

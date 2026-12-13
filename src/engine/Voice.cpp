@@ -133,10 +133,11 @@ bool regenerates (LadderFilter f, double amps, double k)
 }
 } // namespace
 
-void Voice::build (uint64_t s)
+void Voice::build (uint64_t s, bool nominal)
 {
     seed = s;
-    Rng rng (seed);
+    nominalUnit = nominal;
+    Rng rng = draws (0);
 
     const ExpoConverterParams vcoExpoNominal; // Board 1 rev 2 values (see ExpoConverter.h)
     for (int i = 0; i < 3; ++i)
@@ -159,6 +160,21 @@ void Voice::build (uint64_t s)
     // The modulation amplifier's standing offset follows Q18's gain (2N3392:
     // 150 to 300 about the model's 210).
     modOffset = rng.tolerance (ModulationMix::outputOffset, 0.30, 0.40);
+
+    // The oscillators' sawtooth offset and triangle fold, drawn last so that
+    // the draws above stay as they were before these were added.
+    for (auto& vco : vcos)
+    {
+        VcoParams vp = vco.params();
+        VcoParams::drawShaperOffsets (rng, vp);
+        vco.setParams (vp);
+    }
+    // What 2ND VCA BAL leaves, drawn last for the same reason.
+    {
+        VcaParams vp = vca.params();
+        VcaParams::drawBalance2 (rng, vp);
+        vca.setParams (vp);
+    }
 
     // The bench: what the service manual's adjustment procedures (section 5,
     // and R. J. Folkman's field service manual) have a technician do.
@@ -222,7 +238,7 @@ void Voice::drawPanel (Rng& rng)
         // Oscillator 3's free-running network (Table 7-5 tolerances), from its
         // own draw so the units' other parts stay as they were. R79 is not
         // drawn here: the converter's drawn R79 / R42 (its hfTrim) sets it.
-        Rng r3 (seed ^ 0x05C3ull);
+        Rng r3 = draws (0x05C3ull);
         const Osc3Free n;
         osc3Free.r150 = r3.tolerance (n.r150, 0.01);
         osc3Free.r155 = r3.tolerance (n.r155, 0.01);
@@ -347,7 +363,7 @@ void Voice::calibrateOscillators()
     // high-frequency compensation is the fixed R42.
     const double high = double (highA - 69) / 12.0 + FrontPanel::rangeOctaves[5]; // CV of high A at 2'
     const double low = double (lowA - 69) / 12.0 + FrontPanel::rangeOctaves[5];
-    Rng rng (seed ^ 0xCA1Bull);
+    Rng rng = draws (0xCA1Bull);
     for (int i = 0; i < 3; ++i)
     {
         auto& ex = vcoExpo[size_t (i)];
@@ -371,7 +387,7 @@ void Voice::calibrateFilter()
 {
     filterExpo.setTemperature (298.15);
     ladder.setTemperature (298.15);
-    Rng rng (seed ^ 0xF117ull);
+    Rng rng = draws (0xF117ull);
     // The standing current for 440 Hz in the small-signal approximation: where
     // the bench starts from.
     double i440 = 4.0 * ladder.params().c[0] * phys::thermalVoltage (298.15) * 2.0 * M_PI * 440.0;
@@ -543,6 +559,7 @@ void Voice::prepare (double oversampledRate)
     vca.prepare (fs);
     glide.prepare (fs);
     extPreamp.prepare (fs);
+    feedbackCoef = 1.0 - std::exp (-2.0 * M_PI * feedbackPatchCorner / fs);
     drift.prepare (fs / controlInterval, seed * 7 + 11);
     reset();
 }
@@ -671,6 +688,7 @@ void Voice::controlUpdate (const PanelState& p) noexcept
     std::tie (modOsc3, modNoise) = ModulationMix::amplifier (p.modMix, vcos[2].sourceResistance());
     modFloor = line.floor;
     feedback = p.feedbackPatch;
+    feedbackLowPass = p.feedbackLowPass;
     volume = p.mainOn ? OutputVolume::gain (p.volume) : 0.0; // R75 and R20, SW19
 }
 
@@ -742,8 +760,9 @@ void Voice::render (const PanelState& p, double* out, const double* extIn, int n
         const double filtered = ladder.process (mixed);
 
         // VCA, output stage and VOLUME: volts at the main output jack
-        const double y = vca.process (filtered, lContour, a440 ? a440[s] : 0.0) * volume;
-        feedbackSample = y;
+        const double q18Drive = q18TurnOn + loudnessDriveScale * (lContour - q18TurnOn);
+        const double y = vca.process (filtered, q18Drive, a440 ? a440[s] : 0.0) * volume;
+        feedbackSample = feedbackLowPass ? feedbackSample + feedbackCoef * (y - feedbackSample) : y;
         lastOut = y;
         out[s] += y;
     }

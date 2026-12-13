@@ -96,7 +96,7 @@ To test the Intel version on an Apple Silicon Mac, install Rosetta (`softwareupd
 
 ### Rendering panel snapshots and application icons
 
-`build/release/MiniMoopSnapshot_artefacts/Release/MiniMoopSnapshot panel.png [scale] [about|banks|modern|classic]` renders the panel to an image without a host (optionally scaled, with an overlay open, or in a given theme). With `icon` as the third argument it renders the application icon instead (the About box logo on a transparent 1024 x 1024 canvas, times the scale): `resources/icon.png` (scale 1) and `resources/icon_small.png` (scale 0.25) are made this way and given to the Standalone app through `ICON_BIG` / `ICON_SMALL` in `CMakeLists.txt`. If the Finder or the Dock keeps showing the old icon, `touch` the app or run `killall Dock`.
+`build/release/MiniMoopSnapshot_artefacts/Release/MiniMoopSnapshot panel.png [scale] [about|banks|settings|modern|classic]` renders the panel to an image without a host (optionally scaled, with an overlay open, or in a given theme). With `icon` as the third argument it renders the application icon instead (the About box logo on a transparent 1024 x 1024 canvas, times the scale): `resources/icon.png` (scale 1) and `resources/icon_small.png` (scale 0.25) are made this way and given to the Standalone app through `ICON_BIG` / `ICON_SMALL` in `CMakeLists.txt`. If the Finder or the Dock keeps showing the old icon, `touch` the app or run `killall Dock`.
 
 ## Architecture
 
@@ -116,13 +116,19 @@ The engine is plain C++20 with no JUCE dependency. Full architecture notes are i
 
 ## Added controls (not on the original)
 
+On the strip above the keyboard:
+
 - **Voices**: mono or 2–8 voice polyphonic mode.
 - **Quality**: 2x, 4x or 8x oversampling.
-- **Drift**: from 0 (stable) to 3 (hot stage).
-- **Unit**: tolerance seed, choosing another example of the instrument.
-- **Bend**: pitch bend range.
 - **Mod. Amt**: stored modulation depth.
 - **Feedback**: output to External Input, with the mixer controlling the level.
+
+In the **Settings** screen (burger menu, left of the PROGRAM display), for the settings rarely touched:
+
+- **Drift**: from 0 (stable) to 3 (hot stage).
+- **Unit**: tolerance seed, choosing another example of the instrument.
+- **Bend Range**: pitch bend range.
+- **Feedback Low-Pass**: rounds the feedback patch's overdrive with a 1 kHz low-pass, fitted on a recorded Model D (on by default; kept across programs).
 
 ## Sound banks
 

@@ -17,7 +17,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Renders the plugin editor to a PNG (UI verification without a host).
-// Usage: MiniMoopSnapshot <out.png> [scale] [about|banks|modern|classic]...
+// Usage: MiniMoopSnapshot <out.png> [scale] [about|banks|settings|modern|classic]...
 // (a theme argument overrides the saved theme for this render only)
 //        MiniMoopSnapshot <out.png> [scale] icon
 // renders the application icon instead: the logo on a transparent
@@ -75,6 +75,7 @@ int main (int argc, char** argv)
             const juce::String arg (argv[i]);
             if (arg == "about") e->showAbout();
             if (arg == "banks") e->showBanks();
+            if (arg == "settings") e->showSettings();
             if (arg == "modern" || arg == "classic") e->applyTheme (mm::ui::themeFromId (arg));
         }
     const auto img = editor->createComponentSnapshot (editor->getLocalBounds(), true, scale);

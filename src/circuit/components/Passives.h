@@ -32,6 +32,16 @@ class Rng
 public:
     explicit Rng (uint64_t seed = 0x9E3779B97F4A7C15ull) noexcept { reseed (seed); }
 
+    /** A generator that draws nothing: every part at its rated value
+        (`tolerance` returns the nominal), `normal` 0, `uniform` 0.5. It builds
+        the nominal unit, the instrument as drawn (tools/compare). */
+    static Rng centred() noexcept
+    {
+        Rng r;
+        r.isCentred = true;
+        return r;
+    }
+
     void reseed (uint64_t seed) noexcept
     {
         uint64_t z = seed;
@@ -56,7 +66,7 @@ public:
     }
 
     /** Uniform in [0, 1). */
-    double uniform() noexcept { return double (next() >> 11) * 0x1.0p-53; }
+    double uniform() noexcept { return isCentred ? 0.5 : double (next() >> 11) * 0x1.0p-53; }
 
     /** Uniform in [-1, 1). */
     double bipolar() noexcept { return 2.0 * uniform() - 1.0; }
@@ -64,6 +74,7 @@ public:
     /** Standard normal (Marsaglia polar). */
     double normal() noexcept
     {
+        if (isCentred) return 0.0;
         if (haveSpare) { haveSpare = false; return spare; }
         double u, v, q;
         do { u = bipolar(); v = bipolar(); q = u * u + v * v; } while (q >= 1.0 || q == 0.0);
@@ -77,6 +88,7 @@ public:
         distribution with the rated value at 2 sigma, clipped to the rating. */
     double tolerance (double nominal, double tol) noexcept
     {
+        if (isCentred) return nominal;
         double d = 0.5 * tol * normal();
         d = std::fmax (-tol, std::fmin (tol, d));
         return nominal * (1.0 + d);
@@ -87,6 +99,7 @@ public:
         ends at 2 sigma, clipped to them. */
     double tolerance (double nominal, double below, double above) noexcept
     {
+        if (isCentred) return nominal;
         const double mid = 0.5 * (above - below), half = 0.5 * (above + below);
         double d = mid + 0.5 * half * normal();
         d = std::fmax (-below, std::fmin (above, d));
@@ -98,6 +111,7 @@ private:
     uint64_t s[4] {};
     double spare = 0.0;
     bool haveSpare = false;
+    bool isCentred = false;
 };
 
 /** Potentiometer tapers. Position p in [0, 1] -> fraction of track resistance. */

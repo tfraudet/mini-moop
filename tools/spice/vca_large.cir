@@ -9,7 +9,8 @@ vcont cont 0 5
 vl lsrc 0 10
 r56 lsrc loud 33k
 va a440 0 0
-x1 in cont loud a440 out vp vn vca
+* R40 10K, the model's (see a440_level.cir); 1ST VCA BAL trimmed as in vca_trim.py
+x1 in cont loud a440 out vp vn vca params: r40=10k t1=0.5432
 c2 out o2 10u
 r75 o2 jack 1k
 r20 jack 0 5k
