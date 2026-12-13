@@ -215,7 +215,7 @@ const en = {
       labels: { clean: 'clean', overdriven: 'overdriven' },
       correctionsTitle: 'Two corrections drawn from these recordings',
       corrections: [
-        'The overdriven feedback patch was too bright. A gentle 1 kHz low-pass on the patch matches the Moog; it is on by default and can be switched off in the settings strip (LOW-PASS).',
+        'The overdriven feedback patch was too bright. A gentle 1 kHz low-pass on the patch matches the Moog; it is on by default and can be switched off in the Settings screen of the menu (FEEDBACK LOW-PASS).',
         'Uncorrected, notes dying away hold their full level for too short a time. The loudness contour now drives the amplifier a little harder, which holds the start of the note as long as on the Moog.',
       ],
       correctionsNote: 'Nothing in the schematics explains these two differences: they are fitted in this plugin.',

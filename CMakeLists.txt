@@ -112,7 +112,8 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
         src/ui/AboutBox.cpp
-        src/ui/BankManager.cpp)
+        src/ui/BankManager.cpp
+        src/ui/SettingsBox.cpp)
 
     target_compile_definitions(MiniMoop PUBLIC
         MINIMOOP_VERSION_STRING="${PROJECT_VERSION}"
@@ -143,7 +144,8 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
         src/ui/AboutBox.cpp
-        src/ui/BankManager.cpp)
+        src/ui/BankManager.cpp
+        src/ui/SettingsBox.cpp)
     target_compile_definitions(MiniMoopSnapshot PRIVATE
         MINIMOOP_VERSION_STRING="${PROJECT_VERSION}"
         MINIMOOP_BUILD_DATE="${MINIMOOP_BUILD_DATE}"
@@ -163,7 +165,8 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
         src/ui/AboutBox.cpp
-        src/ui/BankManager.cpp)
+        src/ui/BankManager.cpp
+        src/ui/SettingsBox.cpp)
     target_compile_definitions(MiniMoopRender PRIVATE
         MINIMOOP_VERSION_STRING="${PROJECT_VERSION}"
         MINIMOOP_BUILD_DATE="${MINIMOOP_BUILD_DATE}"

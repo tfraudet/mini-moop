@@ -809,6 +809,8 @@ Panel::Panel (MiniMoopProcessor& p)
     addChildComponent (about);
     banks.setBounds (getLocalBounds());
     addChildComponent (banks);
+    settings.setBounds (getLocalBounds());
+    addChildComponent (settings);
 
     startTimerHz (30);
 }
@@ -865,12 +867,14 @@ juce::Slider& Panel::knob (const char* paramId, juce::Point<int> centre, int siz
     return *sliders.back();
 }
 
-juce::ToggleButton& Panel::rocker (const char* paramId, juce::Rectangle<int> area, const juce::String& colour)
+juce::ToggleButton& Panel::rocker (const char* paramId, juce::Rectangle<int> area, const juce::String& colour,
+                                  juce::Component* parent)
 {
-    auto b = std::make_unique<PanelSwitch> (paramId, *this);
+    auto& owner = parent != nullptr ? *parent : static_cast<juce::Component&> (*this);
+    auto b = std::make_unique<PanelSwitch> (paramId, owner);
     b->getProperties().set (props::rocker, colour);
     b->setBounds (area);
-    addAndMakeVisible (*b);
+    owner.addAndMakeVisible (*b);
     buttonAtt.push_back (std::make_unique<ButtonAttachment> (proc.state, paramId, *b));
     buttons.push_back (std::move (b));
     return *buttons.back();
@@ -916,7 +920,7 @@ void Panel::buildExtras()
         comboAtt.push_back (std::make_unique<ComboAttachment> (proc.state, pid, *c));
         combos.push_back (std::move (c));
     };
-    auto incDec = [&] (const char* pid, int x, int w) {
+    auto incDec = [&] (const char* pid, juce::Rectangle<int> box, juce::Component& parent) {
         auto s = std::make_unique<juce::Slider> (juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft);
         s->setLookAndFeel (&lnf); // value box must be created by our look-and-feel (amber LCD)
         s->setColour (juce::Slider::textBoxTextColourId, colours::lcdText);
@@ -924,9 +928,9 @@ void Panel::buildExtras()
         s->setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::black);
         s->setTextBoxStyle (juce::Slider::TextBoxLeft, true, 52, h); // read-only LED display
         s->setIncDecButtonsMode (juce::Slider::incDecButtonsNotDraggable);
-        s->setBounds (x, y, w, h);
+        s->setBounds (box);
         hoverHelps.push_back (std::make_unique<HoverHelp> (*s, nullptr, tooltipFor (pid)));
-        addAndMakeVisible (*s);
+        parent.addAndMakeVisible (*s);
         sliderAtt.push_back (std::make_unique<SliderAttachment> (proc.state, pid, *s));
         sliders.push_back (std::move (s));
     };
@@ -936,52 +940,60 @@ void Panel::buildExtras()
     addAndMakeVisible (burger);
 
     caption ("PROGRAM", 90, 120);
-    presetBox.setBounds (90, y, 196, h);
+    presetBox.setBounds (90, y, 300, h);
     syncProgramDisplay();
     presetBox.onChange = [this] {
         const int idx = presetBox.getSelectedId() - 1;
         if (idx >= 0 && idx != proc.getLoadedProgram()) proc.setCurrentProgram (idx);
     };
     addAndMakeVisible (presetBox);
-    prevProgram.setBounds (292, y + 2, 26, h - 4);
-    nextProgram.setBounds (322, y + 2, 26, h - 4);
+    prevProgram.setBounds (396, y + 2, 26, h - 4);
+    nextProgram.setBounds (426, y + 2, 26, h - 4);
     prevProgram.onClick = [this] { stepProgram (-1); };
     nextProgram.onClick = [this] { stepProgram (1); };
     addAndMakeVisible (prevProgram);
     addAndMakeVisible (nextProgram);
 
-    caption ("VOICES", 372, 80);
-    combo (id::voiceMode, 372, 84);
-    caption ("POLY", 472, 80);
-    incDec (id::voices, 472, 92);
-    caption ("QUALITY", 580, 100);
-    combo (id::quality, 580, 122);
+    // From the left, 24 apart.
+    caption ("VOICES", 476, 80);
+    combo (id::voiceMode, 476, 84);
+    caption ("POLY", 584, 80);
+    incDec (id::voices, { 584, y, 92, h }, *this);
+    caption ("QUALITY", 700, 100);
+    combo (id::quality, 700, 122);
 
     // Faders: the help bubble shows "<name>: <value>" and follows the value.
-    auto fader = [&] (const char* pid, const juce::String& name, int x, int w) {
+    auto fader = [&] (const char* pid, const juce::String& name, juce::Rectangle<int> box, juce::Component& parent) {
         auto s = std::make_unique<juce::Slider> (juce::Slider::LinearHorizontal, juce::Slider::NoTextBox);
-        s->setBounds (x, y, w, h);
+        s->setBounds (box);
         auto* sp = s.get();
         auto help = std::make_unique<HoverHelp> (*s, [sp, name] { return name + ": " + sp->getTextFromValue (sp->getValue()); },
                                                  tooltipFor (pid));
         s->onValueChange = [hp = help.get()] { hp->refresh(); };
         hoverHelps.push_back (std::move (help));
-        addAndMakeVisible (*s);
+        parent.addAndMakeVisible (*s);
         sliderAtt.push_back (std::make_unique<SliderAttachment> (proc.state, pid, *s));
         sliders.push_back (std::move (s));
     };
-    caption ("DRIFT", 716, 70);
-    fader (id::drift, "DRIFT", 716, 70);
-    caption ("MOD. AMT", 800, 70);
-    fader (id::modAmount, "MOD. AMT", 800, 70);
-    caption ("UNIT", 884, 80);
-    incDec (id::unitSeed, 884, 92);
-    caption ("BEND", 990, 80);
-    incDec (id::bendRange, 990, 92);
-    caption ("FEEDBACK", 1094, 56);
-    rocker (id::feedback, lyingRocker ({ 1119, y + h / 2 }), "orange").getProperties().set (props::rockerHorizontal, true);
-    caption ("LOW-PASS", 1154, 56);
-    rocker (id::fbLowPass, lyingRocker ({ 1179, y + h / 2 }), "orange").getProperties().set (props::rockerHorizontal, true);
+    // MOD. AMT and FEEDBACK against the name plate, 24 apart.
+    caption ("MOD. AMT", 1024, 90);
+    fader (id::modAmount, "MOD. AMT", { 1024, y, 90, h }, *this);
+    caption ("FEEDBACK", 1138, 56);
+    rocker (id::feedback, lyingRocker ({ 1163, y + h / 2 }), "orange").getProperties().set (props::rockerHorizontal, true);
+
+    // The settings set once and rarely touched: in the Settings overlay (burger menu).
+    fader (id::drift, "DRIFT", { 0, 0, 110, h }, settings);
+    settings.addRow ("DRIFT", "Thermal wandering of the circuits: 0 lab-stable, 1 a typical vintage unit, 3 a hot stage.", *sliders.back());
+    incDec (id::unitSeed, { 0, 0, 92, h }, settings);
+    settings.addRow ("UNIT", "Which example of the instrument you play: other component tolerances, recalibrated.", *sliders.back());
+    incDec (id::bendRange, { 0, 0, 92, h }, settings);
+    settings.addRow ("BEND RANGE", "Pitch wheel range in semitones, each way (about 7 on the original). Saved with each sound.",
+                     *sliders.back());
+    auto& lowPass = rocker (id::fbLowPass, lyingRocker ({}), "orange", &settings);
+    lowPass.getProperties().set (props::rockerHorizontal, true);
+    settings.addRow ("FEEDBACK LOW-PASS",
+                     "Rounds the FEEDBACK patch's overdrive with a 1 kHz low-pass, as heard on a recorded Model D. "
+                     "Off: the patch as drawn, brighter.", lowPass);
 }
 
 void Panel::applyTheme (Theme theme)
@@ -1002,6 +1014,7 @@ void Panel::showMenu()
     juce::PopupMenu menu;
     menu.setLookAndFeel (&lnf);
     menu.addItem ("Sound Banks...", [this] { banks.show(); });
+    menu.addItem ("Settings...", [this] { settings.show(); });
     menu.addSubMenu ("Theme", themes);
     menu.addSeparator();
     menu.addItem ("About Mini Moop", [this] { about.show(); });
