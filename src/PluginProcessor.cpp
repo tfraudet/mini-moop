@@ -77,9 +77,15 @@ void MiniMoopProcessor::handleAsyncUpdate()
     suspendProcessing (false);
 }
 
+void MiniMoopProcessor::setNominalUnit (bool nominal)
+{
+    nominalUnit = nominal;
+    rebuildEngine();
+}
+
 void MiniMoopProcessor::rebuildEngine()
 {
-    engine.build (uint64_t (cache.unitSeed()));
+    engine.build (uint64_t (cache.unitSeed()), nominalUnit);
     engine.prepare (sampleRate, blockSize, cache.oversampling());
 }
 
@@ -183,7 +189,8 @@ void MiniMoopProcessor::setActiveBankSnapshot (std::shared_ptr<const mm::SoundBa
 bool MiniMoopProcessor::isInstrumentSetting (const juce::String& pid)
 {
     // Kept across programs: they describe the instrument, not the sound.
-    return pid == mm::params::id::unitSeed || pid == mm::params::id::quality || pid == mm::params::id::drift;
+    return pid == mm::params::id::unitSeed || pid == mm::params::id::quality || pid == mm::params::id::drift
+        || pid == mm::params::id::fbLowPass;
 }
 
 void MiniMoopProcessor::setActiveBank (const juce::String& id, bool makeDefault)

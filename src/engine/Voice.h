@@ -51,8 +51,10 @@ class Voice
 public:
     static constexpr int controlInterval = 32; // samples between control-rate updates
 
-    /** Draws the component values for this "unit" and calibrates it. */
-    void build (uint64_t seed);
+    /** Draws the component values for this "unit" and calibrates it. With
+        `nominal`, no draw: every part at its rated value and every trim set
+        exactly (the seed is then unused). */
+    void build (uint64_t seed, bool nominal = false);
 
     void prepare (double oversampledRate);
     void reset();
@@ -100,6 +102,9 @@ public:
 
 private:
     void drawPanel (Rng& rng);
+    /** This unit's generator for one stage of the build (`salt`), or a
+        centred one for the nominal unit. */
+    Rng draws (uint64_t salt) const noexcept { return nominalUnit ? Rng::centred() : Rng (seed ^ salt); }
     void calibrateOscillators();
     void calibrateFilter();
     void calibrateNoise();
@@ -145,11 +150,34 @@ private:
     double whiteLevel = 0.1;                         // NOISE LEVEL trim: the white noise's level (V rms)
 
     uint64_t seed = 1;
+    bool nominalUnit = false;
     double fs = 192000.0;
     int targetNote = 60;
     bool gate = false, firstNote = true;
     int controlCounter = 0;
     double lastOut = 0.0, feedbackSample = 0.0;
+    // The FEEDBACK patch's low-pass. Not from the drawings: no part of the
+    // drawn path (output stage, VOLUME, the EXT pre-amp, flat to 42 kHz in
+    // ngspice, 2.5 V/us) rounds the edge the loop makes when it saturates,
+    // but a recorded Model D (Starsky Carr's feedback take) rounds it over
+    // about half a millisecond. One pole at 1 kHz on the patch matches that
+    // take's spectrum within 1.5 dB up to H149 (tools/compare,
+    // starsky-carr-feedback). FEEDBACK LOW-PASS in the settings strip turns
+    // it off.
+    static constexpr double feedbackPatchCorner = 1000.0; // Hz
+    // The loudness contour as the first VCA's current source Q18 sees it. Not
+    // from the drawings either: on the drawn network (ngspice) Q18 turns on at
+    // about 0.25 V of contour and saturates from about 4.3 V, so the 5.22 V peak
+    // holds the VCA fully open for only the first moments of a decay. A
+    // recorded Model D (Starsky Carr's notes dying away, SUSTAIN 0, three
+    // waveforms at two pitches) holds its plateau longer: 1 dB down at 265 ms
+    // where the drawn circuit is at 150 ms, with the same tail. That is the
+    // contour's swing above Q18's turn-on 1.3 times larger, as if Q18 saturated
+    // near 3.4 V (the contour's peak, 5 V by the service manual, is kept). The
+    // VCA block itself stays as drawn (tools/compare, starsky-carr-decay-*).
+    static constexpr double q18TurnOn = 0.25;         // V
+    static constexpr double loudnessDriveScale = 1.3;
+    double feedbackCoef = 1.0;
     double osc3Last = 0.0;
 
     // Control-rate snapshot
@@ -159,7 +187,7 @@ private:
     double modOsc3 = 1.0, modNoise = 0.0; // MODULATION MIX weights
     double modFloor = -1.7;               // the modulation amplifier's lowest output (V), for the line's load
     double modOffset = 0.0;               // and its standing offset (V)
-    bool osc3Kbd = true, pink = false, feedback = false;
+    bool osc3Kbd = true, pink = false, feedback = false, feedbackLowPass = true;
 };
 
 } // namespace mm

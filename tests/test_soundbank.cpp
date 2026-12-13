@@ -60,13 +60,14 @@ TEST_CASE ("Factory bank parses with the expected categories", "[banks]")
     INFO (r.getErrorMessage());
     REQUIRE (r.wasOk());
     CHECK (bank.name == "Factory");
-    // The former hard-coded programs and the patch sheets of the Model D
-    // manual, sorted by kind of sound
-    CHECK (bank.numPresets() == mm::legacy::numFactoryPresets + 44);
+    // The former hard-coded programs, the patch sheets of the Model D manual
+    // and Tom Rhea's sound charts ("TR ..."), sorted by kind of sound
+    CHECK (bank.numPresets() == mm::legacy::numFactoryPresets + 44 + 49);
     struct Category { const char* name; size_t size; const char* first; };
-    const Category expected[] = { { "Basic", 1, "Init" },        { "Bass", 9, "Fat Bass" },
-                                  { "Lead", 24, "Solo Lead" },   { "Poly", 1, "Poly Brass" },
-                                  { "Drums", 5, "Dark Toms" },   { "FX", 12, "Osc 3 Wobble" } };
+    const Category expected[] = { { "Basic", 1, "Init" },           { "Bass", 11, "Fat Bass" },
+                                  { "Lead", 34, "Solo Lead" },      { "Poly", 1, "Poly Brass" },
+                                  { "Keys", 5, "TR Harpsichord" },  { "Orchestra", 15, "TR Violin" },
+                                  { "Drums", 10, "Dark Toms" },     { "FX", 24, "Osc 3 Wobble" } };
     REQUIRE (bank.categories.size() == std::size (expected));
     for (size_t i = 0; i < std::size (expected); ++i)
     {

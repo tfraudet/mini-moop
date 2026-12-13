@@ -85,6 +85,12 @@ public:
         settings (unit, quality, drift). */
     mm::PresetValues captureCurrentValues() const;
 
+    /** Plays the nominal unit (every part at its rated value, every trim
+        exact) instead of the drawn ones, until called with false. For the
+        renderer of the hardware comparison (tools/render); the plug-in itself
+        never uses it. Rebuilds the engine: message thread, not while playing. */
+    void setNominalUnit (bool nominal);
+
 private:
     void parameterChanged (const juce::String& parameterID, float newValue) override;
     void handleAsyncUpdate() override;
@@ -99,6 +105,7 @@ private:
     mm::PanelState panel;
     double sampleRate = 48000.0;
     int blockSize = 512;
+    bool nominalUnit = false;
     juce::SharedResourcePointer<mm::BankLibrary> library;
     std::shared_ptr<const mm::SoundBank> activeBank;
     juce::SpinLock bankLock;

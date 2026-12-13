@@ -61,6 +61,7 @@ inline constexpr const char* a440 = "a440";
 inline constexpr const char* glideOn = "glideOn";
 inline constexpr const char* decayOn = "decayOn";
 inline constexpr const char* feedback = "feedback";
+inline constexpr const char* fbLowPass = "fbLowPass";
 inline constexpr const char* voiceMode = "voiceMode";
 inline constexpr const char* voices = "voices";
 inline constexpr const char* quality = "quality";
@@ -93,7 +94,7 @@ private:
     std::atomic<float> *extVol {}, *extOn {}, *noiseVol {}, *noiseOn {}, *noiseColor {};
     std::atomic<float> *cutoff {}, *emphasis {}, *contourAmt {}, *kbd1 {}, *kbd2 {};
     std::atomic<float> *fAttack {}, *fDecay {}, *fSustain {}, *lAttack {}, *lDecay {}, *lSustain {};
-    std::atomic<float> *volume {}, *mainOn {}, *a440 {}, *glideOn {}, *decayOn {}, *feedback {};
+    std::atomic<float> *volume {}, *mainOn {}, *a440 {}, *glideOn {}, *decayOn {}, *feedback {}, *fbLowPass {};
     std::atomic<float> *voiceModeP {}, *voicesP {}, *qualityP {}, *drift {}, *unitSeedP {}, *bendRange {}, *modAmount {};
 };
 

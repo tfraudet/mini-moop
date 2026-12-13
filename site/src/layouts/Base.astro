@@ -7,10 +7,20 @@ import icon from '../assets/icon.png';
 import panel from '../assets/panel-classic.jpg';
 import '../styles/global.css';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props {
+  lang: Lang;
+  /** Sub-page path under the locale root ('hardware/'); empty for the home page. */
+  path?: string;
+  title?: string;
+  description?: string;
+}
+const { lang, path = '' } = Astro.props;
 const tr = t(lang);
+const title = Astro.props.title ?? tr.meta.title;
+const description = Astro.props.description ?? tr.meta.description;
 const other = otherLang(lang);
+// The menu's sections are on the home page
+const section = (id: string) => (path ? `${getRelativeLocaleUrl(lang)}#${id}` : `#${id}`);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const ogImage = await getImage({ src: panel, width: 1200, format: 'jpg' });
 const ogUrl = new URL(ogImage.src, Astro.site).href;
@@ -22,16 +32,16 @@ const umamiWebsiteId = import.meta.env.PROD ? import.meta.env.UMAMI_WEBSITE_ID :
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{tr.meta.title}</title>
-    <meta name="description" content={tr.meta.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} />
-    <link rel="canonical" href={getAbsoluteLocaleUrl(lang)} />
-    {languages.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l)} />)}
-    <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en')} />
+    <link rel="canonical" href={getAbsoluteLocaleUrl(lang, path)} />
+    {languages.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l, path)} />)}
+    <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en', path)} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={tr.meta.title} />
-    <meta property="og:description" content={tr.meta.description} />
-    <meta property="og:url" content={getAbsoluteLocaleUrl(lang)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={getAbsoluteLocaleUrl(lang, path)} />
     <meta property="og:image" content={ogUrl} />
     <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -62,10 +72,10 @@ const umamiWebsiteId = import.meta.env.PROD ? import.meta.env.UMAMI_WEBSITE_ID :
           <span>Mini Moop</span>
         </a>
         <ul class="nav-links">
-          <li><a href="#signal">{tr.nav.signal}</a></li>
-          <li><a href="#how">{tr.nav.how}</a></li>
-          <li><a href="#listen">{tr.nav.listen}</a></li>
-          <li><a href="#download">{tr.nav.download}</a></li>
+          <li><a href={section('signal')}>{tr.nav.signal}</a></li>
+          <li><a href={section('how')}>{tr.nav.how}</a></li>
+          <li><a href={section('listen')}>{tr.nav.listen}</a></li>
+          <li><a href={section('download')}>{tr.nav.download}</a></li>
           <li>
             <a class="github-link" href={REPO_URL} rel="noopener"
                aria-label={tr.nav.github} title={tr.nav.github}>
@@ -75,7 +85,7 @@ const umamiWebsiteId = import.meta.env.PROD ? import.meta.env.UMAMI_WEBSITE_ID :
             </a>
           </li>
           <li>
-            <a class="lang" href={getRelativeLocaleUrl(other)} hreflang={other} lang={other}
+            <a class="lang" href={getRelativeLocaleUrl(other, path)} hreflang={other} lang={other}
                aria-label={tr.nav.otherLanguageLabel} title={tr.nav.otherLanguageLabel}>
               <svg class="lang-flag" viewBox="0 0 30 20" aria-hidden="true">
                 {other === 'fr' ? (

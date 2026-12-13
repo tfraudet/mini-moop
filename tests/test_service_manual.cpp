@@ -514,9 +514,14 @@ TEST_CASE ("5.25 Contour generator balance: the contour leaves less than -55 dB 
         v.build (unit);
         Vca vca = v.amplifier();
         vca.prepare (48000.0);
+        // settled at rest first: what 2ND VCA BAL leaves is a standing offset,
+        // which C2 takes a moment to charge to after power-up
+        double rest = 0.0;
+        for (int i = 0; i < 48000; ++i)
+            rest = vca.process (0.0, -0.5);
         double peak = 0.0;
         for (int i = 0; i < 4800; ++i)
-            peak = std::fmax (peak, std::abs (vca.process (0.0, i < 480 ? -0.5 : 4.5)));
+            peak = std::fmax (peak, std::abs (vca.process (0.0, i < 480 ? -0.5 : 4.5) - rest));
         INFO ("unit " << unit << ": " << 20.0 * std::log10 (peak / 0.775 + 1e-12) << " dB");
         CHECK (20.0 * std::log10 (peak / 0.775 + 1e-12) < -55.0);
     }
@@ -640,11 +645,13 @@ TEST_CASE ("Modulation line: depth and MOD. wheel law from the circuit", "[manua
     CHECK (filterHalf / half == Approx (100.0 / 33.0).epsilon (0.12));
 }
 
-TEST_CASE ("Modulation polarity: oscillator 3's rising sawtooth lowers the pitch", "[manual][modulation]")
+TEST_CASE ("Modulation polarity: oscillator 3's sawtooth gives upward glissandi", "[manual][modulation]")
 {
-    // The modulation amplifier inverts (Fig. 9-8) and the line enters the
-    // oscillators' summer as the keyboard does (Fig. 9-3): during oscillator
-    // 3's rising ramp the pitch falls, and it jumps up at each reset.
+    // Oscillator 3's sawtooth falls (board1-shapers.lib), the modulation
+    // amplifier inverts (Fig. 9-8) and the line enters the oscillators' summer
+    // as the keyboard does (Fig. 9-3): the pitch rises along the ramp and drops
+    // at each reset, "the repeated upward glissandi of the sawtooth"
+    // (operation manual, oscillator 3 as a modulation source).
     PanelState p = levelPanel();
     p.osc[0].on = true;
     p.osc[2].range = Range::Lo;
@@ -664,7 +671,7 @@ TEST_CASE ("Modulation polarity: oscillator 3's rising sawtooth lowers the pitch
             last = t;
         }
     // Steps between consecutive periods, in octaves: the large ones are the
-    // ramp's resets; they must go up, and the ramp in between must go down.
+    // ramp's resets; they must go down, and the ramp in between must go up.
     double biggestUp = 0.0, biggestDown = 0.0;
     int falling = 0, rising = 0;
     for (size_t i = 1; i < f.size(); ++i)
@@ -676,9 +683,9 @@ TEST_CASE ("Modulation polarity: oscillator 3's rising sawtooth lowers the pitch
     }
     INFO ("biggest step up " << biggestUp << " oct, down " << biggestDown << " oct; small steps falling "
           << falling << ", rising " << rising);
-    CHECK (biggestUp > 0.5);
-    CHECK (biggestUp > 5.0 * -biggestDown);
-    CHECK (falling > 3 * rising);
+    CHECK (-biggestDown > 0.5);
+    CHECK (-biggestDown > 5.0 * biggestUp);
+    CHECK (rising > 3 * falling);
 }
 
 TEST_CASE ("Pink and red noise follow board 3's drawn networks", "[manual][noise]")

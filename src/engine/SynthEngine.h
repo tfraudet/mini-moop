@@ -38,8 +38,9 @@ public:
     static constexpr int maxVoices = VoiceAllocator::maxVoices;
 
     /** Builds the voices ("units") from a seed. Not real-time: call from prepare
-        or when the user changes the unit seed. */
-    void build (uint64_t unitSeed);
+        or when the user changes the unit seed. `nominal` builds the nominal
+        unit instead: no tolerance draw, every trim exact (Voice::build). */
+    void build (uint64_t unitSeed, bool nominal = false);
 
     void prepare (double hostSampleRate, int maxBlockSize, int oversampling);
     int oversampling() const noexcept { return osFactor; }
@@ -79,6 +80,7 @@ private:
     PanelState panel, target;
     bool panelInitialised = false, built = false;
     uint64_t builtSeed = 0;
+    bool builtNominal = false;
     double smoothCoeff = 0.1;
     static constexpr int smoothChunk = 16; // host samples per smoothing step
     std::vector<double> osBuffer, extBuffer;
