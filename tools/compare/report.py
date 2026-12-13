@@ -225,6 +225,11 @@ def sample_page(out: pathlib.Path, name: str, info: dict, ref: Measurement, vst:
         unit = {"%": " %", "cents": " cents"}.get(d.get("unit"), "")
         rows.append(f'<tr><td>{label}</td><td class="num">{fmt(d["ref"])}</td><td class="num">{fmt(d["vst"])}</td>'
                     f'<td class="num">{fmt(d["gap"])}{unit}</td><td>{badge(d["state"])}</td></tr>')
+    lvl = cmp["scalars"].get("relative_level_db")
+    if lvl:  # judged against another sample of the same recording chain
+        rows.insert(0, f'<tr><td>Level against <a href="index.html#{source_id(info.get("reference", ""))}">'
+                       f'{html.escape(lvl["anchor"])}</a> (dB, VST − reference)</td><td class="num">–</td>'
+                       f'<td class="num">–</td><td class="num">{fmt(lvl["gap"])}</td><td>{badge(lvl["state"])}</td></tr>')
     bands = "".join(
         f'<tr><td>H{b["from"]}–H{b["to"]}</td><td class="num">{b["f_lo"]}–{b["f_hi"]} Hz</td>'
         f'<td class="num">{b["count"]}</td><td class="num">{fmt(b["gap"])}</td><td>{badge(b["state"])}</td></tr>'
@@ -269,7 +274,7 @@ steady part {ref.steady[0]:.2f}–{ref.steady[1]:.2f} s · VST level {info["gain
 
 
 def index_page(out: pathlib.Path, results: list[dict]) -> None:
-    cols = ("overall", "harmonics", "octave_bands", "slope", "centroid", "even_odd")
+    cols = ("overall", "harmonics", "octave_bands", "slope", "centroid", "even_odd", "level")
     groups: dict[str, list[str]] = {}
     for r in results:
         rows = groups.setdefault(r.get("reference") or "Other", [])
@@ -278,7 +283,7 @@ def index_page(out: pathlib.Path, results: list[dict]) -> None:
                         f'{badge("KO")} {html.escape(r["error"])}</td></tr>')
             continue
         s = r["summary"]
-        cells = "".join(f"<td>{badge(s[c])}</td>" for c in cols)
+        cells = "".join(f"<td>{badge(s.get(c, 'n/a'))}</td>" for c in cols)
         c = s["harmonics_counts"]
         rows.append(f'<tr><td><a href="{html.escape(r["name"])}.html">{html.escape(r["name"])}</a></td>{cells}'
                     f'<td class="num">{c["OK"]}/{c["watch"]}/{c["KO"]}</td>'

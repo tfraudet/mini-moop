@@ -129,6 +129,39 @@ TEST_CASE ("Extreme settings stay finite (overdriven mixer, full emphasis, fast 
     CHECK (s.peak < 4.0);
 }
 
+TEST_CASE ("FEEDBACK LOW-PASS darkens the overdriven patch and nothing else", "[voice]")
+{
+    // Brightness: rms of the first difference over rms, after a second of settling.
+    auto brightness = [] (bool patch, bool lowPass) {
+        SynthEngine e;
+        e.build (4);
+        e.prepare (48000.0, 512, 4);
+        PanelState p;
+        p.osc[0].wave = Waveform::Sawtooth; p.osc[0].volume = 1.0;
+        p.osc[1].on = false; p.osc[2].on = false;
+        p.cutoff = 1.0; p.emphasis = 0.0; p.lSustain = 1.0; p.volume = 0.8; p.drift = 0.0;
+        p.feedbackPatch = patch; p.extOn = true; p.extVolume = 0.13;
+        p.feedbackLowPass = lowPass;
+        e.setPanel (p);
+        e.noteOn (48, 1.0f);
+        std::vector<float> buf (48000);
+        e.process (buf.data(), nullptr, int (buf.size()));
+        e.process (buf.data(), nullptr, int (buf.size()));
+        double d = 0.0, a = 0.0;
+        for (size_t i = 1; i < buf.size(); ++i)
+        {
+            d += double (buf[i] - buf[i - 1]) * (buf[i] - buf[i - 1]);
+            a += double (buf[i]) * buf[i];
+        }
+        return std::sqrt (d / a);
+    };
+    const double on = brightness (true, true), off = brightness (true, false);
+    INFO ("overdriven: low-pass on " << on << ", off " << off);
+    CHECK (on < 0.8 * off);
+    // without the patch the switch does nothing
+    CHECK (brightness (false, true) == brightness (false, false));
+}
+
 TEST_CASE ("Filter self-oscillates with emphasis at 10 and no input", "[voice]")
 {
     SynthEngine e;

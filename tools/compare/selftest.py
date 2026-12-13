@@ -6,7 +6,10 @@
    a pulse's duty cycle a little off is not taken for a tilt by the octave bands;
 2. the VST against its own render: every verdict OK (end-to-end, HTML included);
 3. the fit recovers known settings (cutoff 5, emphasis 2) from a render;
-4. a render darkened by a one-pole low-pass is reported (watch or KO).
+4. a render darkened by a one-pole low-pass is reported (watch or KO);
+5. a self-oscillating filter's pitch is matched by CUTOFF (`pitch_by`);
+6. a level against another sample (`level_ref`): the same take is OK, the
+   take 2 dB louder is KO and signed (VST quieter: negative).
 
     python tools/compare/selftest.py [--out DIR]
 """
@@ -87,16 +90,18 @@ def test_ideal() -> None:
           f"pulses 48.75 / 48.57 % at 130 Hz: octave bands within {abs(worst['gap']):.2f} dB (H{worst['from']}-{worst['to']})")
 
 
-def sidecar(tmp: pathlib.Path, name: str, x: np.ndarray, values: dict, unknown=()) -> pathlib.Path:
+def sidecar(tmp: pathlib.Path, name: str, x: np.ndarray, values: dict, unknown=(), **extra) -> pathlib.Path:
     sf.write(tmp / f"{name}.wav", x.astype(np.float32), int(SR), subtype="FLOAT")
     side = tmp / f"{name}.json"
     side.write_text(json.dumps({"name": name, "audio": f"{name}.wav", "source": "selftest", "license": "n/a",
-                                "values": values, "unknown": list(unknown)}))
+                                "values": values, "unknown": list(unknown)} | extra))
     return side
 
 
 SAW = {"osc1Wave": 2, "osc1Range": 3, "osc1Vol": 8, "cutoff": 5, "emphasis": 2, "contourAmt": 0,
        "kbd1": 0, "kbd2": 0, "lSustain": 10, "volume": 8}
+SELF_OSC = {"osc1On": 0, "osc2On": 0, "osc3On": 0, "noiseOn": 0, "extOn": 0, "cutoff": 5.3, "emphasis": 10,
+            "contourAmt": 0, "kbd1": 0, "kbd2": 0, "lSustain": 10, "volume": 8}
 
 
 def main() -> int:
@@ -112,8 +117,9 @@ def main() -> int:
 
     print("2. VST against itself")
     rend = Renderer(SR)
+    anchors = {}
     x = np.concatenate([np.zeros(int(0.05 * SR)), rend.render(SAW, 45, 2.5, hold=2.0)])
-    r = compare.run_one(sidecar(tmp, "self", x, SAW), None, args.out, th, False, lambda s: None)[0]
+    r = compare.run_one(sidecar(tmp, "self", x, SAW), None, args.out, th, False, lambda s: None, anchors)[0]
     results.append(r)
     check(r["summary"]["overall"] == "OK", f"overall {r['summary']['overall']} {r['summary']['harmonics_counts']}")
 
@@ -134,6 +140,39 @@ def main() -> int:
     results.append(r)
     check(r["summary"]["overall"] in ("watch", "KO"), f"overall {r['summary']['overall']} "
           f"(bands {r['summary']['octave_bands']}, slope {r['summary']['slope']})")
+
+    print("5. pitch matched by CUTOFF on a self-oscillating filter")
+    y = np.concatenate([np.zeros(int(0.05 * SR)), rend.render(SELF_OSC, 60, 2.0, hold=1.6)])
+    r = compare.run_one(sidecar(tmp, "selfosc", y, SELF_OSC | {"cutoff": 4.6}, pitch_by="cutoff"), None,
+                        args.out, th, False, lambda s: None)[0]
+    results.append(r)
+    check(abs(r["values"]["cutoff"] - 5.3) <= 0.02, f"cutoff {r['values']['cutoff']} (expected 5.3)")
+    check(r["summary"]["overall"] == "OK", f"overall {r['summary']['overall']}")
+
+    print("6. level against another sample")
+    r = compare.run_one(sidecar(tmp, "same", x, SAW, level_ref="self"), None, args.out, th, False,
+                        lambda s: None, anchors)[0]
+    results.append(r)
+    gap = r["summary"].get("level")
+    check(gap == "OK", f"the same take: level {gap}")
+    r = compare.run_one(sidecar(tmp, "louder", x * 10 ** (2 / 20), SAW, level_ref="self"), None, args.out, th,
+                        False, lambda s: None, anchors)[0]
+    results.append(r)
+    lvl = r["summary"].get("level")
+    page = (args.out / "louder.html").read_text()
+    check(lvl == "KO" and "−2.00" not in page and "-2.00" in page,
+          f"the take 2 dB louder: level {lvl}, gap shown as -2.00 dB")
+
+    print("7. fit_each: a setting fitted on every note")
+    lead = np.zeros(int(0.05 * SR))
+    y = np.concatenate([lead, rend.render(SAW | {"cutoff": 5}, 45, 1.3, hold=1.0),
+                        lead, rend.render(SAW | {"cutoff": 6.5}, 45, 1.3, hold=1.0)])
+    rs = compare.run_one(sidecar(tmp, "each", y, SAW | {"cutoff": 7.5}, ["cutoff"], notes=[[0.15, 1.0], [1.5, 2.35]],
+                                 fit_each=True), None, args.out, th, False, lambda s: None)
+    results += rs
+    got = [r["fitted"].get("cutoff") for r in rs]
+    check(len(got) == 2 and None not in got and abs(got[0] - 5) <= 0.2 and abs(got[1] - 6.5) <= 0.2,
+          f"cutoffs fitted per note {got} (expected 5, 6.5)")
 
     index_page(args.out, results)
     print(f"\nreports: {args.out}")

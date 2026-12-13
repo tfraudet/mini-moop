@@ -559,6 +559,7 @@ void Voice::prepare (double oversampledRate)
     vca.prepare (fs);
     glide.prepare (fs);
     extPreamp.prepare (fs);
+    feedbackCoef = 1.0 - std::exp (-2.0 * M_PI * feedbackPatchCorner / fs);
     drift.prepare (fs / controlInterval, seed * 7 + 11);
     reset();
 }
@@ -687,6 +688,7 @@ void Voice::controlUpdate (const PanelState& p) noexcept
     std::tie (modOsc3, modNoise) = ModulationMix::amplifier (p.modMix, vcos[2].sourceResistance());
     modFloor = line.floor;
     feedback = p.feedbackPatch;
+    feedbackLowPass = p.feedbackLowPass;
     volume = p.mainOn ? OutputVolume::gain (p.volume) : 0.0; // R75 and R20, SW19
 }
 
@@ -759,7 +761,7 @@ void Voice::render (const PanelState& p, double* out, const double* extIn, int n
 
         // VCA, output stage and VOLUME: volts at the main output jack
         const double y = vca.process (filtered, lContour, a440 ? a440[s] : 0.0) * volume;
-        feedbackSample = y;
+        feedbackSample = feedbackLowPass ? feedbackSample + feedbackCoef * (y - feedbackSample) : y;
         lastOut = y;
         out[s] += y;
     }

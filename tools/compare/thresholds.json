@@ -1,5 +1,5 @@
 {
-  "_comment": "Gaps are VST minus reference. A value within 'ok' is OK, within 'watch' is to watch, beyond is KO. Harmonics weaker than min_level_db (re H1) in the reference are shown but not judged: their level is better judged by even_odd_db. A reference with more than inharmonic_limit_db of its energy between the harmonics (e.g. a self-oscillating filter) is not judged on its harmonics: only the frequency of its strongest inharmonic component is.",
+  "_comment": "Gaps are VST minus reference. A value within 'ok' is OK, within 'watch' is to watch, beyond is KO. Harmonics weaker than min_level_db (re H1) in the reference are shown but not judged: their level is better judged by even_odd_db. A reference with more than inharmonic_limit_db of its energy between the harmonics (e.g. a self-oscillating filter) is not judged on its harmonics: only the frequency of its strongest inharmonic component is. relative_level_db judges a sample's level against its `level_ref` (another sample of the same recording chain): the VST's level minus the reference's, both relative to that anchor. The spectral slope is not judged on a reference with fewer than 4 harmonics (H1 included) at or above min_level_db (a near-sine).",
   "harmonics": [
     {
       "from": 2,
@@ -35,5 +35,9 @@
   "inharmonic_peak_cents": {
     "ok": 50.0,
     "watch": 200.0
+  },
+  "relative_level_db": {
+    "ok": 0.5,
+    "watch": 1.5
   }
 }
