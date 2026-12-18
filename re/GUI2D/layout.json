@@ -50,42 +50,28 @@
         "image": "Lcd250x75",
         "frames": 1,
         "x": 105,
-        "y": 310
+        "y": 400
       },
       {
         "node": "updown_voiceMode",
         "image": "UpDown55x75",
         "frames": 3,
         "x": 370,
-        "y": 310
+        "y": 400
       },
       {
         "node": "display_voices",
         "image": "Lcd250x75",
         "frames": 1,
         "x": 105,
-        "y": 545
+        "y": 700
       },
       {
         "node": "updown_voices",
         "image": "UpDown55x75",
         "frames": 3,
         "x": 370,
-        "y": 545
-      },
-      {
-        "node": "display_quality",
-        "image": "Lcd250x75",
-        "frames": 1,
-        "x": 105,
-        "y": 780
-      },
-      {
-        "node": "updown_quality",
-        "image": "UpDown55x75",
-        "frames": 3,
-        "x": 370,
-        "y": 780
+        "y": 700
       },
       {
         "node": "rocker_glideOn",
@@ -478,23 +464,6 @@
         "show_automation_rect": false
       },
       {
-        "type": "value_display",
-        "node": "display_quality",
-        "value": "/custom_properties/quality",
-        "text_style": "Bold LCD font",
-        "text_color": [
-          240,
-          165,
-          54
-        ]
-      },
-      {
-        "type": "up_down_button",
-        "node": "updown_quality",
-        "value": "/custom_properties/quality",
-        "show_automation_rect": false
-      },
-      {
         "type": "toggle_button",
         "node": "rocker_glideOn",
         "value": "/custom_properties/glideOn"
@@ -732,52 +701,66 @@
         "y": 60
       },
       {
+        "node": "display_quality",
+        "image": "Lcd250x75",
+        "frames": 1,
+        "x": 345,
+        "y": 700
+      },
+      {
+        "node": "updown_quality",
+        "image": "UpDown55x75",
+        "frames": 3,
+        "x": 610,
+        "y": 700
+      },
+      {
         "node": "display_drift",
         "image": "Lcd130x75",
         "frames": 1,
-        "x": 525,
+        "x": 870,
         "y": 700
       },
       {
         "node": "updown_drift",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 670,
+        "x": 1015,
         "y": 700
       },
       {
         "node": "display_unitSeed",
         "image": "Lcd150x75",
         "frames": 1,
-        "x": 1205,
+        "x": 1325,
         "y": 700
       },
       {
         "node": "updown_unitSeed",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 1370,
+        "x": 1490,
         "y": 700
       },
       {
         "node": "display_bendRange",
         "image": "Lcd110x75",
         "frames": 1,
-        "x": 535,
+        "x": 625,
         "y": 1000
       },
       {
         "node": "updown_bendRange",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 660,
+        "x": 750,
         "y": 1000
       },
       {
         "node": "rocker_fbLowPass",
         "image": "RockerBlueH",
         "frames": 2,
-        "x": 1250,
+        "x": 1160,
         "y": 1010
       },
       {
@@ -813,6 +796,23 @@
       {
         "type": "device_name",
         "node": "tape"
+      },
+      {
+        "type": "value_display",
+        "node": "display_quality",
+        "value": "/custom_properties/quality",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_quality",
+        "value": "/custom_properties/quality",
+        "show_automation_rect": false
       },
       {
         "type": "value_display",

@@ -577,15 +577,14 @@ public:
 
     void leftWellControls (juce::Graphics& g)
     {
-        // VOICES, POLY and QUALITY, aligned in a column over the left-hand controller.
+        // VOICES and POLY, aligned in a column over the left-hand controller.
         const float cx = leftWell.getCentreX();
         constexpr int lcdWidth = 250;
         auto stacked = [&] (const char* param, const juce::String& caption, float y) {
             selector (g, param, caption, { std::round (cx - float (lcdWidth + 67) * 0.5f), y }, lcdWidth);
         };
-        stacked (id::voiceMode, "VOICES", 310.0f);
-        stacked (id::voices, "POLY", 545.0f);
-        stacked (id::quality, "QUALITY", 780.0f);
+        stacked (id::voiceMode, "VOICES", 400.0f);
+        stacked (id::voices, "POLY", 700.0f);
         g.setColour (colours::stripLabel.withAlpha (0.3f));
         g.drawLine (leftWell.getX() + 40.0f, 960.0f, leftWell.getRight() - 40.0f, 960.0f, 2.0f);
 
@@ -801,16 +800,20 @@ public:
         legend (g, "INSTRUMENT SETTINGS", { box.getCentreX(), box.getY() + 90.0f }, 200.0f, 22.0f, 18.0f);
         legend (g, "Saved with the song, not with patches.", { box.getCentreX(), box.getBottom() - 80.0f }, 300.0f, 18.0f, 13.0f,
                 colours::legendDim);
-        const float col[2] = { box.getX() + box.getWidth() * 0.27f, box.getX() + box.getWidth() * 0.73f };
+        const float col[3] = { box.getX() + box.getWidth() * 0.19f, box.getX() + box.getWidth() * 0.5f,
+                               box.getX() + box.getWidth() * 0.81f };
         const float row[2] = { box.getY() + 340.0f, box.getY() + 640.0f };
-        auto setting = [&] (const char* param, const juce::String& caption, int c, int r, int width) {
-            selector (g, param, caption, { std::round (col[c] - float (width + 67) * 0.5f), row[r] }, width, 15.0f);
+        auto setting = [&] (const char* param, const juce::String& caption, float x, float y, int width) {
+            selector (g, param, caption, { std::round (x - float (width + 67) * 0.5f), y }, width, 15.0f);
         };
-        setting (id::drift, "ANALOG DRIFT", 0, 0, 130);
-        setting (id::unitSeed, "UNIT", 1, 0, 150);
-        setting (id::bendRange, "BEND RANGE", 0, 1, 110);
-        rocker (id::fbLowPass, { col[1], row[1] + 38.0f }, "Blue", true);
-        legend (g, "FEEDBACK LOW-PASS", { col[1], row[1] - 46.0f }, 130.0f, 25.0f, 15.0f, colours::stripLabel);
+        setting (id::quality, "QUALITY", col[0], row[0], 250);
+        setting (id::drift, "ANALOG DRIFT", col[1], row[0], 130);
+        setting (id::unitSeed, "UNIT", col[2], row[0], 150);
+        // Second row: two settings, centred under the three above
+        const float x2[2] = { box.getX() + box.getWidth() * 0.33f, box.getX() + box.getWidth() * 0.67f };
+        setting (id::bendRange, "BEND RANGE", x2[0], row[1], 110);
+        rocker (id::fbLowPass, { x2[1], row[1] + 38.0f }, "Blue", true);
+        legend (g, "FEEDBACK LOW-PASS", { x2[1], row[1] - 46.0f }, 130.0f, 25.0f, 15.0f, colours::stripLabel);
 
         // Audio (right)
         const float outX = 2250.0f, extX = 2900.0f, jackY = 640.0f;

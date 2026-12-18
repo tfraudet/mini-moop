@@ -14,8 +14,6 @@ front = jbox.panel{
 		jbox.up_down_button{ graphics = { node = "updown_voiceMode" }, value = "/custom_properties/voiceMode", show_automation_rect = false },
 		jbox.value_display{ graphics = { node = "display_voices" }, value = "/custom_properties/voices", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },
 		jbox.up_down_button{ graphics = { node = "updown_voices" }, value = "/custom_properties/voices", show_automation_rect = false },
-		jbox.value_display{ graphics = { node = "display_quality" }, value = "/custom_properties/quality", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },
-		jbox.up_down_button{ graphics = { node = "updown_quality" }, value = "/custom_properties/quality", show_automation_rect = false },
 		jbox.toggle_button{ graphics = { node = "rocker_glideOn" }, value = "/custom_properties/glideOn" },
 		jbox.toggle_button{ graphics = { node = "rocker_decayOn" }, value = "/custom_properties/decayOn" },
 		jbox.pitch_wheel{ graphics = { node = "wheel_pitch" }, value = "/custom_properties/pitchBend" },
@@ -68,6 +66,8 @@ back = jbox.panel{
 	graphics = { node = "S_backdrop" },
 	widgets = {
 		jbox.device_name{ graphics = { node = "tape" } },
+		jbox.value_display{ graphics = { node = "display_quality" }, value = "/custom_properties/quality", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },
+		jbox.up_down_button{ graphics = { node = "updown_quality" }, value = "/custom_properties/quality", show_automation_rect = false },
 		jbox.value_display{ graphics = { node = "display_drift" }, value = "/custom_properties/drift", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },
 		jbox.up_down_button{ graphics = { node = "updown_drift" }, value = "/custom_properties/drift", show_automation_rect = false },
 		jbox.value_display{ graphics = { node = "display_unitSeed" }, value = "/custom_properties/unitSeed", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },

@@ -440,7 +440,6 @@ remote_implementation_chart = {
 	["/custom_properties/feedback"] = { internal_name = "Feedback Patch", short_ui_name = jbox.ui_text("short feedback"), shortest_ui_name = jbox.ui_text("shortest feedback") },
 	["/custom_properties/voiceMode"] = { internal_name = "Voice Mode", short_ui_name = jbox.ui_text("short voiceMode"), shortest_ui_name = jbox.ui_text("shortest voiceMode") },
 	["/custom_properties/voices"] = { internal_name = "Poly Voices", short_ui_name = jbox.ui_text("short voices"), shortest_ui_name = jbox.ui_text("shortest voices") },
-	["/custom_properties/quality"] = { internal_name = "Quality", short_ui_name = jbox.ui_text("short quality"), shortest_ui_name = jbox.ui_text("shortest quality") },
 	["/custom_properties/modAmount"] = { internal_name = "Modulation Amount", short_ui_name = jbox.ui_text("short modAmount"), shortest_ui_name = jbox.ui_text("shortest modAmount") },
 }
 
