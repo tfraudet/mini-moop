@@ -423,7 +423,7 @@
         "type": "value_display",
         "node": "display_voiceMode",
         "value": "/custom_properties/voiceMode",
-        "text_style": "Big bold LCD font",
+        "text_style": "Bold LCD font",
         "text_color": [
           240,
           165,
@@ -440,7 +440,7 @@
         "type": "value_display",
         "node": "display_voices",
         "value": "/custom_properties/voices",
-        "text_style": "Big bold LCD font",
+        "text_style": "Bold LCD font",
         "text_color": [
           240,
           165,
