@@ -18,7 +18,7 @@
                 0
             </Value>
             <Value property="filterMod"  type="number" >
-                0
+                1
             </Value>
             <Value property="osc3Control"  type="number" >
                 1
@@ -33,7 +33,7 @@
                 1
             </Value>
             <Value property="osc1On"  type="number" >
-                1
+                0
             </Value>
             <Value property="osc2Range"  type="number" >
                 3
@@ -51,16 +51,16 @@
                 0
             </Value>
             <Value property="osc3Range"  type="number" >
-                3
+                5
             </Value>
             <Value property="osc3Wave"  type="number" >
-                0
+                5
             </Value>
             <Value property="osc3Freq"  type="number" >
                 0.5
             </Value>
             <Value property="osc3Vol"  type="number" >
-                0.6
+                0
             </Value>
             <Value property="osc3On"  type="number" >
                 0
@@ -72,25 +72,25 @@
                 0
             </Value>
             <Value property="noiseVol"  type="number" >
-                0
+                1
             </Value>
             <Value property="noiseOn"  type="number" >
-                0
+                1
             </Value>
             <Value property="noiseColor"  type="number" >
                 0
             </Value>
             <Value property="cutoff"  type="number" >
-                0.6
+                0.5
             </Value>
             <Value property="emphasis"  type="number" >
-                0.2
+                0
             </Value>
             <Value property="contourAmt"  type="number" >
                 0.5
             </Value>
             <Value property="kbd1"  type="number" >
-                0
+                1
             </Value>
             <Value property="kbd2"  type="number" >
                 1
@@ -99,22 +99,22 @@
                 0
             </Value>
             <Value property="fDecay"  type="number" >
-                0.4
+                0.1
             </Value>
             <Value property="fSustain"  type="number" >
-                0.5
+                0
             </Value>
             <Value property="lAttack"  type="number" >
                 0
             </Value>
             <Value property="lDecay"  type="number" >
-                0.4
+                0.05
             </Value>
             <Value property="lSustain"  type="number" >
-                1
+                0
             </Value>
             <Value property="volume"  type="number" >
-                0.7
+                0.9
             </Value>
             <Value property="mainOn"  type="number" >
                 1
@@ -126,7 +126,7 @@
                 0
             </Value>
             <Value property="decayOn"  type="number" >
-                0
+                1
             </Value>
             <Value property="feedback"  type="number" >
                 0

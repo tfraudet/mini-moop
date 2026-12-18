@@ -10,18 +10,23 @@ that the Lua definitions and the C++ code cannot disagree:
   re/motherboard_def.lua           properties, Remote, sockets, routing
   re/Resources/English/texts.lua   every user-visible string
   re/src/ReProperties.h            property ids and names for the C++ side
-  re/Resources/Public/Init.repatch the default patch (the plug-in's defaults)
   re/GUI2D/device_2D.lua           placeholder GUI (Phase 2; replaced in Phase 4)
   re/GUI2D/hdgui_2D.lua
 
 Usage: python3 tools/re/generate.py   (from the repository root or anywhere)
+The patches come from the sound bank: tools/re/bank_to_repatch.py.
 
 The property table mirrors src/Parameters.cpp (the plug-in's parameters: same
-ids, ranges and defaults). Property tags are permanent once a version is
-released: append new properties at the end, never renumber or reuse.
+ids, ranges and defaults).
+
+The property list is frozen: tools/re/property_tags.json records each
+property's tag, and this script refuses a table that renames, removes or
+renumbers one (songs and patches refer to them). New properties go at the
+end of the table; run with --add-tags to record them.
 """
 
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -373,27 +378,6 @@ inline constexpr const char* propNames[propCount] = {{
 
 
 # ---------------------------------------------------------------------------
-# Init.repatch
-
-def init_patch():
-    values = "\n".join(
-        "            <Value property=\"%s\"  type=\"number\" >\n                %s\n            </Value>"
-        % (p["name"], lua_num(default_data(p))) for p in PROPS if not p.get("persistence"))
-    return f"""<?xml version="1.0"?>
-<JukeboxPatch version="1.0" >
-    <DeviceNameInEnglish>
-        {DEVICE_NAME}
-    </DeviceNameInEnglish>
-    <Properties deviceProductID="{PRODUCT_ID}"  deviceVersion="{VERSION}" >
-        <Object name="custom_properties" >
-{values}
-        </Object>
-    </Properties>
-</JukeboxPatch>
-"""
-
-
-# ---------------------------------------------------------------------------
 # Placeholder GUI (Phase 2): stock parts from the SDK (copied by
 # tools/re/build_gui.py) laid out in columns, one column group per panel
 # section. Hovering a control shows its name in Reason.
@@ -578,11 +562,36 @@ def write(rel, text):
     print("wrote", rel)
 
 
+TAGS_FILE = os.path.join(HERE, "property_tags.json")
+
+
+def check_tags(add):
+    """Every recorded property keeps its name and tag; new ones are appended."""
+    import json
+    recorded = {}
+    if os.path.exists(TAGS_FILE):
+        with open(TAGS_FILE, encoding="utf-8") as f:
+            recorded = json.load(f)
+    current = {p["name"]: p["tag"] for p in PROPS}
+    for name, tag in recorded.items():
+        if current.get(name) != tag:
+            sys.exit("property %s: tag %s recorded, %s in the table. Recorded properties "
+                     "cannot be renamed, removed or moved." % (name, tag, current.get(name)))
+    new = [n for n in current if n not in recorded]
+    if new and not add:
+        sys.exit("new properties %s: run with --add-tags to record them" % new)
+    if new or not os.path.exists(TAGS_FILE):
+        with open(TAGS_FILE, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(current, f, indent=1)
+            f.write("\n")
+        print("recorded tags of", new)
+
+
 def main():
+    check_tags("--add-tags" in sys.argv)
     write("re/motherboard_def.lua", motherboard())
     write("re/Resources/English/texts.lua", texts())
     write("re/src/ReProperties.h", header())
-    write("re/Resources/Public/Init.repatch", init_patch())
     panels = layout()
     write("re/GUI2D/device_2D.lua", device_2d(panels))
     write("re/GUI2D/hdgui_2D.lua", hdgui(panels))
