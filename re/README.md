@@ -23,6 +23,7 @@ From the repository root:
 
 ```
 python3.12 tools/re/generate.py     # after changing the property table
+python3.12 tools/re/bank_to_repatch.py   # after changing presets/Factory.json
 python3.12 tools/re/build_gui.py    # copies the stock graphics, renders the GUI
 cd re
 python3.12 build45.py local45 Testing      # installs into Recon's dev folder
@@ -39,14 +40,15 @@ Restart Recon after changing `info.lua` or the GUI.
 | `info.lua`, `realtime_controller.lua`, `build45.py` | device description, native object creation, build configuration |
 | `motherboard_def.lua` | properties, Remote, sockets (generated) |
 | `Resources/English/texts.lua` | all user-visible strings (generated) |
-| `Resources/Public/Init.repatch` | the default patch (generated) |
+| `Resources/Public/<Category>/*.repatch` | the Factory bank's programs, one folder per category; `Basic/Init` is the default patch (generated) |
 | `GUI2D/*.lua` | placeholder panels (generated) |
 | `src/ReDevice.*` | the device: properties to engine, notes, lamps, silence |
 | `src/ReProperties.h` | property ids (generated) |
 
 `tools/re/generate.py` holds the property table. Its order, names and
-`property_tag`s mirror the plug-in's parameters (`src/Parameters.cpp`). Once a
-version is released, properties can only be appended.
+`property_tag`s mirror the plug-in's parameters (`src/Parameters.cpp`). The
+list is frozen in `tools/re/property_tags.json`: properties can only be
+appended (`generate.py --add-tags`), never renamed, removed or renumbered.
 
 ## Licensing
 

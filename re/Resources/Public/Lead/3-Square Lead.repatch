@@ -1,0 +1,145 @@
+<?xml version="1.0"?>
+<JukeboxPatch version="1.0" >
+    <DeviceNameInEnglish>
+        Mini Moop
+    </DeviceNameInEnglish>
+    <Properties deviceProductID="com.zazart.MiniMoop"  deviceVersion="1.0.0d1" >
+        <Object name="custom_properties" >
+            <Value property="tune"  type="number" >
+                0.5
+            </Value>
+            <Value property="glide"  type="number" >
+                0.3
+            </Value>
+            <Value property="modMix"  type="number" >
+                1
+            </Value>
+            <Value property="oscMod"  type="number" >
+                1
+            </Value>
+            <Value property="filterMod"  type="number" >
+                1
+            </Value>
+            <Value property="osc3Control"  type="number" >
+                1
+            </Value>
+            <Value property="osc1Range"  type="number" >
+                2
+            </Value>
+            <Value property="osc1Wave"  type="number" >
+                3
+            </Value>
+            <Value property="osc1Vol"  type="number" >
+                0.5
+            </Value>
+            <Value property="osc1On"  type="number" >
+                1
+            </Value>
+            <Value property="osc2Range"  type="number" >
+                2
+            </Value>
+            <Value property="osc2Wave"  type="number" >
+                3
+            </Value>
+            <Value property="osc2Freq"  type="number" >
+                0.5
+            </Value>
+            <Value property="osc2Vol"  type="number" >
+                0.5
+            </Value>
+            <Value property="osc2On"  type="number" >
+                1
+            </Value>
+            <Value property="osc3Range"  type="number" >
+                2
+            </Value>
+            <Value property="osc3Wave"  type="number" >
+                3
+            </Value>
+            <Value property="osc3Freq"  type="number" >
+                0.5
+            </Value>
+            <Value property="osc3Vol"  type="number" >
+                0.5
+            </Value>
+            <Value property="osc3On"  type="number" >
+                1
+            </Value>
+            <Value property="extVol"  type="number" >
+                0
+            </Value>
+            <Value property="extOn"  type="number" >
+                0
+            </Value>
+            <Value property="noiseVol"  type="number" >
+                0
+            </Value>
+            <Value property="noiseOn"  type="number" >
+                0
+            </Value>
+            <Value property="noiseColor"  type="number" >
+                0
+            </Value>
+            <Value property="cutoff"  type="number" >
+                1
+            </Value>
+            <Value property="emphasis"  type="number" >
+                0
+            </Value>
+            <Value property="contourAmt"  type="number" >
+                0
+            </Value>
+            <Value property="kbd1"  type="number" >
+                0
+            </Value>
+            <Value property="kbd2"  type="number" >
+                0
+            </Value>
+            <Value property="fAttack"  type="number" >
+                0
+            </Value>
+            <Value property="fDecay"  type="number" >
+                0.4
+            </Value>
+            <Value property="fSustain"  type="number" >
+                0.5
+            </Value>
+            <Value property="lAttack"  type="number" >
+                0
+            </Value>
+            <Value property="lDecay"  type="number" >
+                0.5
+            </Value>
+            <Value property="lSustain"  type="number" >
+                1
+            </Value>
+            <Value property="volume"  type="number" >
+                0.9
+            </Value>
+            <Value property="mainOn"  type="number" >
+                1
+            </Value>
+            <Value property="a440"  type="number" >
+                0
+            </Value>
+            <Value property="glideOn"  type="number" >
+                1
+            </Value>
+            <Value property="decayOn"  type="number" >
+                0
+            </Value>
+            <Value property="feedback"  type="number" >
+                0
+            </Value>
+            <Value property="voiceMode"  type="number" >
+                0
+            </Value>
+            <Value property="voices"  type="number" >
+                4
+            </Value>
+            <Value property="modAmount"  type="number" >
+                0
+            </Value>
+        </Object>
+    </Properties>
+</JukeboxPatch>
