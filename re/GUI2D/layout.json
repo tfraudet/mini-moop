@@ -768,21 +768,105 @@
         "image": "SharedAudioJack",
         "frames": 3,
         "x": 2090,
-        "y": 640
+        "y": 560
       },
       {
         "node": "jack_right",
         "image": "SharedAudioJack",
         "frames": 3,
         "x": 2310,
-        "y": 640
+        "y": 560
       },
       {
         "node": "jack_ext",
         "image": "SharedAudioJack",
         "frames": 3,
         "x": 2850,
-        "y": 640
+        "y": 560
+      },
+      {
+        "node": "cv_in_gate",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 1920,
+        "y": 1035
+      },
+      {
+        "node": "cv_in_note",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 2120,
+        "y": 1035
+      },
+      {
+        "node": "cv_in_pitch",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 2320,
+        "y": 1035
+      },
+      {
+        "node": "trim_pitch",
+        "image": "TrimKnob",
+        "frames": 1,
+        "x": 2310,
+        "y": 1150
+      },
+      {
+        "node": "cv_in_mod",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 2520,
+        "y": 1035
+      },
+      {
+        "node": "trim_mod",
+        "image": "TrimKnob",
+        "frames": 1,
+        "x": 2510,
+        "y": 1150
+      },
+      {
+        "node": "cv_in_cutoff",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 2720,
+        "y": 1035
+      },
+      {
+        "node": "trim_cutoff",
+        "image": "TrimKnob",
+        "frames": 1,
+        "x": 2710,
+        "y": 1150
+      },
+      {
+        "node": "cv_in_volume",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 2920,
+        "y": 1035
+      },
+      {
+        "node": "trim_volume",
+        "image": "TrimKnob",
+        "frames": 1,
+        "x": 2910,
+        "y": 1150
+      },
+      {
+        "node": "cv_out_gate",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 1920,
+        "y": 1485
+      },
+      {
+        "node": "cv_out_note",
+        "image": "SharedCVJack",
+        "frames": 3,
+        "x": 2120,
+        "y": 1485
       },
       {
         "node": "powercord",
@@ -884,6 +968,66 @@
         "type": "audio_input_socket",
         "node": "jack_ext",
         "socket": "/audio_inputs/ext"
+      },
+      {
+        "type": "cv_input_socket",
+        "node": "cv_in_gate",
+        "socket": "/cv_inputs/gate"
+      },
+      {
+        "type": "cv_input_socket",
+        "node": "cv_in_note",
+        "socket": "/cv_inputs/note"
+      },
+      {
+        "type": "cv_input_socket",
+        "node": "cv_in_pitch",
+        "socket": "/cv_inputs/pitch"
+      },
+      {
+        "type": "cv_trim_knob",
+        "node": "trim_pitch",
+        "socket": "/cv_inputs/pitch"
+      },
+      {
+        "type": "cv_input_socket",
+        "node": "cv_in_mod",
+        "socket": "/cv_inputs/mod"
+      },
+      {
+        "type": "cv_trim_knob",
+        "node": "trim_mod",
+        "socket": "/cv_inputs/mod"
+      },
+      {
+        "type": "cv_input_socket",
+        "node": "cv_in_cutoff",
+        "socket": "/cv_inputs/cutoff"
+      },
+      {
+        "type": "cv_trim_knob",
+        "node": "trim_cutoff",
+        "socket": "/cv_inputs/cutoff"
+      },
+      {
+        "type": "cv_input_socket",
+        "node": "cv_in_volume",
+        "socket": "/cv_inputs/volume"
+      },
+      {
+        "type": "cv_trim_knob",
+        "node": "trim_volume",
+        "socket": "/cv_inputs/volume"
+      },
+      {
+        "type": "cv_output_socket",
+        "node": "cv_out_gate",
+        "socket": "/cv_outputs/gate"
+      },
+      {
+        "type": "cv_output_socket",
+        "node": "cv_out_note",
+        "socket": "/cv_outputs/note"
       },
       {
         "type": "static_decoration",

@@ -49,6 +49,16 @@ ReDevice::ReDevice (double sampleRate, int unitSeed, int quality)
     sustainRef = JBox_MakePropertyRef (customProps, "sustain");
     noteOnRef = JBox_MakePropertyRef (customProps, "noteOn");
     overloadRef = JBox_MakePropertyRef (customProps, "overload");
+    gateIn = JBox_GetMotherboardObjectRef ("/cv_inputs/gate");
+    noteIn = JBox_GetMotherboardObjectRef ("/cv_inputs/note");
+    gateOut = JBox_GetMotherboardObjectRef ("/cv_outputs/gate");
+    noteOut = JBox_GetMotherboardObjectRef ("/cv_outputs/note");
+    const char* paramCvName[paramCvCount] = { "/cv_inputs/pitch", "/cv_inputs/mod", "/cv_inputs/cutoff", "/cv_inputs/volume" };
+    for (int i = 0; i < paramCvCount; ++i)
+    {
+        paramCvIn[i] = JBox_GetMotherboardObjectRef (paramCvName[i]);
+        paramCvTrimmed[i] = JBox_MakePropertyRef (paramCvIn[i], "trimmed_value"); // after the trim knob
+    }
     // No MOM reads here: Jukebox forbids them in CreateNativeObject. The
     // reset counter is first read in the first batch.
 }
@@ -123,7 +133,101 @@ void ReDevice::readProperties() noexcept
     }
 
     engine.setVoiceMode (step (voiceMode) == 1, 2 + step (voices));
-    engine.setPanel (panel);
+    applyPanel();
+}
+
+void ReDevice::applyPanel() noexcept
+{
+    // The parameter CVs (-1..1, after the trim knobs) add to the panel's value.
+    auto p = panel;
+    p.pitchWheel = std::clamp (p.pitchWheel + paramCv[0], -1.0, 1.0);
+    p.modWheel = std::clamp (p.modWheel + paramCv[1], 0.0, 1.0);
+    p.cutoff = std::clamp (p.cutoff + paramCv[2], 0.0, 1.0);
+    p.volume = std::clamp (p.volume + paramCv[3], 0.0, 1.0);
+    engine.setPanel (p);
+}
+
+namespace
+{
+/** A note or gate CV (0..1 in 1/127 steps) as 0..127. */
+int cvTo127 (double v, double bias = 0.0) noexcept
+{
+    return std::clamp (int (v * 127.0 + bias), 0, 127);
+}
+} // namespace
+
+void ReDevice::readCv() noexcept
+{
+    // Parameter inputs: one value per batch
+    bool changed = false;
+    for (int i = 0; i < paramCvCount; ++i)
+    {
+        double v = 0.0;
+        if (JBox_GetBoolean (JBox_LoadMOMPropertyByTag (paramCvIn[i], kJBox_CVInputConnected)))
+            v = std::clamp (JBox_GetNumber (JBox_LoadMOMProperty (paramCvTrimmed[i])), -1.0, 1.0);
+        if (v != paramCv[i])
+        {
+            paramCv[i] = v;
+            changed = true;
+        }
+    }
+    if (changed)
+        applyPanel();
+
+    // Gate and note: a rising gate plays the note, a falling one releases it,
+    // and a new note under an open gate retriggers (Reason's rule).
+    int gate = 0, note = lastNoteCv;
+    if (JBox_GetBoolean (JBox_LoadMOMPropertyByTag (gateIn, kJBox_CVInputConnected)))
+    {
+        gate = cvTo127 (JBox_GetNumber (JBox_LoadMOMPropertyByTag (gateIn, kJBox_CVInputValue)));
+        note = cvTo127 (JBox_GetNumber (JBox_LoadMOMPropertyByTag (noteIn, kJBox_CVInputValue)), 0.1);
+    }
+    if (gate > 0 && (lastGateCv == 0 || note != cvNote))
+    {
+        if (cvNote >= 0)
+            noteOff (cvNote);
+        cvNote = note;
+        noteOn (note, gate);
+    }
+    else if (gate == 0 && cvNote >= 0)
+    {
+        noteOff (cvNote);
+        cvNote = -1;
+    }
+    lastGateCv = gate;
+    lastNoteCv = note;
+}
+
+void ReDevice::writeCv() noexcept
+{
+    // The last note played (MIDI or CV), and its velocity while a note is held
+    const double gate = (heldNotes > 0 || cvNote >= 0) ? double (lastVelocity) / 127.0 : 0.0;
+    const double note = double (lastNote) / 127.0;
+    if (gate != gateOutValue)
+    {
+        gateOutValue = gate;
+        JBox_StoreMOMPropertyAsNumber (gateOut, kJBox_CVOutputValue, gate);
+    }
+    if (note != noteOutValue)
+    {
+        noteOutValue = note;
+        JBox_StoreMOMPropertyAsNumber (noteOut, kJBox_CVOutputValue, note);
+    }
+}
+
+void ReDevice::noteOn (int note, int velocity) noexcept
+{
+    engine.noteOn (note, float (velocity) / 127.0f);
+    lastNote = note;
+    lastVelocity = velocity;
+}
+
+void ReDevice::noteOff (int note) noexcept
+{
+    // A note held by MIDI and the gate CV is released when both let go.
+    const bool byMidi = held[note], byCv = note == cvNote;
+    if (! (byMidi && byCv))
+        engine.noteOff (note);
 }
 
 void ReDevice::handleNote (const TJBox_PropertyDiff& d) noexcept
@@ -134,19 +238,19 @@ void ReDevice::handleNote (const TJBox_PropertyDiff& d) noexcept
     const double velocity = JBox_GetNumber (d.fCurrentValue); // 0 = released, 1..127
     if (velocity > 0.0)
     {
-        engine.noteOn (note, float (velocity / 127.0));
+        noteOn (note, std::clamp (int (velocity), 1, 127));
         if (! held[note]) { held[note] = true; ++heldNotes; }
     }
     else
     {
-        engine.noteOff (note);
+        noteOff (note);
         if (held[note]) { held[note] = false; --heldNotes; }
     }
 }
 
 void ReDevice::updateLamps() noexcept
 {
-    const bool lamp = heldNotes > 0;
+    const bool lamp = heldNotes > 0 || cvNote >= 0;
     if (lamp != noteOnLamp)
     {
         noteOnLamp = lamp;
@@ -179,6 +283,8 @@ void ReDevice::renderBatch (const TJBox_PropertyDiff diffs[], TJBox_UInt32 count
         engine.allNotesOff();
         for (bool& h : held) h = false;
         heldNotes = 0;
+        cvNote = -1;
+        lastGateCv = 0;
     }
 
     const double tuneCents = JBox_LoadMOMPropertyAsNumber (environment, kJBox_EnvironmentMasterTune);
@@ -200,6 +306,8 @@ void ReDevice::renderBatch (const TJBox_PropertyDiff diffs[], TJBox_UInt32 count
     for (TJBox_UInt32 i = 0; i < count; ++i)
         if (diffs[i].fPropertyRef.fObject == noteStates)
             handleNote (diffs[i]);
+    readCv();
+    writeCv();
 
     updateLamps();
 

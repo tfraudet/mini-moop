@@ -34,7 +34,14 @@ public:
 
 private:
     void readProperties() noexcept;
+    /** The panel with the CV inputs added (wheels, cutoff, volume), to the engine. */
+    void applyPanel() noexcept;
     void handleNote (const TJBox_PropertyDiff& d) noexcept;
+    void noteOn (int note, int velocity) noexcept;
+    void noteOff (int note) noexcept;
+    /** Gate/note CV in, with retrigger; the parameter CVs. */
+    void readCv() noexcept;
+    void writeCv() noexcept;
     void updateLamps() noexcept;
 
     mm::SynthEngine engine;
@@ -44,6 +51,17 @@ private:
     TJBox_ObjectRef outLeft {}, outRight {}, extIn {};
     TJBox_PropertyRef props[propCount] {};
     TJBox_PropertyRef pitchBendRef {}, modWheelRef {}, sustainRef {}, noteOnRef {}, overloadRef {};
+
+    // CV. Parameter inputs, in order: pitch wheel, mod wheel, cutoff, volume.
+    static constexpr int paramCvCount = 4;
+    TJBox_ObjectRef gateIn {}, noteIn {}, gateOut {}, noteOut {};
+    TJBox_ObjectRef paramCvIn[paramCvCount] {};
+    TJBox_PropertyRef paramCvTrimmed[paramCvCount] {};
+    double paramCv[paramCvCount] {};
+    int lastGateCv = 0, lastNoteCv = 0;
+    int cvNote = -1;        // the note the gate CV holds, -1 none
+    int lastNote = 60, lastVelocity = 0;
+    double gateOutValue = -1.0, noteOutValue = -1.0;
 
     TJBox_Float64 lastReset = 0.0;
     bool firstBatch = true;
