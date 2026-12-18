@@ -433,7 +433,7 @@ public:
         const juce::String node = juce::String ("display_") + param;
         addNode (node, lcdName, 1, topLeft);
         addWidget ("value_display", node, juce::String ("/custom_properties/") + param,
-                   { { "text_style", height >= 100 ? "Big bold LCD font" : "Bold LCD font" },
+                   { { "text_style", "Bold LCD font" }, // as the patch name
                      { "text_color", juce::Array<juce::var> { 240, 165, 54 } } });
         previewNode (lcdName, 1, 0, topLeft);
         const auto udName = upDownImage (ud);
@@ -574,7 +574,7 @@ public:
         namePlate (g, { 3420.0f, cy }, S * 1.05f);
 
         // VOICES and POLY, left of the name plate
-        // Displays the height of the patch name, with Reason's big LCD font
+        // Displays the height of the patch name, in its font
         selector (g, id::voiceMode, "VOICES", { 2455.0f, cy - 55.0f }, 260, 11.0f, true, 110);
         selector (g, id::voices, "POLY", { 2965.0f, cy - 55.0f }, 140, 11.0f, true, 110);
     }
