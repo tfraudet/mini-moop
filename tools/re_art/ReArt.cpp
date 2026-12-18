@@ -593,10 +593,11 @@ public:
         // MOD. AMT over FEEDBACK at the top; the left-hand controller at the bottom.
         const float cx = leftWell.getCentreX();
         // MOD. AMT the size of TUNE (no scale); legends under the controls
-        knob (g, id::modAmount, { cx, 500.0f }, 92.0f, "pot", {}, 0, false);
-        legend (g, "MOD. AMT", { cx, 612.0f }, 70.0f, 14.0f, 8.5f, colours::stripLabel);
-        rocker (id::feedback, { cx, 760.0f }, "Orange", true);
-        legend (g, "FEEDBACK", { cx, 828.0f }, 70.0f, 14.0f, 8.5f, colours::stripLabel);
+        // (at the top of the well, white legends like GLIDE / DECAY)
+        knob (g, id::modAmount, { cx, 350.0f }, 92.0f, "pot", {}, 0, false);
+        legend (g, "MOD. AMT", { cx, 462.0f }, 50.0f, 11.0f, 9.0f);
+        rocker (id::feedback, { cx, 610.0f }, "Orange", true);
+        legend (g, "FEEDBACK", { cx, 678.0f }, 60.0f, 11.0f, 9.0f);
         g.setColour (colours::stripLabel.withAlpha (0.3f));
         g.drawLine (leftWell.getX() + 40.0f, 900.0f, leftWell.getRight() - 40.0f, 900.0f, 2.0f);
 
