@@ -32,60 +32,60 @@
         "y": 45
       },
       {
+        "node": "knob_modAmount",
+        "image": "Pot85_63",
+        "frames": 63,
+        "x": 2790,
+        "y": 40
+      },
+      {
+        "node": "rocker_feedback",
+        "image": "RockerOrangeH",
+        "frames": 2,
+        "x": 3000,
+        "y": 50
+      },
+      {
         "node": "display_voiceMode",
-        "image": "Lcd200x75",
+        "image": "Lcd250x75",
         "frames": 1,
-        "x": 130,
-        "y": 300
+        "x": 105,
+        "y": 310
       },
       {
         "node": "updown_voiceMode",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 345,
-        "y": 300
+        "x": 370,
+        "y": 310
       },
       {
         "node": "display_voices",
-        "image": "Lcd110x75",
+        "image": "Lcd250x75",
         "frames": 1,
-        "x": 175,
-        "y": 470
+        "x": 105,
+        "y": 545
       },
       {
         "node": "updown_voices",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 300,
-        "y": 470
+        "x": 370,
+        "y": 545
       },
       {
         "node": "display_quality",
         "image": "Lcd250x75",
         "frames": 1,
         "x": 105,
-        "y": 640
+        "y": 780
       },
       {
         "node": "updown_quality",
         "image": "UpDown55x75",
         "frames": 3,
         "x": 370,
-        "y": 640
-      },
-      {
-        "node": "knob_modAmount",
-        "image": "Pot90_63",
-        "frames": 63,
-        "x": 140,
-        "y": 805
-      },
-      {
-        "node": "rocker_feedback",
-        "image": "RockerOrangeH",
-        "frames": 2,
-        "x": 290,
-        "y": 820
+        "y": 780
       },
       {
         "node": "rocker_glideOn",
@@ -434,6 +434,16 @@
         "text_style": "Bold LCD font"
       },
       {
+        "type": "analog_knob",
+        "node": "knob_modAmount",
+        "value": "/custom_properties/modAmount"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_feedback",
+        "value": "/custom_properties/feedback"
+      },
+      {
         "type": "value_display",
         "node": "display_voiceMode",
         "value": "/custom_properties/voiceMode",
@@ -483,16 +493,6 @@
         "node": "updown_quality",
         "value": "/custom_properties/quality",
         "show_automation_rect": false
-      },
-      {
-        "type": "analog_knob",
-        "node": "knob_modAmount",
-        "value": "/custom_properties/modAmount"
-      },
-      {
-        "type": "toggle_button",
-        "node": "rocker_feedback",
-        "value": "/custom_properties/feedback"
       },
       {
         "type": "toggle_button",
