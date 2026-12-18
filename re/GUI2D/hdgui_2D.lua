@@ -68,9 +68,6 @@ back = jbox.panel{
 	graphics = { node = "S_backdrop" },
 	widgets = {
 		jbox.device_name{ graphics = { node = "tape" } },
-		jbox.audio_output_socket{ graphics = { node = "jack_left" }, socket = "/audio_outputs/left" },
-		jbox.audio_output_socket{ graphics = { node = "jack_right" }, socket = "/audio_outputs/right" },
-		jbox.audio_input_socket{ graphics = { node = "jack_ext" }, socket = "/audio_inputs/ext" },
 		jbox.value_display{ graphics = { node = "display_drift" }, value = "/custom_properties/drift", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },
 		jbox.up_down_button{ graphics = { node = "updown_drift" }, value = "/custom_properties/drift", show_automation_rect = false },
 		jbox.value_display{ graphics = { node = "display_unitSeed" }, value = "/custom_properties/unitSeed", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },
@@ -78,6 +75,10 @@ back = jbox.panel{
 		jbox.value_display{ graphics = { node = "display_bendRange" }, value = "/custom_properties/bendRange", text_style = "Bold LCD font", text_color = { 240, 165, 54 } },
 		jbox.up_down_button{ graphics = { node = "updown_bendRange" }, value = "/custom_properties/bendRange", show_automation_rect = false },
 		jbox.toggle_button{ graphics = { node = "rocker_fbLowPass" }, value = "/custom_properties/fbLowPass" },
+		jbox.audio_output_socket{ graphics = { node = "jack_left" }, socket = "/audio_outputs/left" },
+		jbox.audio_output_socket{ graphics = { node = "jack_right" }, socket = "/audio_outputs/right" },
+		jbox.audio_input_socket{ graphics = { node = "jack_ext" }, socket = "/audio_inputs/ext" },
+		jbox.static_decoration{ graphics = { node = "powercord" } },
 	},
 }
 

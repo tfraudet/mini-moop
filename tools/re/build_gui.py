@@ -9,7 +9,7 @@
 1. MiniMoopReArt (tools/re_art) draws the panels and control film strips into
    re/GUI2D, with layout.json.
 2. generate.py writes device_2D.lua and hdgui_2D.lua from layout.json.
-3. Reason's own parts (device-name tape, patch browse group, sockets) are
+3. Reason's own parts (device-name tape, patch browse group, sockets, power cord) are
    copied from the local SDK. They are Reason Studios' artwork: never commit
    them (re/GUI2D/*.png is ignored).
 4. RE2DRender renders the GUI.

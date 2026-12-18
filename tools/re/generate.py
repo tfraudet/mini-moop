@@ -399,7 +399,8 @@ inline constexpr const char* propNames[propCount] = {{
 LAYOUT = os.path.join(RE, "GUI2D", "layout.json")
 PANELS = ["front", "back", "folded_front", "folded_back"]
 # Reason's own parts (images copied from the SDK by build_gui.py), and their size
-REASON_PARTS = {"TapeHorz": (400, 65), "PatchBrowseGroup": (290, 110), "SharedAudioJack": (95, 105)}
+REASON_PARTS = {"TapeHorz": (400, 65), "PatchBrowseGroup": (290, 110), "SharedAudioJack": (95, 105),
+                "Powercord_12_1frames": (510, 585)}
 CABLE_ORIGIN = (1885, 75)  # folded back
 
 
