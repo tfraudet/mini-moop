@@ -109,10 +109,11 @@ src/                     JUCE parameters and audio processor
 src/ui                   Resizable vector panel and sound-bank manager
 presets                  Built-in Factory sound bank
 tools/spice              Service-manual netlists and ngspice benchmarks
+tools/blep               Generator of the engine's BLEP tables (constexpr data)
 tests/                   Catch2 circuit, service-manual and performance tests
 ```
 
-The engine is plain C++20 with no JUCE dependency. Full architecture notes are in [Architecture details](DETAILS.md#architecture-details).
+The engine is plain C++17 with no JUCE dependency, and also builds with the Reason Rack Extension toolchain. Full architecture notes are in [Architecture details](DETAILS.md#architecture-details).
 
 ## Added controls (not on the original)
 

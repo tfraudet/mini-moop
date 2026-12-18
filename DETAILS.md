@@ -4,7 +4,7 @@ This companion file contains detail beyond [README.md](README.md).
 
 ## Architecture details
 
-The engine (`minimoop_dsp`) is plain C++20 with no JUCE dependency. After `prepare()` it allocates no memory; a test checks this. Drawing and calibrating the eight units (`build`) takes about 0.35 s: it renders short bench measurements (the filter singing, noise through the whole chain, read at its real level), and is done when the plugin loads and when Unit changes.
+The engine (`minimoop_dsp`) is plain C++17 with no JUCE dependency. It holds no heap memory at all: every buffer is a fixed-size member, so an engine is one self-contained, trivially copyable block (checked at compile time), and after `prepare()` it allocates nothing (a test checks this). It has no mutable global either: the band-limited step tables are constexpr data (`src/circuit/components/BlepTablesData.h`, written by `tools/blep/make_blep_tables.cpp` from `BlepDesign.h`; `tests/test_portability.cpp` checks they match to the bit). These are the rules of the Reason Rack Extension runtime (Jukebox SDK), whose toolchain builds the engine as it is. Drawing and calibrating the eight units (`build`) takes about 0.35 s: it renders short bench measurements (the filter singing, noise through the whole chain, read at its real level), and is done when the plugin loads and when Unit changes.
 
 ### Validation
 

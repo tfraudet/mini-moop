@@ -9,6 +9,7 @@
 // single-pole open-loop response (finite gain-bandwidth), slew-rate limit and
 // soft saturation a little below the supply rails.
 
+#include "MathConstants.h"
 #include <algorithm>
 #include <cmath>
 
@@ -39,7 +40,7 @@ public:
         p = params;
         fs = sampleRate;
         const double fc = std::min (p.gbw / std::max (1.0, noiseGain), 0.45 * fs);
-        coeff = 1.0 - std::exp (-2.0 * M_PI * fc / fs);
+        coeff = 1.0 - std::exp (-2.0 * pi * fc / fs);
         maxStep = p.slewRate / fs;
         vMax = p.railPos - p.headroom;
         vMin = p.railNeg + p.headroom;
