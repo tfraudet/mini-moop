@@ -55,10 +55,7 @@ ReDevice::ReDevice (double sampleRate, int unitSeed, int quality)
     noteOut = JBox_GetMotherboardObjectRef ("/cv_outputs/note");
     const char* paramCvName[paramCvCount] = { "/cv_inputs/pitch", "/cv_inputs/mod", "/cv_inputs/cutoff", "/cv_inputs/volume" };
     for (int i = 0; i < paramCvCount; ++i)
-    {
         paramCvIn[i] = JBox_GetMotherboardObjectRef (paramCvName[i]);
-        paramCvTrimmed[i] = JBox_MakePropertyRef (paramCvIn[i], "trimmed_value"); // after the trim knob
-    }
     // No MOM reads here: Jukebox forbids them in CreateNativeObject. The
     // reset counter is first read in the first batch.
 }
@@ -164,7 +161,7 @@ void ReDevice::readCv() noexcept
     {
         double v = 0.0;
         if (JBox_GetBoolean (JBox_LoadMOMPropertyByTag (paramCvIn[i], kJBox_CVInputConnected)))
-            v = std::clamp (JBox_GetNumber (JBox_LoadMOMProperty (paramCvTrimmed[i])), -1.0, 1.0);
+            v = std::clamp (JBox_LoadMOMPropertyAsNumber (paramCvIn[i], kJBox_CVInputValue), -1.0, 1.0);
         if (v != paramCv[i])
         {
             paramCv[i] = v;

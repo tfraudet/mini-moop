@@ -56,7 +56,6 @@ private:
     static constexpr int paramCvCount = 4;
     TJBox_ObjectRef gateIn {}, noteIn {}, gateOut {}, noteOut {};
     TJBox_ObjectRef paramCvIn[paramCvCount] {};
-    TJBox_PropertyRef paramCvTrimmed[paramCvCount] {};
     double paramCv[paramCvCount] {};
     int lastGateCv = 0, lastNoteCv = 0;
     int cvNote = -1;        // the note the gate CV holds, -1 none
