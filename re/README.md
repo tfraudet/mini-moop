@@ -43,17 +43,51 @@ patches once per version, so otherwise the browser keeps the old list.
 |---|---|
 | `info.lua`, `realtime_controller.lua`, `build45.py` | device description, native object creation, build configuration |
 | `motherboard_def.lua` | properties, Remote, sockets (generated) |
-| `Resources/English/texts.lua` | all user-visible strings (generated) |
+| `Resources/English/texts.lua`, `Resources/French/texts.lua` | all user-visible strings (generated; the French ones are in `tools/re/texts_fr.py`, and Reason requires them complete) |
 | `Resources/Public/<Category>/*.repatch` | the Factory bank's programs, one folder per category; `Basic/Init` is the default patch (generated) |
 | `GUI2D/layout.json` | control positions and images, written by `tools/re_art` (MiniMoopReArt) |
 | `GUI2D/*.lua` | the panels, from `layout.json` (generated) |
-| `src/ReDevice.*` | the device: properties to engine, notes, lamps, silence |
+| `src/ReDevice.*` | the device: properties to engine, notes, CV, lamps, silence |
 | `src/ReProperties.h` | property ids (generated) |
 
 `tools/re/generate.py` holds the property table. Its order, names and
 `property_tag`s mirror the plug-in's parameters (`src/Parameters.cpp`). The
 list is frozen in `tools/re/property_tags.json`: properties can only be
 appended (`generate.py --add-tags`), never renamed, removed or renumbered.
+
+## In the rack
+
+- **Front:**
+  - the plug-in's panel;
+  - VOICES and POLY on the wooden strip;
+  - MOD. AMT, FEEDBACK, GLIDE/DECAY and the wheels in the left well.
+- **Back:**
+  - the instrument settings (quality, analog drift, unit, bend range,
+    feedback low-pass). They are saved with the song, not in patches, and
+    are not automatable;
+  - the audio sockets;
+  - the CV sockets.
+- **CV inputs:**
+  - **GATE and NOTE** play a note. A rising gate starts it, its level is
+    the velocity, and a falling gate releases it. A new note while the gate
+    is open retriggers. A note held by both MIDI and the gate is released
+    when both let go.
+  - **PITCH, MOD, CUTOFF and VOLUME** add to the pitch wheel, the mod
+    wheel, the CUTOFF knob and the VOLUME knob, scaled by their trim knobs.
+- **CV outputs:** GATE (the velocity while a note is held) and NOTE (the
+  last note played, from MIDI or CV).
+- **MIDI CC:**
+  - 1: mod wheel (Reason's);
+  - 5: glide;
+  - 7: volume;
+  - 65: glide on;
+  - 71: emphasis;
+  - 73: loudness attack;
+  - 74: cutoff;
+  - 75: loudness decay.
+- **Groups:** every automatable parameter is in a group for Reason's menus:
+  controllers, the three oscillators, mixer, filter, loudness contour,
+  output and voices.
 
 ## Licensing
 

@@ -212,7 +212,7 @@ public:
         o->setProperty ("type", type);
         o->setProperty ("node", node);
         if (value.isNotEmpty())
-            o->setProperty (type.endsWith ("socket") ? "socket" : "value", value);
+            o->setProperty (type.endsWith ("socket") || type == "cv_trim_knob" ? "socket" : "value", value);
         for (const auto& [k, v] : extra)
             o->setProperty (k, v);
         widgets.push_back ({ panel, juce::var (o) });
@@ -565,6 +565,8 @@ public:
         if (image == "PatchBrowseGroup") return { 290, 110 };
         if (image == "SharedAudioJack") return { 95, 105 };
         if (image == "PowercordOut") return { 545, 550 };
+        if (image == "SharedCVJack") return { 80, 90 };
+        if (image == "TrimKnob") return { 100, 100 };
         return { 50, 50 };
     }
 
@@ -840,7 +842,7 @@ public:
         legend (g, "FEEDBACK LOW-PASS", { x2[1], row[1] - 46.0f }, 130.0f, 25.0f, 15.0f, colours::stripLabel);
 
         // Audio (right)
-        const float outX = 2250.0f, extX = 2900.0f, jackY = 640.0f;
+        const float outX = 2250.0f, extX = 2900.0f, jackY = 560.0f;
         legend (g, "AUDIO OUTPUT", { outX, jackY - 150.0f }, 200.0f, 22.0f, 18.0f);
         legend (g, "L", { outX - 110.0f, jackY - 60.0f }, 30.0f, 18.0f, 15.0f);
         legend (g, "R", { outX + 110.0f, jackY - 60.0f }, 30.0f, 18.0f, 15.0f);
@@ -850,6 +852,35 @@ public:
         legend (g, "EXTERNAL INPUT", { extX, jackY - 150.0f }, 200.0f, 22.0f, 18.0f);
         legend (g, "MONO, INTO THE MIXER", { extX, jackY - 60.0f }, 200.0f, 18.0f, 13.0f, colours::legendDim);
         reasonPart ("jack_ext", "SharedAudioJack", 3, { extX - 47.5f, jackY }, "audio_input_socket", "/audio_inputs/ext");
+
+        // CV: the inputs (the parameter ones with trim knobs), then the outputs
+        {
+            const char* inName[6] = { "gate", "note", "pitch", "mod", "cutoff", "volume" };
+            const char* inLegend[6] = { "GATE", "NOTE", "PITCH", "MOD", "CUTOFF", "VOLUME" };
+            const float x0 = 1960.0f, dx = 200.0f, inY = 1035.0f;
+            legend (g, "CV INPUTS", { x0 + 2.5f * dx, inY - 140.0f }, 200.0f, 22.0f, 18.0f);
+            for (int i = 0; i < 6; ++i)
+            {
+                const float x = x0 + float (i) * dx;
+                const juce::String socket = juce::String ("/cv_inputs/") + inName[i];
+                legend (g, inLegend[i], { x, inY - 45.0f }, 60.0f, 18.0f, 13.0f);
+                reasonPart (juce::String ("cv_in_") + inName[i], "SharedCVJack", 3, { x - 40.0f, inY }, "cv_input_socket", socket);
+                if (i >= 2)
+                    reasonPart (juce::String ("trim_") + inName[i], "TrimKnob", 1, { x - 50.0f, inY + 115.0f }, "cv_trim_knob", socket);
+            }
+
+            const char* outName[2] = { "gate", "note" };
+            const char* outLegend[2] = { "GATE", "NOTE" };
+            const float outY = 1485.0f;
+            legend (g, "CV OUTPUTS", { x0 + 0.5f * dx, outY - 140.0f }, 200.0f, 22.0f, 18.0f);
+            for (int i = 0; i < 2; ++i)
+            {
+                const float x = x0 + float (i) * dx;
+                legend (g, outLegend[i], { x, outY - 45.0f }, 60.0f, 18.0f, 13.0f);
+                reasonPart (juce::String ("cv_out_") + outName[i], "SharedCVJack", 3, { x - 40.0f, outY }, "cv_output_socket",
+                            juce::String ("/cv_outputs/") + outName[i]);
+            }
+        }
 
         // Power cord (Reason's Powercord_14, cut by build_gui.py), bottom right:
         // cut against the right cheek, the cord leaves the device behind it.

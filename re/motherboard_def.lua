@@ -390,8 +390,11 @@ midi_implementation_chart = {
 	midi_cc_chart = {
 		[5] = "/custom_properties/glide",
 		[7] = "/custom_properties/volume",
+		[65] = "/custom_properties/glideOn",
 		[71] = "/custom_properties/emphasis",
+		[73] = "/custom_properties/lAttack",
 		[74] = "/custom_properties/cutoff",
+		[75] = "/custom_properties/lDecay",
 	}
 }
 
@@ -443,7 +446,31 @@ remote_implementation_chart = {
 	["/custom_properties/modAmount"] = { internal_name = "Modulation Amount", short_ui_name = jbox.ui_text("short modAmount"), shortest_ui_name = jbox.ui_text("shortest modAmount") },
 }
 
-ui_groups = {}
+ui_groups = {
+	{ ui_name = jbox.ui_text("group controllers"), properties = { "/custom_properties/tune", "/custom_properties/glide", "/custom_properties/modMix", "/custom_properties/oscMod", "/custom_properties/filterMod", "/custom_properties/glideOn", "/custom_properties/decayOn", "/custom_properties/modAmount" } },
+	{ ui_name = jbox.ui_text("group osc1"), properties = { "/custom_properties/osc1Range", "/custom_properties/osc1Wave", "/custom_properties/osc1Vol", "/custom_properties/osc1On" } },
+	{ ui_name = jbox.ui_text("group osc2"), properties = { "/custom_properties/osc2Range", "/custom_properties/osc2Wave", "/custom_properties/osc2Freq", "/custom_properties/osc2Vol", "/custom_properties/osc2On" } },
+	{ ui_name = jbox.ui_text("group osc3"), properties = { "/custom_properties/osc3Range", "/custom_properties/osc3Wave", "/custom_properties/osc3Freq", "/custom_properties/osc3Vol", "/custom_properties/osc3On", "/custom_properties/osc3Control" } },
+	{ ui_name = jbox.ui_text("group mixer"), properties = { "/custom_properties/extVol", "/custom_properties/extOn", "/custom_properties/noiseVol", "/custom_properties/noiseOn", "/custom_properties/noiseColor", "/custom_properties/feedback" } },
+	{ ui_name = jbox.ui_text("group filter"), properties = { "/custom_properties/cutoff", "/custom_properties/emphasis", "/custom_properties/contourAmt", "/custom_properties/kbd1", "/custom_properties/kbd2", "/custom_properties/fAttack", "/custom_properties/fDecay", "/custom_properties/fSustain" } },
+	{ ui_name = jbox.ui_text("group loudness"), properties = { "/custom_properties/lAttack", "/custom_properties/lDecay", "/custom_properties/lSustain" } },
+	{ ui_name = jbox.ui_text("group output"), properties = { "/custom_properties/volume", "/custom_properties/mainOn", "/custom_properties/a440" } },
+	{ ui_name = jbox.ui_text("group voices"), properties = { "/custom_properties/voiceMode", "/custom_properties/voices" } },
+}
+
+cv_inputs = {
+	gate = jbox.cv_input{ ui_name = jbox.ui_text("cv in gate") },
+	note = jbox.cv_input{ ui_name = jbox.ui_text("cv in note") },
+	pitch = jbox.cv_input{ ui_name = jbox.ui_text("cv in pitch") },
+	mod = jbox.cv_input{ ui_name = jbox.ui_text("cv in mod") },
+	cutoff = jbox.cv_input{ ui_name = jbox.ui_text("cv in cutoff") },
+	volume = jbox.cv_input{ ui_name = jbox.ui_text("cv in volume") },
+}
+
+cv_outputs = {
+	gate = jbox.cv_output{ ui_name = jbox.ui_text("cv out gate") },
+	note = jbox.cv_output{ ui_name = jbox.ui_text("cv out note") },
+}
 
 audio_outputs = {
 	left = jbox.audio_output{ ui_name = jbox.ui_text("socket left") },
