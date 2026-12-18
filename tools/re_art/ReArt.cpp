@@ -431,7 +431,17 @@ public:
         }
         const auto lcdName = lcdImage (lcd);
         const juce::String node = juce::String ("display_") + param;
-        addNode (node, lcdName, 1, topLeft);
+        if (height > 75)
+        {
+            // Reason sets a value display's text lower in taller boxes: draw the
+            // window into the panel and give the text a 75 px box in its middle.
+            bg.drawImageAt (images[lcdName], juce::roundToInt (topLeft.x), juce::roundToInt (topLeft.y));
+            const juce::String blank = "Blank" + juce::String (lcd.x) + "x75";
+            keepImage (blank, [&] { return juce::Image (juce::Image::ARGB, lcd.x, 75, true); });
+            addNode (node, blank, 1, topLeft.translated (0.0f, float ((height - 75) / 2 / 5 * 5)));
+        }
+        else
+            addNode (node, lcdName, 1, topLeft);
         addWidget ("value_display", node, juce::String ("/custom_properties/") + param,
                    { { "text_style", "Bold LCD font" }, // as the patch name
                      { "text_color", juce::Array<juce::var> { 240, 165, 54 } } });
@@ -863,6 +873,8 @@ public:
                                                      { "loader_alt_color", juce::Array<juce::var> { 150, 120, 70 } },
                                                      { "center", true }, { "text_style", "Bold LCD font" } });
         namePlate (g, { 3420.0f, 75.0f }, S * 0.95f);
+        selector (g, id::voiceMode, "VOICES", { 2455.0f, 20.0f }, 260, 11.0f, true, 110);
+        selector (g, id::voices, "POLY", { 2965.0f, 20.0f }, 140, 11.0f, true, 110);
         images["FoldedFront"] = bg;
     }
 

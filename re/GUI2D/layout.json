@@ -33,10 +33,10 @@
       },
       {
         "node": "display_voiceMode",
-        "image": "Lcd260x110",
+        "image": "Blank260x75",
         "frames": 1,
         "x": 2455,
-        "y": 45
+        "y": 60
       },
       {
         "node": "updown_voiceMode",
@@ -47,10 +47,10 @@
       },
       {
         "node": "display_voices",
-        "image": "Lcd140x110",
+        "image": "Blank140x75",
         "frames": 1,
         "x": 2965,
-        "y": 45
+        "y": 60
       },
       {
         "node": "updown_voices",
@@ -921,6 +921,34 @@
         "frames": 1,
         "x": 1080,
         "y": 20
+      },
+      {
+        "node": "display_voiceMode",
+        "image": "Blank260x75",
+        "frames": 1,
+        "x": 2455,
+        "y": 35
+      },
+      {
+        "node": "updown_voiceMode",
+        "image": "UpDown80x110",
+        "frames": 3,
+        "x": 2725,
+        "y": 20
+      },
+      {
+        "node": "display_voices",
+        "image": "Blank140x75",
+        "frames": 1,
+        "x": 2965,
+        "y": 35
+      },
+      {
+        "node": "updown_voices",
+        "image": "UpDown80x110",
+        "frames": 3,
+        "x": 3115,
+        "y": 20
       }
     ],
     "widgets": [
@@ -952,6 +980,40 @@
         ],
         "center": true,
         "text_style": "Bold LCD font"
+      },
+      {
+        "type": "value_display",
+        "node": "display_voiceMode",
+        "value": "/custom_properties/voiceMode",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_voiceMode",
+        "value": "/custom_properties/voiceMode",
+        "show_automation_rect": false
+      },
+      {
+        "type": "value_display",
+        "node": "display_voices",
+        "value": "/custom_properties/voices",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_voices",
+        "value": "/custom_properties/voices",
+        "show_automation_rect": false
       }
     ]
   },

@@ -8,9 +8,9 @@ front = {
 		lamp_noteOn = { offset = { 610, 55 }, { path = "LampGreen55_2", frames = 2 } },
 		browse = { offset = { 760, 45 }, { path = "PatchBrowseGroup" } },
 		patch_name = { offset = { 1080, 45 }, { path = "Lcd980x110" } },
-		display_voiceMode = { offset = { 2455, 45 }, { path = "Lcd260x110" } },
+		display_voiceMode = { offset = { 2455, 60 }, { path = "Blank260x75" } },
 		updown_voiceMode = { offset = { 2725, 45 }, { path = "UpDown80x110", frames = 3 } },
-		display_voices = { offset = { 2965, 45 }, { path = "Lcd140x110" } },
+		display_voices = { offset = { 2965, 60 }, { path = "Blank140x75" } },
 		updown_voices = { offset = { 3115, 45 }, { path = "UpDown80x110", frames = 3 } },
 		knob_modAmount = { offset = { 160, 250 }, { path = "Pot205_63", frames = 63 } },
 		rocker_feedback = { offset = { 200, 580 }, { path = "RockerOrangeH", frames = 2 } },
@@ -89,6 +89,10 @@ folded_front = {
 		lamp_noteOn = { offset = { 610, 50 }, { path = "LampGreen55_2", frames = 2 } },
 		browse = { offset = { 760, 20 }, { path = "PatchBrowseGroup" } },
 		patch_name = { offset = { 1080, 20 }, { path = "Lcd980x110" } },
+		display_voiceMode = { offset = { 2455, 35 }, { path = "Blank260x75" } },
+		updown_voiceMode = { offset = { 2725, 20 }, { path = "UpDown80x110", frames = 3 } },
+		display_voices = { offset = { 2965, 35 }, { path = "Blank140x75" } },
+		updown_voices = { offset = { 3115, 20 }, { path = "UpDown80x110", frames = 3 } },
 	},
 }
 
