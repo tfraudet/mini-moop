@@ -32,8 +32,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 RE = os.path.join(ROOT, "re")
 
-PRODUCT_ID = "com.zazart.MiniMoop"
-VERSION = "1.0.0d1"
+
+
+def _info(key):
+    """A string field of re/info.lua (the single source of the id and version)."""
+    import re as _re
+    with open(os.path.join(RE, "info.lua"), encoding="utf-8") as f:
+        m = _re.search(r'^%s\s*=\s*"([^"]*)"' % key, f.read(), _re.M)
+    assert m, key
+    return m.group(1)
+
+
+# Bump version_number in re/info.lua (1.0.0d2, d3...) whenever the patches
+# change: Recon and Reason index a device's patches once per version.
+PRODUCT_ID = _info("product_id")
+VERSION = _info("version_number")
 DEVICE_NAME = "Mini Moop"
 
 # ---------------------------------------------------------------------------

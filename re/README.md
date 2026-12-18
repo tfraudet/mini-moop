@@ -33,6 +33,10 @@ python3.12 build45.py universal45          # the .u45 package
 
 Restart Recon after changing `info.lua` or the GUI.
 
+After changing the patches, bump the development version in `info.lua`
+(`1.0.0d2`, `d3`...) and regenerate them: Recon and Reason index a device's
+patches once per version, so otherwise the browser keeps the old list.
+
 ## Layout
 
 | Path | Contents |
