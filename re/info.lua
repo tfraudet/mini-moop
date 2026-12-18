@@ -9,7 +9,7 @@ short_name = "MiniMoop"       -- max 10
 -- Permanent: identifies the device in songs and the Shop.
 product_id = "com.zazart.MiniMoop"
 manufacturer = "Zazart"
-version_number = "1.0.0d1"
+version_number = "1.0.0d2"  -- bump the dN after changing the patches (Reason indexes them per version)
 
 device_type = "instrument"
 device_categories = { "Synth" }
