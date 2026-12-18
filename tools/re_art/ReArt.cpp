@@ -411,16 +411,16 @@ public:
 
     /** A stepped setting: caption above, LCD value display, up/down buttons. */
     void selector (juce::Graphics& bg, const char* param, const juce::String& caption, juce::Point<float> topLeft, int width,
-                   float captionSize = 8.5f, bool onWood = false)
+                   float captionSize = 8.5f, bool onWood = false, int height = 75)
     {
-        const juce::Point<int> lcd (up5 (float (width)), 75), ud (55, 75);
+        const juce::Point<int> lcd (up5 (float (width)), height), ud (up5 (float (height) * 0.72f), height);
         const float k = captionSize / 8.5f;
         if (onWood)
         {
             // On the wooden strip the caption sits left of the display, right-aligned.
             const float boxW = 70.0f * legendGrow * S;
             woodLegend (bg, caption, { topLeft.x - 22.0f - boxW * 0.5f, topLeft.y + float (lcd.y) * 0.5f },
-                        juce::Justification::centredRight);
+                        juce::Justification::centredRight, captionSize);
         }
         else
         {
@@ -433,7 +433,8 @@ public:
         const juce::String node = juce::String ("display_") + param;
         addNode (node, lcdName, 1, topLeft);
         addWidget ("value_display", node, juce::String ("/custom_properties/") + param,
-                   { { "text_style", "Bold LCD font" }, { "text_color", juce::Array<juce::var> { 240, 165, 54 } } });
+                   { { "text_style", height >= 100 ? "Big bold LCD font" : "Bold LCD font" },
+                     { "text_color", juce::Array<juce::var> { 240, 165, 54 } } });
         previewNode (lcdName, 1, 0, topLeft);
         const auto udName = upDownImage (ud);
         const juce::String udNode = juce::String ("updown_") + param;
@@ -573,16 +574,18 @@ public:
         namePlate (g, { 3420.0f, cy }, S * 1.05f);
 
         // VOICES and POLY, left of the name plate
-        selector (g, id::voiceMode, "VOICES", { 2615.0f, cy - 37.0f }, 200, 8.0f, true);
-        selector (g, id::voices, "POLY", { 3015.0f, cy - 37.0f }, 110, 8.0f, true);
+        // Displays the height of the patch name, with Reason's big LCD font
+        selector (g, id::voiceMode, "VOICES", { 2455.0f, cy - 55.0f }, 260, 11.0f, true, 110);
+        selector (g, id::voices, "POLY", { 2965.0f, cy - 55.0f }, 140, 11.0f, true, 110);
     }
 
     /** Dark ink on the wood, with a light edge as if printed into it. */
     void woodLegend (juce::Graphics& g, const juce::String& text, juce::Point<float> centre,
-                     juce::Justification just = juce::Justification::centred)
+                     juce::Justification just = juce::Justification::centred, float size = 8.0f)
     {
-        legend (g, text, centre.translated (0.0f, 2.5f), 70.0f, 12.0f, 8.0f, juce::Colours::white.withAlpha (0.18f), legendGrow, just);
-        legend (g, text, centre, 70.0f, 12.0f, 8.0f, juce::Colour (0xf0181008), legendGrow, just);
+        const float h = 12.0f * size / 8.0f;
+        legend (g, text, centre.translated (0.0f, 2.5f), 70.0f, h, size, juce::Colours::white.withAlpha (0.18f), legendGrow, just);
+        legend (g, text, centre, 70.0f, h, size, juce::Colour (0xf0181008), legendGrow, just);
     }
 
     void leftWellControls (juce::Graphics& g)
