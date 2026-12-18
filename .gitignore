@@ -11,3 +11,10 @@ tools/compare/.venv/
 tools/compare/refs/
 __pycache__/
 *.flac
+
+# Rack Extension: build outputs, and Reason's stock graphics copied from the
+# SDK by tools/re/build_gui.py (Reason Studios' artwork: never commit)
+re/Intermediate-llvm/
+re/Output/
+re/GUI/
+re/GUI2D/*.png

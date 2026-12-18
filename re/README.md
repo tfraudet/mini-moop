@@ -1,0 +1,56 @@
+# Mini Moop Rack Extension
+
+The Reason Rack Extension (RE) version of Mini Moop, built with the Jukebox SDK
+4.6.0 (Reason 10.1 and later). It runs the same engine as the plug-in
+(`../src/engine`, `../src/circuit`). Work in progress: the panel is a
+placeholder made of Reason stock parts.
+
+The SDK is not included and is not redistributed here. Download it from the
+Reason Studios developer site and accept its license agreement.
+
+## Requirements
+
+- Jukebox SDK 4.6.0, by default in `../../Reason/SDK` (set `JUKEBOX_SDK_DIR`
+  otherwise).
+- RE2DRender, by default in
+  `../../Reason/RE2DRender/RE2DRender-2.0.11/RE2DRender` (set `RE2D_RENDER`).
+- Reason Recon 13 (RESDK4) to run the device.
+- Python 3.10 or later (`python3.12` on macOS, whose `python3` is 3.9).
+
+## Build
+
+From the repository root:
+
+```
+python3.12 tools/re/generate.py     # after changing the property table
+python3.12 tools/re/build_gui.py    # copies the stock graphics, renders the GUI
+cd re
+python3.12 build45.py local45 Testing      # installs into Recon's dev folder
+python3.12 build45.py local45 Deployment   # optimised: measure CPU with this
+python3.12 build45.py universal45          # the .u45 package
+```
+
+Restart Recon after changing `info.lua` or the GUI.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `info.lua`, `realtime_controller.lua`, `build45.py` | device description, native object creation, build configuration |
+| `motherboard_def.lua` | properties, Remote, sockets (generated) |
+| `Resources/English/texts.lua` | all user-visible strings (generated) |
+| `Resources/Public/Init.repatch` | the default patch (generated) |
+| `GUI2D/*.lua` | placeholder panels (generated) |
+| `src/ReDevice.*` | the device: properties to engine, notes, lamps, silence |
+| `src/ReProperties.h` | property ids (generated) |
+
+`tools/re/generate.py` holds the property table. Its order, names and
+`property_tag`s mirror the plug-in's parameters (`src/Parameters.cpp`). Once a
+version is released, properties can only be appended.
+
+## Licensing
+
+The code here is MIT like the rest of the repository. Reason's stock graphics
+are copied from the SDK at build time and are not part of this repository.
+Before an RE built from this code is distributed outside the Reason Studios
+Shop, the RE SDK License Agreement requires its text to ship with it.
