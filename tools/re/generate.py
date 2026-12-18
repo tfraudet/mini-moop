@@ -10,8 +10,8 @@ that the Lua definitions and the C++ code cannot disagree:
   re/motherboard_def.lua           properties, Remote, sockets, routing
   re/Resources/English/texts.lua   every user-visible string
   re/src/ReProperties.h            property ids and names for the C++ side
-  re/GUI2D/device_2D.lua           placeholder GUI (Phase 2; replaced in Phase 4)
-  re/GUI2D/hdgui_2D.lua
+  re/GUI2D/device_2D.lua           the panels, from re/GUI2D/layout.json
+  re/GUI2D/hdgui_2D.lua            (written by tools/re_art, MiniMoopReArt)
 
 Usage: python3 tools/re/generate.py   (from the repository root or anywhere)
 The patches come from the sound bank: tools/re/bank_to_repatch.py.
@@ -391,180 +391,105 @@ inline constexpr const char* propNames[propCount] = {{
 
 
 # ---------------------------------------------------------------------------
-# Placeholder GUI (Phase 2): stock parts from the SDK (copied by
-# tools/re/build_gui.py) laid out in columns, one column group per panel
-# section. Hovering a control shows its name in Reason.
+# GUI: device_2D.lua and hdgui_2D.lua from re/GUI2D/layout.json, which
+# tools/re_art (MiniMoopReArt) writes along with the panel images.
 
-W = 3770
-FRONT_H = 1725  # 5 U
-KNOB = ("Knob_20_63frames", 63, 110, 130)
-BUTTON = ("Button_15_2frames", 2, 85, 70)
-UPDOWN = ("UpDownButton_01_3frames", 3, 65, 125)
-VALUE_BG = ("ValueDisplay", 1, 300, 90)       # generated
-PATCH_NAME_BG = ("PatchNameDisplay", 1, 760, 110)  # generated
-LAMP = ("Lamp_02_2frames", 2, 55, 30)
-OVERLOAD_LAMP = ("Lamp_08_16frames", 16, 130, 135)
-WHEEL = ("Mod_Wheel_04_64frames", 64, 85, 360)
-TAPE_H = ("TapeHorz", 1, 400, 65)
-TAPE_V = ("TapeVert", 1, 65, 400)
-BROWSE = ("PatchBrowseGroup", 1, 290, 110)
-JACK = ("SharedAudioJack", 3, 95, 105)
-
-SECTIONS = [
-    ["tune", "glide", "modMix", "oscMod", "filterMod"],
-    ["osc1Range", "osc1Wave", "osc2Range", "osc2Freq", "osc2Wave"],
-    ["osc3Range", "osc3Freq", "osc3Wave", "osc3Control"],
-    ["osc1Vol", "osc1On", "osc2Vol", "osc2On", "osc3Vol", "osc3On"],
-    ["extVol", "extOn", "noiseVol", "noiseOn", "noiseColor"],
-    ["cutoff", "emphasis", "contourAmt", "kbd1", "kbd2"],
-    ["fAttack", "fDecay", "fSustain", "lAttack", "lDecay", "lSustain"],
-    ["volume", "mainOn", "a440"],
-    SETTINGS,
-]
-TOP_STRIP = ["voiceMode", "voices", "quality", "modAmount", "feedback"]
-LEFT = ["glideOn", "decayOn"]
+LAYOUT = os.path.join(RE, "GUI2D", "layout.json")
+PANELS = ["front", "back", "folded_front", "folded_back"]
+# Reason's own parts (images copied from the SDK by build_gui.py), and their size
+REASON_PARTS = {"TapeHorz": (400, 65), "PatchBrowseGroup": (290, 110), "SharedAudioJack": (95, 105)}
+CABLE_ORIGIN = (1885, 75)  # folded back
 
 
-def item_size(p):
-    if p["kind"] in ("pot", "bipolar"):
-        return KNOB[2], KNOB[3]
-    if p["kind"] == "switch":
-        return BUTTON[2], BUTTON[3]
-    return VALUE_BG[2] + 15 + UPDOWN[2], UPDOWN[3]
+def load_layout():
+    import json
+    with open(LAYOUT, encoding="utf-8") as f:
+        return json.load(f)
 
 
-class Panel:
-    def __init__(self, name):
-        self.name = name
-        self.nodes = []    # (node, image, frames, x, y)
-        self.widgets = []  # lua source
-
-    def place(self, p, x, y):
-        n = p["name"]
-        path = "/custom_properties/" + n
-        if p["kind"] in ("pot", "bipolar"):
-            self.nodes.append(("knob_" + n, KNOB, x, y))
-            self.widgets.append("jbox.analog_knob{ graphics = { node = \"knob_%s\" }, value = \"%s\" }" % (n, path))
-        elif p["kind"] == "switch":
-            self.nodes.append(("button_" + n, BUTTON, x, y))
-            self.widgets.append("jbox.toggle_button{ graphics = { node = \"button_%s\" }, value = \"%s\" }" % (n, path))
-        else:
-            self.nodes.append(("display_" + n, VALUE_BG, x, y + 18))
-            self.nodes.append(("updown_" + n, UPDOWN, x + VALUE_BG[2] + 15, y))
-            self.widgets.append("jbox.value_display{ graphics = { node = \"display_%s\" }, value = \"%s\", "
-                                "text_style = \"Bold LCD font\", text_color = { 255, 196, 0 } }" % (n, path))
-            self.widgets.append("jbox.up_down_button{ graphics = { node = \"updown_%s\" }, value = \"%s\", "
-                                "show_automation_rect = false }" % (n, path))
-
-    def add(self, node, image, x, y, widget=None):
-        self.nodes.append((node, image, x, y))
-        if widget:
-            self.widgets.append(widget % node)
+def lua_value(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return lua_num(v)
+    if isinstance(v, list):
+        return "{ " + ", ".join(lua_value(x) for x in v) + " }"
+    return "\"%s\"" % v
 
 
-def layout():
-    front = Panel("front")
-    front.add("tape", TAPE_H, 60, 60, "jbox.device_name{ graphics = { node = \"%s\" } }")
-    front.add("browse", BROWSE, 520, 40, "jbox.patch_browse_group{ graphics = { node = \"%s\" } }")
-    front.add("patch_name", PATCH_NAME_BG, 850, 40,
-              "jbox.patch_name{ graphics = { node = \"%s\" }, fg_color = { 255, 196, 0 }, "
-              "loader_alt_color = { 160, 160, 160 }, center = true, text_style = \"Bold LCD font\" }")
-    front.add("lamp_noteOn", LAMP, 1680, 80,
-              "jbox.sequence_meter{ graphics = { node = \"%s\" }, value = \"/custom_properties/noteOn\" }")
-    front.add("lamp_overload", OVERLOAD_LAMP, 1780, 30,
-              "jbox.sequence_meter{ graphics = { node = \"%s\" }, value = \"/custom_properties/overload\" }")
-    x = 2000
-    for n in TOP_STRIP:
-        p = BY_NAME[n]
-        w, h = item_size(p)
-        front.place(p, x, 40 + (125 - h) // 2)
-        x += w + 50
-    assert x - 50 <= W - 25, "top strip too wide"
-
-    # Left-hand controller: the wheels, then GLIDE and DECAY
-    front.add("wheel_pitch", WHEEL, 80, 330,
-              "jbox.pitch_wheel{ graphics = { node = \"%s\" }, value = \"/custom_properties/pitchBend\" }")
-    front.add("wheel_mod", WHEEL, 220, 330,
-              "jbox.analog_knob{ graphics = { node = \"%s\" }, value = \"/custom_properties/modWheel\" }")
-    for i, n in enumerate(LEFT):
-        front.place(BY_NAME[n], 80 + 140 * i, 800)
-
-    x = 420
-    for section in SECTIONS:
-        y, width = 320, 0
-        for n in section:
-            p = BY_NAME[n]
-            w, h = item_size(p)
-            front.place(p, x, y)
-            y += h + 70
-            width = max(width, w)
-        assert y - 70 <= FRONT_H - 40, "section too tall: %s" % section
-        x += width + 70
-    assert x - 70 <= W - 25, "front too wide (%d)" % x
-
-    back = Panel("back")
-    back.add("tape", TAPE_H, 60, 60, "jbox.device_name{ graphics = { node = \"%s\" } }")
-    back.add("jack_left", JACK, 700, 300,
-             "jbox.audio_output_socket{ graphics = { node = \"%s\" }, socket = \"/audio_outputs/left\" }")
-    back.add("jack_right", JACK, 850, 300,
-             "jbox.audio_output_socket{ graphics = { node = \"%s\" }, socket = \"/audio_outputs/right\" }")
-    back.add("jack_ext", JACK, 1100, 300,
-             "jbox.audio_input_socket{ graphics = { node = \"%s\" }, socket = \"/audio_inputs/ext\" }")
-
-    folded_front = Panel("folded_front")
-    folded_front.add("tape", TAPE_H, 60, 42, "jbox.device_name{ graphics = { node = \"%s\" } }")
-    folded_front.add("browse", BROWSE, 520, 20, "jbox.patch_browse_group{ graphics = { node = \"%s\" } }")
-    folded_front.add("lamp_noteOn", LAMP, 900, 60,
-                     "jbox.sequence_meter{ graphics = { node = \"%s\" }, value = \"/custom_properties/noteOn\" }")
-
-    folded_back = Panel("folded_back")
-    folded_back.add("tape", TAPE_H, 60, 42, "jbox.device_name{ graphics = { node = \"%s\" } }")
-    return [(front, "Panel_Front_5U"), (back, "Panel_Back_5U"),
-            (folded_front, "Panel_Folded_Front"), (folded_back, "Panel_Folded_Back")]
-
-
-def device_2d(panels):
-    out = ["-- GENERATED by tools/re/generate.py (placeholder GUI, Phase 2). Do not edit.",
+def device_2d(layout):
+    out = ["-- GENERATED by tools/re/generate.py from GUI2D/layout.json. Do not edit.",
            "format_version = \"1.0\"", ""]
-    for panel, backdrop in panels:
-        out.append("%s = {" % panel.name)
-        out.append("\tS_backdrop = {{ path = \"%s\" }}," % backdrop)
-        if panel.name == "folded_back":
-            out.append("\tS_cable_origin = { offset = { 1885, 75 } },")
+    for name in PANELS:
+        p = layout[name]
+        out.append("%s = {" % name)
+        out.append("\tS_backdrop = {{ path = \"%s\" }}," % p["backdrop"])
+        if name == "folded_back":
+            out.append("\tS_cable_origin = { offset = { %d, %d } }," % CABLE_ORIGIN)
         out.append("\t{")
-        for node, (image, frames, w, h), x, y in panel.nodes:
-            frames_lua = ", frames = %d" % frames if frames > 1 else ""
-            out.append("\t\t%s = { offset = { %d, %d }, { path = \"%s\"%s } }," % (node, x, y, image, frames_lua))
+        for n in p["nodes"]:
+            frames = ", frames = %d" % n["frames"] if n["frames"] > 1 else ""
+            out.append("\t\t%s = { offset = { %d, %d }, { path = \"%s\"%s } }," % (n["node"], n["x"], n["y"], n["image"], frames))
         out.append("\t},")
         out.append("}")
         out.append("")
     return "\n".join(out)
 
 
-def hdgui(panels):
-    out = ["-- GENERATED by tools/re/generate.py (placeholder GUI, Phase 2). Do not edit.",
+def hdgui(layout):
+    out = ["-- GENERATED by tools/re/generate.py from GUI2D/layout.json. Do not edit.",
            "format_version = \"2.0\"", ""]
-    for panel, _ in panels:
-        out.append("%s = jbox.panel{" % panel.name)
+    for name in PANELS:
+        out.append("%s = jbox.panel{" % name)
         out.append("\tgraphics = { node = \"S_backdrop\" },")
-        if panel.name == "folded_back":
+        if name == "folded_back":
             out.append("\tcable_origin = { node = \"S_cable_origin\" },")
         out.append("\twidgets = {")
-        for w in panel.widgets:
-            out.append("\t\t" + w + ",")
+        for w in layout[name]["widgets"]:
+            fields = ["graphics = { node = \"%s\" }" % w["node"]]
+            fields += ["%s = %s" % (k, lua_value(v)) for k, v in w.items() if k not in ("type", "node")]
+            out.append("\t\tjbox.%s{ %s }," % (w["type"], ", ".join(fields)))
         out.append("\t},")
         out.append("}")
         out.append("")
     return "\n".join(out)
 
 
-def images_used(panels):
-    used = {}
-    for panel, backdrop in panels:
-        used[backdrop] = 1
-        for _, (image, frames, w, h), _, _ in panel.nodes:
-            used[image] = (frames, w, h)
-    return used
+def png_size(path):
+    import struct
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24])
+
+
+def check_layout(layout):
+    """Reason's rules this layout can break: every automatable property needs
+    a front-panel control, and (SDK 4.6) widgets must not overlap."""
+    front = {w.get("value", "").rsplit("/", 1)[-1] for w in layout["front"]["widgets"]}
+    missing = [p["name"] for p in PROPS if p["name"] not in front]
+    if missing:
+        sys.exit("no front-panel control for %s" % missing)
+    gui2d = os.path.join(RE, "GUI2D")
+    for name in PANELS:
+        rects = []
+        for n in layout[name]["nodes"]:
+            if n["image"] in REASON_PARTS:
+                w, h = REASON_PARTS[n["image"]]
+            else:
+                path = os.path.join(gui2d, n["image"] + ".png")
+                if not os.path.exists(path):
+                    continue  # images not rendered yet: sizes unknown
+                w, h = png_size(path)
+                h //= n["frames"]
+            rects.append((n["node"], n["x"], n["y"], n["x"] + w, n["y"] + h))
+        width = 3770
+        for node, x0, y0, x1, y1 in rects:
+            if x0 < 25 or x1 > width - 25:
+                sys.exit("%s/%s is within 25 px of the panel edge" % (name, node))
+        for i, a in enumerate(rects):
+            for b in rects[i + 1:]:
+                if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]:
+                    sys.exit("%s: %s and %s overlap" % (name, a[0], b[0]))
 
 
 def write(rel, text):
@@ -605,9 +530,13 @@ def main():
     write("re/motherboard_def.lua", motherboard())
     write("re/Resources/English/texts.lua", texts())
     write("re/src/ReProperties.h", header())
-    panels = layout()
-    write("re/GUI2D/device_2D.lua", device_2d(panels))
-    write("re/GUI2D/hdgui_2D.lua", hdgui(panels))
+    if os.path.exists(LAYOUT):
+        layout = load_layout()
+        check_layout(layout)
+        write("re/GUI2D/device_2D.lua", device_2d(layout))
+        write("re/GUI2D/hdgui_2D.lua", hdgui(layout))
+    else:
+        print("no %s: run tools/re/build_gui.py (MiniMoopReArt) for the GUI" % os.path.relpath(LAYOUT, ROOT))
 
 
 if __name__ == "__main__":
