@@ -552,11 +552,7 @@ public:
         const float cy = topStrip.getCentreY();
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, cy - 32.0f }, "device_name");
         lamp ("lamp_noteOn", "/custom_properties/noteOn", { 640.0f, cy - 18.0f }, 22.0f, Lamp::green, "Green", 2);
-        {
-            // Dark ink on the wood, with a light edge as if printed into it
-            legend (g, "NOTE ON", { 640.0f, cy + 42.5f }, 60.0f, 12.0f, 8.0f, juce::Colours::white.withAlpha (0.18f));
-            legend (g, "NOTE ON", { 640.0f, cy + 40.0f }, 60.0f, 12.0f, 8.0f, juce::Colour (0xf0181008));
-        }
+        woodLegend (g, "NOTE ON", { 640.0f, cy + 40.0f });
         reasonPart ("browse", "PatchBrowseGroup", 1, { 760.0f, cy - 55.0f }, "patch_browse_group");
         const auto nameLcd = lcdImage ({ 980, 110 });
         addNode ("patch_name", nameLcd, 1, { 1080.0f, cy - 55.0f });
@@ -564,23 +560,32 @@ public:
                                                      { "loader_alt_color", juce::Array<juce::var> { 150, 120, 70 } },
                                                      { "center", true }, { "text_style", "Bold LCD font" } });
         namePlate (g, { 3420.0f, cy }, S * 1.05f);
+
+        // The plug-in's MOD. AMT and FEEDBACK, left of the name plate
+        knob (g, id::modAmount, { 2830.0f, cy - 20.0f }, 36.0f, "pot", {}, 0, false);
+        woodLegend (g, "MOD. AMT", { 2830.0f, cy + 42.0f });
+        rocker (id::feedback, { 3060.0f, cy - 20.0f }, "Orange", true);
+        woodLegend (g, "FEEDBACK", { 3060.0f, cy + 42.0f });
+    }
+
+    /** Dark ink on the wood, with a light edge as if printed into it. */
+    void woodLegend (juce::Graphics& g, const juce::String& text, juce::Point<float> centre)
+    {
+        legend (g, text, centre.translated (0.0f, 2.5f), 70.0f, 12.0f, 8.0f, juce::Colours::white.withAlpha (0.18f));
+        legend (g, text, centre, 70.0f, 12.0f, 8.0f, juce::Colour (0xf0181008));
     }
 
     void leftWellControls (juce::Graphics& g)
     {
-        // The plug-in's settings strip, stacked, over the left-hand controller.
+        // VOICES, POLY and QUALITY, aligned in a column over the left-hand controller.
         const float cx = leftWell.getCentreX();
-        auto stacked = [&] (const char* param, const juce::String& caption, float y, int width) {
-            selector (g, param, caption, { std::round (cx - float (width + 67) * 0.5f), y }, width);
+        constexpr int lcdWidth = 250;
+        auto stacked = [&] (const char* param, const juce::String& caption, float y) {
+            selector (g, param, caption, { std::round (cx - float (lcdWidth + 67) * 0.5f), y }, lcdWidth);
         };
-        stacked (id::voiceMode, "VOICES", 300.0f, 200);
-        stacked (id::voices, "POLY", 470.0f, 110);
-        stacked (id::quality, "QUALITY", 640.0f, 250);
-        const float y = 850.0f;
-        knob (g, id::modAmount, { cx - 80.0f, y }, 40.0f, "pot", {}, 0, false);
-        legend (g, "MOD. AMT", { cx - 80.0f, y - 80.0f }, 56.0f, 14.0f, 8.5f, colours::stripLabel);
-        rocker (id::feedback, { cx + 85.0f, y }, "Orange", true);
-        legend (g, "FEEDBACK", { cx + 85.0f, y - 80.0f }, 60.0f, 14.0f, 8.5f, colours::stripLabel);
+        stacked (id::voiceMode, "VOICES", 310.0f);
+        stacked (id::voices, "POLY", 545.0f);
+        stacked (id::quality, "QUALITY", 780.0f);
         g.setColour (colours::stripLabel.withAlpha (0.3f));
         g.drawLine (leftWell.getX() + 40.0f, 960.0f, leftWell.getRight() - 40.0f, 960.0f, 2.0f);
 
