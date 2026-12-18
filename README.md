@@ -110,6 +110,7 @@ src/ui                   Resizable vector panel and sound-bank manager
 presets                  Built-in Factory sound bank
 tools/spice              Service-manual netlists and ngspice benchmarks
 tools/blep               Generator of the engine's BLEP tables (constexpr data)
+re/, tools/re            Reason Rack Extension (work in progress, see re/README.md)
 tests/                   Catch2 circuit, service-manual and performance tests
 ```
 
@@ -192,3 +193,11 @@ Third-party components keep their own licenses:
 
 - **JUCE 9.0.5** is used by the plugin and the standalone app (the DSP engine does not use it). JUCE is available under the AGPLv3 or a commercial JUCE license. The released binaries link JUCE under the AGPLv3, so each binary as a whole is distributed under the AGPLv3; its source is this repository.
 - **Catch2** is used by the unit tests only, under the Boost Software License 1.0.
+
+### Image credits
+
+The panel textures in `resources/` are royalty-free images from their authors. They are not covered by the MIT License, and they keep their source sites' license terms:
+
+- `resources/wood.jpg` (wooden case): image from [Magnific](https://www.magnific.com/fr/photos-gratuite/conception-fond-texture-pour-planchers-bois_16014663.htm).
+- `resources/brushed.jpg` (brushed-metal name plate): image from [Magnific](https://www.magnific.com/fr/photos-gratuite/plancher-bois-noir_4139256.htm).
+- `resources/leather.jpg` (panel covering): "Fabric 135" from [Texturelabs](https://texturelabs.org/textures/fabric_135/).
