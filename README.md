@@ -162,12 +162,14 @@ The `tools/` folder has interoperability tools for people who own other Minimoog
 | Arturia Mini V4 | `python3 tools/convert_arturia_mini_v4.py [library] [output]` | `/Library/Arturia/Presets/Mini V4` | `arturia-mini-v4-export.json` |
 | Cherry Audio Miniverse | `python3 tools/convert_miniverse.py [library] [output]` | `~/Library/Application Support/CherryAudio/Minimode/Factory Presets/Miniverse Presets` | `miniverse-export.json` |
 | Idle Foundry CA-72 | `python3 tools/convert_ca72.py [source] [output]` | `presets.toml` on GitHub (local file or URL accepted) | `ca-72-export.json` |
+| UAD Minimoog | `python3 tools/convert_uad_minimoog.py [library] [output]` | `/Library/Application Support/Universal Audio/Plug-Ins/uaudio_minimoog.lunacomponent/extras/nks` | `uad-minimoog-export.json` |
 
 The tools need only Python 3, with no extra packages. The plugins all model the same instrument, so each panel control is converted into Mini Moop's units, such as pot positions, semitones and the switches. Controls that Mini Moop does not have are dropped:
 
 - **Arturia Mini V4**: effects, arpeggiator, LFO and modulation matrix.
 - **Miniverse**: MIDI learn, MPE settings and the limiter. Each sub-folder becomes a category.
 - **CA-72**: LFOs, arpeggiator, macros, drive and continuous waveforms. Each preset's first tag becomes its category.
+- **UAD Minimoog**: LFO, alternate modulation sources, velocity sensitivity, note priority and trigger options are not converted. The first NKS type becomes the category. Envelope times and oscillator tuning are approximated; modulation using non-original sources will sound different.
 
 Some units are not documented by the vendors, for example Miniverse's contour times and glide, or Arturia's filter modulation and glide switches. These are estimated, so a converted sound can need small adjustments by ear.
 

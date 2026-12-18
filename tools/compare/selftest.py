@@ -184,6 +184,22 @@ def main() -> int:
     check(abs(r["fitted"]["lDecay"] - 3.0) <= 0.03, f"lDecay {r['fitted']['lDecay']} (expected 3)")
     check(r["summary"]["overall"] == "OK", f"overall {r['summary']['overall']}")
 
+    print("9. two-oscillator test: cutoff recovered on the knee, a darker top caught")
+    two = SAW | {"osc2On": 1, "osc2Wave": 2, "osc2Vol": 8, "osc2Freq": 3.2, "emphasis": 0}
+    y = rend.render(two, 48, 3.5)
+    r = compare.run_one(sidecar(tmp, "two", y, two | {"cutoff": 6.5}, ["cutoff"], kind="two-osc",
+                                notes=[[1.0, 3.5]], pitches=[130.8, 163.0], fit_below_hz=1300),
+                        None, args.out, th, False, lambda s: None)[0]
+    results.append(r)
+    check(abs(r["fitted"]["cutoff"] - 5) <= 0.05, f"cutoff {r['fitted']['cutoff']} (expected 5)")
+    check(r["summary"]["overall"] == "OK", f"overall {r['summary']['overall']}")
+    a = np.exp(-2 * np.pi * 3000.0 / SR)
+    r = compare.run_one(sidecar(tmp, "two-dark", lfilter([1 - a], [1, -a], y), two, kind="two-osc",
+                                notes=[[1.0, 3.5]], pitches=[130.8, 163.0]),
+                        None, args.out, th, False, lambda s: None)[0]
+    results.append(r)
+    check(r["summary"]["octave_bands"] in ("watch", "KO"), f"darker top: octave bands {r['summary']['octave_bands']}")
+
     index_page(args.out, results)
     print(f"\nreports: {args.out}")
     print("FAILED: " + "; ".join(FAILS) if FAILS else "all checks passed")

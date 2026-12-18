@@ -4,6 +4,7 @@
     python tools/compare/fetch_refs.py starsky-carr [--zip model-d.zip] [--dest DIR] [take ...]
     python tools/compare/fetch_refs.py behringer [--dest DIR] [slug ...]
     python tools/compare/fetch_refs.py legowelt [--dest DIR] [sample ...]
+    python tools/compare/fetch_refs.py uad --zip 'UAD Minimoog.zip' [--dest DIR] [take ...]
 
 Source `behringer`: a Behringer Model-D (a Minimoog Model D clone, not a
 Moog), recorded by Idle Foundry for their CA-72 comparison
@@ -46,6 +47,16 @@ in overdrive with the clean pass before it, and high sawtooth notes. Their
 settings were checked on the audio, not taken from a panel sheet, and each
 take's level is judged against the sawtooth's (`level_ref`). Kept in
 DIR/starsky-carr, not redistributed.
+
+Source `uad`: the UAD Minimoog plug-in (Universal Audio's emulation: software,
+not a Model D), bounced by the project at 48 kHz / 16-bit with a screenshot of
+the panel for each take. Not downloadable: --zip takes the zip of bounces and
+screenshots, checks the checksums and keeps them in DIR/uad. The tests replay
+the other sources' patches (waveforms, the Behringer filter takes, Starsky
+Carr's self-oscillation and feedback) from the plug-in's Default program; two
+factory presets that end on a held plateau use the settings its preset files
+give (tools/convert_uad_minimoog.py). Its audio is the output of a commercial
+plug-in: kept out of the repository.
 
 Standard library only.
 """
@@ -327,6 +338,20 @@ STARSKY = {
                               "a steady second of a sweep of CUTOFF",
                       "values": SELF_OSC | {"cutoff": 5.7}, "unknown": [], "pitch_by": "cutoff",
                       "level_ref": "starsky-carr-saw"},
+    # chapter 4th LPF opens on two sawtooths a third apart (130.5 and 162.5 Hz, equal levels: the
+    # mixer at 10 for both) through the filter. 5.5-10.5 s is steady, with the cutoff near 600 Hz
+    # and EMPHASIS 0 (1 or 2 fit the knee worse); then EMPHASIS goes up and the cutoff moves
+    # between chords, and the take ends on the filter self-oscillating alone (`self-osc-high`).
+    # The cutoff is fitted on the knee (below 1.3 kHz) and the slope above it judged: the
+    # harmonics go down to -95 dB re H1 at 4-8 kHz, far above the take's noise (-132 dB)
+    "filter-two-saws": {"file": "Model D#05 4th LPF.aif", "notes": [[5.5, 10.5]], "kind": "two-osc",
+                        "pitches": [130.4, 162.4],
+                        "what": "two sawtooths a third apart (oscillators 1 and 2, mixer 10 each) through "
+                                "the filter, EMPHASIS 0, held (the cutoff is fitted below 1.3 kHz)",
+                        "values": SAW10 | {"osc2On": 1, "osc2Wave": 2, "osc2Vol": 10, "osc2Freq": 3.2,
+                                           "cutoff": 5.5},
+                        "unknown": ["cutoff"], "fit_below_hz": 1300, "fit_range": {"cutoff": [3, 8]},
+                        "level_ref": "starsky-carr-saw"},
     # chapter Feedback/Overdrive: the take opens on a clean sawtooth (C3, 25 cents sharp), then the
     # output is patched back into EXTERNAL INPUT and its level raised by hand (15-23.5 s: the even
     # harmonics fall to -38 dB, then come back as the knob is turned back). The steady part
@@ -422,20 +447,183 @@ def fetch_starsky(names: list[str], zpath: pathlib.Path | None, dest: pathlib.Pa
             "values": spec["values"],
             "unknown": spec["unknown"],
         }
-        side |= {k: spec[k] for k in ("window", "notes", "kind", "pitch_by", "level_ref", "fit_range", "fit_each") if k in spec}
+        side |= {k: spec[k] for k in ("window", "notes", "kind", "pitches", "fit_below_hz", "pitch_by", "level_ref",
+                                  "fit_range", "fit_each") if k in spec}
         (refs / f"starsky-carr-{n}.json").write_text(json.dumps(side, indent=1) + "\n")
         print(f"{n}: {f} [{t0}, {t1}] s")
     return errors
 
 
+UAD_LICENSE = "recorded by the project from a commercial plug-in (UAD Minimoog demo): local analysis only"
+UAD_DESC = "UAD Minimoog plug-in (Universal Audio's emulation, not hardware), {file!r} {span}: {what}. {how}"
+# the bounces, 48 kHz / 16-bit AIFF, 16 s: file -> sha256. Not downloadable: they come with
+# the project's own zip of bounces and panel screenshots (--zip)
+UAD_FILES = {
+    "UAD - Sawtooth Bounced.aif": "2057f103ad0a33ba4635ac8f51be4ce9f5248fe9dcccf1871543ceeaf3103479",
+    "UAD - Square Bounced .aif": "d031f0efa96fa2cdc5da32a27117414bca6706e83f06540e8998efa9db8281c0",
+    "UAD - Triangle Bounced.aif": "398b4eb444344cf3d1c46cbfb320c21d97d50a23c9d9452342bc537a208634a6",
+    "UAD - Cutoff -2.aif": "f9bf4dedcb02b0483f9c5b70a13499c6d014763dedd7dd2fbee0c9d91477d7ba",
+    "UAD - Cutoff 0.aif": "7df429c4cb99fc1600fd246fcc18e9e748ac68de7dccda0e24985e1da56a10c6",
+    "UAD - Cutoof 2.aif": "c1a105b5c52c1a59c9bdc922fe9b9515157c637d85404b5c1266053101e26a15",
+    "UAD - Emphasis 4.aif": "c799475476b90b2feffa9b7438a3eedc0276df50e856ca7657a1656fb8ccb8a3",
+    "UAD - Emphasis 8.aif": "075ee2233aa97f680387e239e5cf7d5239ad83bf0fbdc86a5425b49023d98b8a",
+    "UAD - 1002 Hz.aif": "8d7c8ecd7208ab61259856fa26ae5e03bea1b5c53e43a990ecb40d729b6a99ba",
+    "UAD - 1475 Hz.aif": "5af3d8361419f2ea7b61349e9297b39cc5fe5e406961f2d08de1320f5b9c372e",
+    "UAD - feedback clean.aif": "d924093a1eb53435b67f508bcc979dd4b23f30782a08d2e843c522b57f904875",
+    "UAD - feedback overriden.aif": "a5e1ac8c0211637d064e3e02223ded8f1b9f0404b553b2b2ca1319697b9bdeee",
+    "UAD - Electrobass.aif": "217fcadea6ddf84e064e37841c8da379077d09c51f395c06462c389d060befc2",
+    "UAD - On Holliday.aif": "b0cac4548f5070544a2572f20601dbd1f3f2e5e8ca01267fd460422677e9d98e",
+    "UAD - Snare 1.aif": "3f4dc3f797366ca8a3846cf3c13e9a6cc6a37dd0161f9b851e27568ea121e4f7",
+    "UAD - UFO Landing 1.aif": "026d6b5c4439885a6561630fcb84bfc80564e5a70439ec7f531bd008648d30c4",
+}
+# Every bounce plays the same MIDI clip: four legato notes of 4 s, C3, B3, C3, B3 (C2/B2 for
+# the presets on 16'). The second pair repeats the first, so only the first two are compared.
+UAD_NOTES = [[0.0, 4.0], [4.0, 8.0]]
+# The patch tests start from the plug-in's Default program, as its screenshots show. Switches
+# were read from the screenshots' rockers (the reading agrees with the four factory presets'
+# stored settings): only oscillator 1 in the mixer, keyboard control off, DECAY off; MODULATION
+# AMOUNT (the wheel) at 0, so FILTER MODULATION does nothing. Dials read from the screenshots:
+# mixer 10, EMPHASIS and CONTOUR 0, loudness ATTACK minimum, DECAY about 600 ms and SUSTAIN 5
+# (each note falls about 8 dB in its first 2 s, then holds; the plateau is what is compared),
+# VOLUME about 4. CUTOFF sits at about +4 on the panel for the waveforms (fitted: see `cutoff`
+# UAD_OPEN), at the named value for the filter takes.
+UAD_BASE = NEUTRAL | {"osc1Range": 3, "osc1Vol": 10, "lDecay": 3.0, "lSustain": 5, "decayOn": 0, "volume": 4}
+UAD_OPEN = 9.3  # the waveforms' CUTOFF: about +4 on the screenshots; a fit on the sawtooth gives 9.26 (C3), 9.45 (B3)
+UAD = {
+    "saw": {"file": "UAD - Sawtooth Bounced.aif", "what": "one sawtooth, filter nearly open (C3, B3)",
+            "values": UAD_BASE | {"osc1Wave": 2, "cutoff": UAD_OPEN}},
+    "square": {"file": "UAD - Square Bounced .aif", "what": "one square, filter nearly open (C3, B3)",
+               "values": UAD_BASE | {"osc1Wave": 3, "cutoff": UAD_OPEN}, "level_ref": "uad-saw"},
+    "triangle": {"file": "UAD - Triangle Bounced.aif", "what": "one triangle, filter nearly open (C3, B3)",
+                 "values": UAD_BASE | {"osc1Wave": 0, "cutoff": UAD_OPEN}, "level_ref": "uad-saw"},
+    # the Behringer filter takes' patches: sawtooth, CUTOFF -2 / 0 / +2, EMPHASIS 0 / 4 / 8
+    "filter-cutoff-minus-2": {"file": "UAD - Cutoff -2.aif", "what": "one sawtooth, CUTOFF -2 (C3, B3)",
+                              "values": UAD_BASE | {"osc1Wave": 2, "cutoff": 3.0}, "level_ref": "uad-saw"},
+    "filter-cutoff-0": {"file": "UAD - Cutoff 0.aif", "what": "one sawtooth, CUTOFF 0 (C3, B3)",
+                        "values": UAD_BASE | {"osc1Wave": 2, "cutoff": 5.0}, "level_ref": "uad-saw"},
+    "filter-cutoff-2": {"file": "UAD - Cutoof 2.aif", "what": "one sawtooth, CUTOFF +2 (C3, B3)",
+                        "values": UAD_BASE | {"osc1Wave": 2, "cutoff": 7.0}, "level_ref": "uad-saw"},
+    "filter-emphasis-4": {"file": "UAD - Emphasis 4.aif", "what": "one sawtooth, CUTOFF 0, EMPHASIS 4 (C3, B3)",
+                          "values": UAD_BASE | {"osc1Wave": 2, "cutoff": 5.0, "emphasis": 4.0},
+                          "level_ref": "uad-saw"},
+    "filter-emphasis-8": {"file": "UAD - Emphasis 8.aif", "what": "one sawtooth, CUTOFF 0, EMPHASIS 8 (C3, B3)",
+                          "values": UAD_BASE | {"osc1Wave": 2, "cutoff": 5.0, "emphasis": 8.0},
+                          "level_ref": "uad-saw"},
+    # Starsky Carr's self-oscillation patch: mixer off, EMPHASIS 10, the pitch matched by CUTOFF
+    "self-osc": {"file": "UAD - 1002 Hz.aif", "what": "the filter self-oscillating alone (EMPHASIS 10, mixer off)",
+                 "values": UAD_BASE | {"osc1On": 0, "emphasis": 10, "cutoff": 5.0}, "pitch_by": "cutoff",
+                 "level_ref": "uad-saw"},
+    "self-osc-high": {"file": "UAD - 1475 Hz.aif",
+                      "what": "the filter self-oscillating alone, higher (EMPHASIS 10, mixer off)",
+                      "values": UAD_BASE | {"osc1On": 0, "emphasis": 10, "cutoff": 6.0}, "pitch_by": "cutoff",
+                      "level_ref": "uad-saw"},
+    # the plug-in's INPUT switch (bottom panel) on FEEDBACK emulates the output patched into
+    # EXTERNAL INPUT; its EXTERNAL INPUT VOLUME reads about 1.5, but the spectrum fits ours at
+    # about 0.5 (the two loops do not scale alike), so the range starts low. The clean take has
+    # the switch on EXTERNAL (nothing plugged in)
+    "feedback-clean": {"file": "UAD - feedback clean.aif",
+                       "what": "one sawtooth, filter nearly open, EXTERNAL INPUT on with nothing plugged in",
+                       "values": UAD_BASE | {"osc1Wave": 2, "cutoff": UAD_OPEN}, "level_ref": "uad-saw"},
+    "feedback": {"file": "UAD - feedback overriden.aif",
+                 "what": "the same sawtooth with the plug-in's feedback patch (INPUT on FEEDBACK), "
+                         "EXTERNAL INPUT VOLUME about 1.5 on its panel (fitted)",
+                 "values": UAD_BASE | {"osc1Wave": 2, "cutoff": UAD_OPEN, "feedback": 1, "extOn": 1, "extVol": 1.5},
+                 "unknown": ["extVol"], "fit_range": {"extVol": [0.25, 2.5]},
+                 "level_ref": "uad-feedback-clean"},
+}
+# Two factory presets that end on a held plateau, with the settings tools/convert_uad_minimoog.py
+# reads from the plug-in's own preset files (uad-minimoog-export.json in the zip). The converter
+# leaves out the LFO, velocity and trigger options; both presets have MODULATION AMOUNT 0.
+# Snare 1 (noise hits) and UFO Landing 1 (a sweep) have no held note: not comparable here.
+UAD_PRESETS = {
+    "electrobass": ("UAD - Electrobass.aif", "Electrobass",
+                    "two sawtooths a slow beat apart (16' and 8'), filter contour to SUSTAIN 0 (C2, B2)"),
+    "on-holiday": ("UAD - On Holliday.aif", "On Holiday",
+                   "two sawtooths a fourth apart, filter contour to SUSTAIN 0 (C2, B2)"),
+}
+
+
+def uad_preset_values(bank_path: pathlib.Path, preset: str) -> dict:
+    bank = json.loads(bank_path.read_text())
+    for cat in bank["categories"]:
+        for p in cat["presets"]:
+            if p["name"] == preset:
+                v = dict(p["values"])
+                v.pop("tune", None)  # the pitch is matched to the recording
+                v.pop("bendRange", None)  # an instrument setting
+                return v
+    raise KeyError(preset)
+
+
+def fetch_uad(names: list[str], zpath: pathlib.Path | None, dest: pathlib.Path, refs: pathlib.Path) -> int:
+    d = dest / "uad"
+    (d / "aif").mkdir(parents=True, exist_ok=True)
+    if zpath:  # flat names only: nothing outside aif/ and panel/
+        (d / "panel").mkdir(exist_ok=True)
+        with zipfile.ZipFile(zpath) as z:
+            for info in z.infolist():
+                name = pathlib.PurePosixPath(info.filename).name
+                if info.filename.startswith("__MACOSX") or not name:
+                    continue
+                if name in UAD_FILES:
+                    (d / "aif" / name).write_bytes(z.read(info))
+                elif name.endswith((".png", ".json")):
+                    (d / "panel" / name).write_bytes(z.read(info))
+    bank = d / "panel" / "uad-minimoog-export.json"
+    errors = 0
+    for n in names:
+        if n in UAD:
+            spec = dict(UAD[n])
+            how = "Settings read from the plug-in's screenshots"
+        elif n in UAD_PRESETS:
+            file, preset, what = UAD_PRESETS[n]
+            if not bank.exists():
+                print(f"{n}: needs --zip (the preset's settings are in its uad-minimoog-export.json)",
+                      file=sys.stderr)
+                errors += 1
+                continue
+            spec = {"file": file, "what": f"factory preset '{preset}', {what}",
+                    "values": uad_preset_values(bank, preset)}
+            how = "Settings from the preset file (tools/convert_uad_minimoog.py)"
+        else:
+            print(f"{n}: unknown take (known: {' '.join(list(UAD) + list(UAD_PRESETS))})", file=sys.stderr)
+            errors += 1
+            continue
+        f = d / "aif" / spec["file"]
+        if not f.exists() or sha256(f) != UAD_FILES[spec["file"]]:
+            print(f"{n}: {f} missing or not the expected file: run with --zip 'UAD Minimoog.zip'", file=sys.stderr)
+            errors += 1
+            continue
+        notes = spec.get("notes", UAD_NOTES)
+        side = {
+            "name": f"uad-{n}",
+            "reference": "UAD Minimoog",
+            "description": UAD_DESC.format(file=spec["file"], span=f"{notes[0][0]}-{notes[-1][1]} s",
+                                           what=spec["what"], how=how),
+            "audio": f"uad/aif/{spec['file']}",
+            "source": "the project's bounces of the UAD Minimoog plug-in, with panel screenshots",
+            "license": UAD_LICENSE,
+            "file_sha256": UAD_FILES[spec["file"]],
+            "values": spec["values"],
+            "unknown": spec.get("unknown", []),
+            "notes": notes,
+        }
+        side |= {k: spec[k] for k in ("pitch_by", "level_ref", "fit_range", "fit_each") if k in spec}
+        (refs / f"uad-{n}.json").write_text(json.dumps(side, indent=1) + "\n")
+        print(f"{n}: {f}")
+    return errors
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("source", choices=["starsky-carr", "behringer", "legowelt"])
+    ap.add_argument("source", choices=["starsky-carr", "behringer", "legowelt", "uad"])
     ap.add_argument("slugs", nargs="*", help=f"starsky-carr default: {' '.join(STARSKY)}; "
                                               f"behringer default: {' '.join(BEHRINGER_SLUGS)}; "
-                                              f"legowelt default: {' '.join(LEGOWELT)}")
+                                              f"legowelt default: {' '.join(LEGOWELT)}; "
+                                              f"uad default: {' '.join(list(UAD) + list(UAD_PRESETS))}")
     ap.add_argument("--dest", type=pathlib.Path, default=ROOT / "build/refs")
-    ap.add_argument("--zip", type=pathlib.Path, help="starsky-carr: the thread's zip, if downloaded by hand")
+    ap.add_argument("--zip", type=pathlib.Path, help="starsky-carr: the thread's zip, if downloaded by hand; "
+                                                     "uad: the zip of bounces and screenshots")
     args = ap.parse_args(argv)
     refs = HERE / "refs"
     refs.mkdir(exist_ok=True)
@@ -443,6 +631,9 @@ def main(argv=None) -> int:
     if args.source == "starsky-carr":
         z = args.zip.expanduser() if args.zip else None
         return 1 if fetch_starsky(args.slugs or list(STARSKY), z, dest, refs) else 0
+    if args.source == "uad":
+        z = args.zip.expanduser() if args.zip else None
+        return 1 if fetch_uad(args.slugs or list(UAD) + list(UAD_PRESETS), z, dest, refs) else 0
     if args.source == "legowelt":
         return 1 if fetch_legowelt(args.slugs or list(LEGOWELT), dest, refs) else 0
     return 1 if fetch_behringer(args.slugs or BEHRINGER_SLUGS, dest, refs) else 0
