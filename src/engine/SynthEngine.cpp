@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT
 // See the LICENSE file at the root of this repository.
 
+#include "../circuit/components/MathConstants.h"
 #include "SynthEngine.h"
 
 #include <algorithm>
@@ -35,15 +36,27 @@ void SynthEngine::prepare (double hostSampleRate, int maxBlockSize, int oversamp
     osFactor = oversampling >= 8 ? 8 : oversampling >= 4 ? 4 : oversampling >= 2 ? 2 : 1;
     decimator.prepare (osFactor);
     interpolator.prepare (osFactor);
-    osBuffer.assign (size_t (maxBlock * osFactor), 0.0);
-    extBuffer.assign (size_t (maxBlock * osFactor), 0.0);
-    refBuffer.assign (size_t (maxBlock * osFactor), 0.0);
+    osBuffer.fill (0.0);
+    extBuffer.fill (0.0);
+    refBuffer.fill (0.0);
     for (auto& v : voices)
         v.prepare (hostRate * osFactor);
     // Output coupling capacitor: ~3 Hz high-pass
-    dcCoeff = std::exp (-2.0 * M_PI * 3.0 / hostRate);
+    dcCoeff = std::exp (-2.0 * pi * 3.0 / hostRate);
     smoothCoeff = 1.0 - std::exp (-double (smoothChunk) / (0.010 * hostRate));
     dcState = dcPrevIn = 0.0;
+    lastChunkPeak = 0.0;
+}
+
+bool SynthEngine::isSilent (double threshold) const noexcept
+{
+    if (panel.a440 || target.a440 || lastChunkPeak > threshold)
+        return false;
+    const int active = alloc.activeVoiceCount();
+    for (int v = 0; v < active; ++v)
+        if (voices[size_t (v)].isActive())
+            return false;
+    return true;
 }
 
 void SynthEngine::setVoiceMode (bool poly, int n) noexcept
@@ -120,7 +133,7 @@ void SynthEngine::process (float* out, const float* in, int n) noexcept
             {
                 refPhase += inc;
                 if (refPhase >= 1.0) refPhase -= 1.0;
-                const double th = 2.0 * M_PI * refPhase;
+                const double th = 2.0 * pi * refPhase;
                 double wave = std::sin (th);
                 for (size_t k = 0; k < refHarmonics.size(); ++k)
                     wave += refHarmonics[k] * std::sin (double (k + 2) * th);
@@ -140,6 +153,7 @@ void SynthEngine::process (float* out, const float* in, int n) noexcept
         // No unit sounding: the lamp filament simply cools down.
         lamp = brightest >= 0.0 ? brightest : lamp * std::exp (-double (chunk) / (hostRate * 0.06));
 
+        double peak = 0.0;
         for (int i = 0; i < chunk; ++i)
         {
             double y = decimator.process (osBuffer.data() + size_t (i * osFactor));
@@ -148,8 +162,15 @@ void SynthEngine::process (float* out, const float* in, int n) noexcept
             dcPrevIn = y;
             dcState = hp;
             y = hp * outputScale * polyGain;
+            if (! std::isfinite (y))
+            {
+                y = 0.0;
+                dcState = dcPrevIn = 0.0;
+            }
+            peak = std::max (peak, std::abs (y));
             out[done + i] = float (y);
         }
+        lastChunkPeak = peak;
         done += chunk;
     }
 }

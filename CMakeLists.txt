@@ -55,7 +55,19 @@ else()
         target_compile_options(minimoop_dsp PRIVATE -O3 -ffp-contract=fast)
     endif()
 endif()
-set_target_properties(minimoop_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON)
+# C++17: the engine must also build with the Reason Rack Extension toolchain
+# (Jukebox SDK 4.6.0, clang 15, -std=c++17); the rest of the project is C++20.
+set_target_properties(minimoop_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+
+# Generator of src/circuit/components/BlepTablesData.h (run by hand after
+# changing BlepDesign.h; see tools/blep/make_blep_tables.cpp).
+add_executable(minimoop_blep_tables EXCLUDE_FROM_ALL tools/blep/make_blep_tables.cpp)
+target_include_directories(minimoop_blep_tables PRIVATE src)
+# Same floating-point flags as minimoop_dsp, where the tables used to be
+# computed at run time: the data stays identical to the bit.
+if(NOT MSVC)
+    target_compile_options(minimoop_blep_tables PRIVATE -O3 -ffp-contract=fast)
+endif()
 
 # ---------------------------------------------------------------------------
 # Plugin
@@ -185,7 +197,8 @@ if(MINIMOOP_BUILD_TESTS)
         tests/test_vca.cpp
         tests/test_filter_output.cpp
         tests/test_service_manual.cpp
-        tests/test_noise_a440.cpp)
+        tests/test_noise_a440.cpp
+        tests/test_portability.cpp)
     target_link_libraries(minimoop_tests PRIVATE minimoop_dsp Catch2::Catch2WithMain)
     target_compile_definitions(minimoop_tests PRIVATE
         MINIMOOP_SPICE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tools/spice")

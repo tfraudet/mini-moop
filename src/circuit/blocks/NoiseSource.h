@@ -34,6 +34,7 @@
 // NOISE LEVEL trim: Voice sets it as the service manual does, for -5 dB at the
 // main output.
 
+#include "../components/MathConstants.h"
 #include "../components/Passives.h"
 
 #include <array>
@@ -61,10 +62,10 @@ public:
         // the pole itself has to sit lower, below Nyquist. What lies above
         // Nyquist is then lost, not folded into the audio band.
         const double fc = std::fmin (whiteBandwidth, 0.45 * fs);
-        ampCoeff = 1.0 - std::exp (-2.0 * M_PI * fc / fs);
-        density = std::sqrt (0.5 * fs / (0.5 * M_PI * whiteBandwidth));
+        ampCoeff = 1.0 - std::exp (-2.0 * pi * fc / fs);
+        density = std::sqrt (0.5 * fs / (0.5 * pi * whiteBandwidth));
         // Flicker component: leaky integrator corner ~ 20 Hz
-        flickerCoeff = std::exp (-2.0 * M_PI * 20.0 / fs);
+        flickerCoeff = std::exp (-2.0 * pi * 20.0 / fs);
         makePinkNetwork();
         pinkState.fill (0.0);
         // Red noise: R12 10K into C7 0.15 uF, then Q6's load (R24 10K beside
