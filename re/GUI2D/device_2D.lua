@@ -67,6 +67,13 @@ front = {
 		knob_volume = { offset = { 2490, 320 }, { path = "Knob_20_63frames", frames = 63 } },
 		button_mainOn = { offset = { 2490, 520 }, { path = "Button_15_2frames", frames = 2 } },
 		button_a440 = { offset = { 2490, 660 }, { path = "Button_15_2frames", frames = 2 } },
+		button_fbLowPass = { offset = { 2670, 320 }, { path = "Button_15_2frames", frames = 2 } },
+		display_drift = { offset = { 2670, 478 }, { path = "ValueDisplay" } },
+		updown_drift = { offset = { 2985, 460 }, { path = "UpDownButton_01_3frames", frames = 3 } },
+		display_unitSeed = { offset = { 2670, 673 }, { path = "ValueDisplay" } },
+		updown_unitSeed = { offset = { 2985, 655 }, { path = "UpDownButton_01_3frames", frames = 3 } },
+		display_bendRange = { offset = { 2670, 868 }, { path = "ValueDisplay" } },
+		updown_bendRange = { offset = { 2985, 850 }, { path = "UpDownButton_01_3frames", frames = 3 } },
 	},
 }
 
@@ -77,13 +84,6 @@ back = {
 		jack_left = { offset = { 700, 300 }, { path = "SharedAudioJack", frames = 3 } },
 		jack_right = { offset = { 850, 300 }, { path = "SharedAudioJack", frames = 3 } },
 		jack_ext = { offset = { 1100, 300 }, { path = "SharedAudioJack", frames = 3 } },
-		button_fbLowPass = { offset = { 1500, 300 }, { path = "Button_15_2frames", frames = 2 } },
-		display_drift = { offset = { 1655, 318 }, { path = "ValueDisplay" } },
-		updown_drift = { offset = { 1970, 300 }, { path = "UpDownButton_01_3frames", frames = 3 } },
-		display_unitSeed = { offset = { 2105, 318 }, { path = "ValueDisplay" } },
-		updown_unitSeed = { offset = { 2420, 300 }, { path = "UpDownButton_01_3frames", frames = 3 } },
-		display_bendRange = { offset = { 2555, 318 }, { path = "ValueDisplay" } },
-		updown_bendRange = { offset = { 2870, 300 }, { path = "UpDownButton_01_3frames", frames = 3 } },
 	},
 }
 
