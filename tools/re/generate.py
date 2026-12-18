@@ -139,8 +139,9 @@ for i, p in enumerate(PROPS):
 
 BY_NAME = {p["name"]: p for p in PROPS}
 
-# Properties settable in the patch or song but shown on the back panel.
-BACK = ["fbLowPass", "drift", "unitSeed", "bendRange"]
+# Instrument settings. Reason requires every automatable property to have a
+# control on the front panel, so they cannot live on the back alone.
+SETTINGS = ["fbLowPass", "drift", "unitSeed", "bendRange"]
 
 
 def steps(p):
@@ -418,6 +419,7 @@ SECTIONS = [
     ["cutoff", "emphasis", "contourAmt", "kbd1", "kbd2"],
     ["fAttack", "fDecay", "fSustain", "lAttack", "lDecay", "lSustain"],
     ["volume", "mainOn", "a440"],
+    SETTINGS,
 ]
 TOP_STRIP = ["voiceMode", "voices", "quality", "modAmount", "feedback"]
 LEFT = ["glideOn", "decayOn"]
@@ -508,12 +510,6 @@ def layout():
              "jbox.audio_output_socket{ graphics = { node = \"%s\" }, socket = \"/audio_outputs/right\" }")
     back.add("jack_ext", JACK, 1100, 300,
              "jbox.audio_input_socket{ graphics = { node = \"%s\" }, socket = \"/audio_inputs/ext\" }")
-    x = 1500
-    for n in BACK:
-        p = BY_NAME[n]
-        w, h = item_size(p)
-        back.place(p, x, 300)
-        x += w + 70
 
     folded_front = Panel("folded_front")
     folded_front.add("tape", TAPE_H, 60, 42, "jbox.device_name{ graphics = { node = \"%s\" } }")

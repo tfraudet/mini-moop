@@ -46,6 +46,7 @@ private:
     TJBox_PropertyRef pitchBendRef {}, modWheelRef {}, sustainRef {}, noteOnRef {}, overloadRef {};
 
     TJBox_Float64 lastReset = 0.0;
+    bool firstBatch = true;
     double masterTuneCents = 0.0;
     bool dirty = true;     // custom properties changed since they were last read
     bool sustainDown = false;

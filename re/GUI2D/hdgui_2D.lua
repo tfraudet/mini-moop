@@ -67,6 +67,13 @@ front = jbox.panel{
 		jbox.analog_knob{ graphics = { node = "knob_volume" }, value = "/custom_properties/volume" },
 		jbox.toggle_button{ graphics = { node = "button_mainOn" }, value = "/custom_properties/mainOn" },
 		jbox.toggle_button{ graphics = { node = "button_a440" }, value = "/custom_properties/a440" },
+		jbox.toggle_button{ graphics = { node = "button_fbLowPass" }, value = "/custom_properties/fbLowPass" },
+		jbox.value_display{ graphics = { node = "display_drift" }, value = "/custom_properties/drift", text_style = "Bold LCD font", text_color = { 255, 196, 0 } },
+		jbox.up_down_button{ graphics = { node = "updown_drift" }, value = "/custom_properties/drift", show_automation_rect = false },
+		jbox.value_display{ graphics = { node = "display_unitSeed" }, value = "/custom_properties/unitSeed", text_style = "Bold LCD font", text_color = { 255, 196, 0 } },
+		jbox.up_down_button{ graphics = { node = "updown_unitSeed" }, value = "/custom_properties/unitSeed", show_automation_rect = false },
+		jbox.value_display{ graphics = { node = "display_bendRange" }, value = "/custom_properties/bendRange", text_style = "Bold LCD font", text_color = { 255, 196, 0 } },
+		jbox.up_down_button{ graphics = { node = "updown_bendRange" }, value = "/custom_properties/bendRange", show_automation_rect = false },
 	},
 }
 
@@ -77,13 +84,6 @@ back = jbox.panel{
 		jbox.audio_output_socket{ graphics = { node = "jack_left" }, socket = "/audio_outputs/left" },
 		jbox.audio_output_socket{ graphics = { node = "jack_right" }, socket = "/audio_outputs/right" },
 		jbox.audio_input_socket{ graphics = { node = "jack_ext" }, socket = "/audio_inputs/ext" },
-		jbox.toggle_button{ graphics = { node = "button_fbLowPass" }, value = "/custom_properties/fbLowPass" },
-		jbox.value_display{ graphics = { node = "display_drift" }, value = "/custom_properties/drift", text_style = "Bold LCD font", text_color = { 255, 196, 0 } },
-		jbox.up_down_button{ graphics = { node = "updown_drift" }, value = "/custom_properties/drift", show_automation_rect = false },
-		jbox.value_display{ graphics = { node = "display_unitSeed" }, value = "/custom_properties/unitSeed", text_style = "Bold LCD font", text_color = { 255, 196, 0 } },
-		jbox.up_down_button{ graphics = { node = "updown_unitSeed" }, value = "/custom_properties/unitSeed", show_automation_rect = false },
-		jbox.value_display{ graphics = { node = "display_bendRange" }, value = "/custom_properties/bendRange", text_style = "Bold LCD font", text_color = { 255, 196, 0 } },
-		jbox.up_down_button{ graphics = { node = "updown_bendRange" }, value = "/custom_properties/bendRange", show_automation_rect = false },
 	},
 }
 

@@ -49,7 +49,8 @@ ReDevice::ReDevice (double sampleRate, int unitSeed, int quality)
     sustainRef = JBox_MakePropertyRef (customProps, "sustain");
     noteOnRef = JBox_MakePropertyRef (customProps, "noteOn");
     overloadRef = JBox_MakePropertyRef (customProps, "overload");
-    lastReset = JBox_LoadMOMPropertyAsNumber (transport, kJBox_TransportRequestResetAudio);
+    // No MOM reads here: Jukebox forbids them in CreateNativeObject. The
+    // reset counter is first read in the first batch.
 }
 
 void ReDevice::readProperties() noexcept
@@ -167,7 +168,12 @@ void ReDevice::renderBatch (const TJBox_PropertyDiff diffs[], TJBox_UInt32 count
 {
     // Reset Device / transport "reset audio": silence every unit
     const TJBox_Float64 reset = JBox_LoadMOMPropertyAsNumber (transport, kJBox_TransportRequestResetAudio);
-    if (reset != lastReset)
+    if (firstBatch)
+    {
+        firstBatch = false;
+        lastReset = reset;
+    }
+    else if (reset != lastReset)
     {
         lastReset = reset;
         engine.allNotesOff();
