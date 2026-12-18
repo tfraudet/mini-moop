@@ -119,21 +119,21 @@
         "node": "knob_tune",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 500,
+        "x": 545,
         "y": 340
       },
       {
         "node": "knob_glide",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 500,
+        "x": 545,
         "y": 770
       },
       {
         "node": "knob_modMix",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 500,
+        "x": 545,
         "y": 1200
       },
       {
