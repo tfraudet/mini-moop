@@ -300,7 +300,7 @@ const en = {
     allReleases: 'All releases and release notes',
   },
   footer: {
-    license: 'Mini Moop is free software, licensed under the GNU AGPLv3 or later.',
+    license: 'Mini Moop is free and open-source software; its source code is released under the MIT License.',
     trademark:
       'Minimoog and Model D are trademarks of Moog Music Inc. Mini Moop is an independent personal project, not affiliated with or endorsed by Moog Music, and uses no original logo or artwork.',
     builtWith: 'Built with JUCE.',
