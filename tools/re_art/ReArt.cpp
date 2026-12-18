@@ -38,6 +38,7 @@ namespace
 // ---------------------------------------------------------------- geometry
 constexpr int W = 3770, H = 1725, FOLDED_H = 150;
 constexpr float cheek = 70.0f;                                   // wooden side cheeks
+constexpr float backCheek = 25.0f;                               // narrower at the back
 const juce::Rectangle<float> topStrip { 90.0f, 25.0f, 3590.0f, 150.0f };
 const juce::Rectangle<float> leftWell { 90.0f, 195.0f, 350.0f, 1505.0f };
 const juce::Rectangle<float> mainPanel { 460.0f, 195.0f, 3220.0f, 1505.0f };
@@ -167,13 +168,13 @@ public:
         g.fillRect (r.withHeight (8.0f * S));
     }
 
-    juce::Image background (int height)
+    juce::Image background (int height, float cheekWidth = cheek)
     {
         juce::Image img (juce::Image::ARGB, W, height, true);
         juce::Graphics g (img);
         const auto all = img.getBounds().toFloat();
-        paintWood (g, all.withWidth (cheek), true);
-        paintWood (g, all.withLeft (float (W) - cheek), true);
+        paintWood (g, all.withWidth (cheekWidth), true);
+        paintWood (g, all.withLeft (float (W) - cheekWidth), true);
         g.setColour (juce::Colours::black.withAlpha (0.6f));
         g.drawRect (all, 3.0f);
         return img;
@@ -542,7 +543,7 @@ public:
         if (image == "TapeHorz") return { 400, 65 };
         if (image == "PatchBrowseGroup") return { 290, 110 };
         if (image == "SharedAudioJack") return { 95, 105 };
-        if (image == "Powercord_12_1frames") return { 510, 585 };
+        if (image == "PowercordOut") return { 545, 550 };
         return { 50, 50 };
     }
 
@@ -783,9 +784,11 @@ public:
     void back()
     {
         panel = "back";
-        auto bg = background (H);
+        // Narrow cheeks at the back: the 25 px RE2DRender keeps free of
+        // controls, so the power cord can run up to the right one.
+        auto bg = background (H, backCheek);
         juce::Graphics g (bg);
-        recess (g, { 90.0f, 25.0f, 3590.0f, float (H) - 50.0f });
+        recess (g, { backCheek + 12.0f, 25.0f, float (W) - 2.0f * backCheek - 24.0f, float (H) - 50.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 62.0f }, "device_name");
         namePlate (g, { 3330.0f, 150.0f }, S * 1.6f);
 
@@ -819,8 +822,9 @@ public:
         legend (g, "MONO, INTO THE MIXER", { extX, jackY - 60.0f }, 200.0f, 18.0f, 13.0f, colours::legendDim);
         reasonPart ("jack_ext", "SharedAudioJack", 3, { extX - 47.5f, jackY }, "audio_input_socket", "/audio_inputs/ext");
 
-        // Power cord (Reason stock decoration), bottom right
-        reasonPart ("powercord", "Powercord_12_1frames", 1, { 3120.0f, 1110.0f }, "static_decoration");
+        // Power cord (Reason's Powercord_14, cut by build_gui.py), bottom right:
+        // cut against the right cheek, the cord leaves the device behind it.
+        reasonPart ("powercord", "PowercordOut", 1, { float (W) - backCheek - 545.0f, 1150.0f }, "static_decoration");
 
         makePreview (bg);
         images["Back"] = bg;
@@ -846,9 +850,9 @@ public:
     void foldedBack()
     {
         panel = "folded_back";
-        auto bg = background (FOLDED_H);
+        auto bg = background (FOLDED_H, backCheek);
         juce::Graphics g (bg);
-        recess (g, { 90.0f, 12.0f, 3590.0f, float (FOLDED_H) - 24.0f });
+        recess (g, { backCheek + 12.0f, 12.0f, float (W) - 2.0f * backCheek - 24.0f, float (FOLDED_H) - 24.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 42.0f }, "device_name");
         images["FoldedBack"] = bg;
     }
