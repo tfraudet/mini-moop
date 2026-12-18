@@ -38,9 +38,9 @@ namespace
 // ---------------------------------------------------------------- geometry
 constexpr int W = 3770, H = 1725, FOLDED_H = 150;
 constexpr float cheek = 70.0f;                                   // wooden side cheeks
-const juce::Rectangle<float> topStrip { 90.0f, 25.0f, 3590.0f, 262.0f };
-const juce::Rectangle<float> leftWell { 90.0f, 305.0f, 350.0f, 1395.0f };
-const juce::Rectangle<float> mainPanel { 460.0f, 305.0f, 3220.0f, 1395.0f };
+const juce::Rectangle<float> topStrip { 90.0f, 25.0f, 3590.0f, 150.0f };
+const juce::Rectangle<float> leftWell { 90.0f, 195.0f, 350.0f, 1505.0f };
+const juce::Rectangle<float> mainPanel { 460.0f, 195.0f, 3220.0f, 1505.0f };
 
 // The plug-in's front panel (34..1366 x 26..446) mapped onto mainPanel.
 constexpr float plugLeft = 34.0f, plugTop = 26.0f, plugW = 1332.0f, plugH = 420.0f;
@@ -85,7 +85,7 @@ public:
     std::map<juce::String, juce::Image> images;   // our images, by name (written at the end)
     std::vector<Node> nodes;
     std::vector<Widget> widgets;
-    juce::Image preview;                          // the front with every control at its default
+    std::map<juce::String, juce::Image> previews; // panels with every control at its default
     juce::String panel;                           // panel being laid out
 
     // ------------------------------------------------------------ drawing helpers
@@ -109,6 +109,18 @@ public:
         profile.addColour (0.6, juce::Colours::white.withAlpha (0.04f));
         g.setGradientFill (profile);
         g.fillRect (area);
+    }
+
+    /** The top strip: a wooden board set into the case. */
+    void woodStrip (juce::Graphics& g, juce::Rectangle<float> r) const
+    {
+        g.setColour (juce::Colours::black.withAlpha (0.55f));
+        g.fillRect (r.expanded (2.0f * S));
+        paintWood (g, r, false);
+        juce::ColourGradient top (juce::Colours::black.withAlpha (0.45f), r.getTopLeft(),
+                                  juce::Colours::transparentBlack, r.getTopLeft().translated (0.0f, 6.0f * S), false);
+        g.setGradientFill (top);
+        g.fillRect (r.withHeight (6.0f * S));
     }
 
     void recess (juce::Graphics& g, juce::Rectangle<float> r) const
@@ -337,6 +349,9 @@ public:
         keepImage (image, [&] {
             juce::Image img (juce::Image::ARGB, size.x, size.y, true);
             juce::Graphics g (img);
+            // The plug-in's window is translucent: make it opaque so it reads on wood too.
+            g.setColour (juce::Colour (0xff0d0c0b));
+            g.fillRoundedRectangle (img.getBounds().toFloat().reduced (2.0f), 8.0f);
             g.addTransform (juce::AffineTransform::scale (S));
             PanelLookAndFeel::drawLcdWindow (g, juce::Rectangle<float> (float (size.x) / S, float (size.y) / S));
             return img;
@@ -458,20 +473,25 @@ public:
         panel = "front";
         auto bg = background (H);
         juce::Graphics g (bg);
-        recess (g, topStrip);
+        woodStrip (g, topStrip);
         recess (g, leftWell);
         recess (g, mainPanel);
 
         topStripControls (g);
-        leftHandController (g);
+        leftWellControls (g);
         mainPanelControls (g);
+        makePreview (bg);
+        images["Front"] = bg;
+    }
 
-        // Preview: the background with every control at its default.
+    /** The panel with every control at its default (to check the layout). */
+    void makePreview (const juce::Image& bg)
+    {
         auto finished = bg.createCopy();
         {
             juce::Graphics pg (finished);
             for (const auto& n : nodes)
-                if (n.panel == "front")
+                if (n.panel == panel)
                 {
                     const auto found = images.find (n.image);
                     int frame = 0;
@@ -489,8 +509,7 @@ public:
                     }
                 }
         }
-        preview = finished;
-        images["Front"] = bg;
+        previews[panel] = finished;
     }
 
     std::map<juce::String, int> previewFrames;
@@ -505,44 +524,45 @@ public:
 
     void topStripControls (juce::Graphics& g)
     {
-        // Row 1: Reason's parts, the Note On lamp, the patch name, the name plate.
-        reasonPart ("tape", "TapeHorz", 1, { 130.0f, 62.0f }, "device_name");
-        lamp ("lamp_noteOn", "/custom_properties/noteOn", { 640.0f, 88.0f }, 22.0f, Lamp::green, "Green", 2);
-        legend (g, "NOTE ON", { 640.0f, 140.0f }, 60.0f, 12.0f, 8.0f, colours::stripLabel);
-        reasonPart ("browse", "PatchBrowseGroup", 1, { 760.0f, 40.0f }, "patch_browse_group");
+        // Reason's parts, the Note On lamp, the patch name, the name plate.
+        const float cy = topStrip.getCentreY();
+        reasonPart ("tape", "TapeHorz", 1, { 130.0f, cy - 32.0f }, "device_name");
+        lamp ("lamp_noteOn", "/custom_properties/noteOn", { 640.0f, cy - 18.0f }, 22.0f, Lamp::green, "Green", 2);
+        {
+            // Dark ink on the wood, with a light edge as if printed into it
+            legend (g, "NOTE ON", { 640.0f, cy + 42.5f }, 60.0f, 12.0f, 8.0f, juce::Colours::white.withAlpha (0.18f));
+            legend (g, "NOTE ON", { 640.0f, cy + 40.0f }, 60.0f, 12.0f, 8.0f, juce::Colour (0xf0181008));
+        }
+        reasonPart ("browse", "PatchBrowseGroup", 1, { 760.0f, cy - 55.0f }, "patch_browse_group");
         const auto nameLcd = lcdImage ({ 980, 110 });
-        addNode ("patch_name", nameLcd, 1, { 1080.0f, 40.0f });
+        addNode ("patch_name", nameLcd, 1, { 1080.0f, cy - 55.0f });
         addWidget ("patch_name", "patch_name", {}, { { "fg_color", juce::Array<juce::var> { 240, 165, 54 } },
                                                      { "loader_alt_color", juce::Array<juce::var> { 150, 120, 70 } },
                                                      { "center", true }, { "text_style", "Bold LCD font" } });
-        namePlate (g, { 3420.0f, 95.0f }, S * 1.05f);
-
-        // Row 2: the plug-in's settings strip, then the instrument settings.
-        const float y = 198.0f;
-        selector (g, id::voiceMode, "VOICES", { 130.0f, y }, 200);
-        selector (g, id::voices, "POLY", { 470.0f, y }, 110);
-        selector (g, id::quality, "QUALITY", { 720.0f, y }, 250);
-        knob (g, id::modAmount, { 1150.0f, y + 30.0f }, 40.0f, "pot", {}, 0, false);
-        legend (g, "MOD. AMT", { 1150.0f, y - 26.0f }, 70.0f, 14.0f, 8.5f, colours::stripLabel);
-        rocker (id::feedback, { 1360.0f, y + 38.0f }, "Orange", true);
-        legend (g, "FEEDBACK", { 1360.0f, y - 26.0f }, 80.0f, 14.0f, 8.5f, colours::stripLabel);
-
-        // Instrument settings (kept with the song, not in patches)
-        g.setColour (colours::stripLabel.withAlpha (0.35f));
-        g.drawLine (1520.0f, 165.0f, 1520.0f, 275.0f, 2.0f);
-        selector (g, id::drift, "ANALOG DRIFT", { 1580.0f, y }, 130);
-        selector (g, id::unitSeed, "UNIT", { 1870.0f, y }, 150);
-        selector (g, id::bendRange, "BEND RANGE", { 2180.0f, y }, 110);
-        rocker (id::fbLowPass, { 2520.0f, y + 38.0f }, "Blue", true);
-        legend (g, "FB. LOW-PASS", { 2520.0f, y - 26.0f }, 90.0f, 14.0f, 8.5f, colours::stripLabel);
+        namePlate (g, { 3420.0f, cy }, S * 1.05f);
     }
 
-    void leftHandController (juce::Graphics& g)
+    void leftWellControls (juce::Graphics& g)
     {
-        // The plug-in's group (GLIDE / DECAY rockers over the PITCH and MOD.
-        // wheels, x 44..152, y 536..745) centred in the left well.
-        const auto c = leftWell.getCentre();
-        auto L = [&] (float x, float y) { return juce::Point<float> (c.x + (x - 98.0f) * S, c.y + (y - 655.0f) * S * 1.25f); };
+        // The plug-in's settings strip, stacked, over the left-hand controller.
+        const float cx = leftWell.getCentreX();
+        auto stacked = [&] (const char* param, const juce::String& caption, float y, int width) {
+            selector (g, param, caption, { std::round (cx - float (width + 67) * 0.5f), y }, width);
+        };
+        stacked (id::voiceMode, "VOICES", 300.0f, 200);
+        stacked (id::voices, "POLY", 470.0f, 110);
+        stacked (id::quality, "QUALITY", 640.0f, 250);
+        const float y = 850.0f;
+        knob (g, id::modAmount, { cx - 80.0f, y }, 40.0f, "pot", {}, 0, false);
+        legend (g, "MOD. AMT", { cx - 80.0f, y - 80.0f }, 56.0f, 14.0f, 8.5f, colours::stripLabel);
+        rocker (id::feedback, { cx + 85.0f, y }, "Orange", true);
+        legend (g, "FEEDBACK", { cx + 85.0f, y - 80.0f }, 60.0f, 14.0f, 8.5f, colours::stripLabel);
+        g.setColour (colours::stripLabel.withAlpha (0.3f));
+        g.drawLine (leftWell.getX() + 40.0f, 960.0f, leftWell.getRight() - 40.0f, 960.0f, 2.0f);
+
+        // The plug-in's left-hand controller (GLIDE / DECAY rockers over the
+        // PITCH and MOD. wheels, x 44..152, y 536..785), lower in the well.
+        auto L = [&] (float x, float yy) { return juce::Point<float> (cx + (x - 98.0f) * S, 1330.0f + (yy - 655.0f) * S * 1.15f); };
         rocker (id::glideOn, L (69.0f, 561.0f), "Orange", false);
         rocker (id::decayOn, L (127.0f, 561.0f), "Blue", false);
         legend (g, "GLIDE", L (69.0f, 606.0f), 50.0f, 11.0f, 9.0f);
@@ -743,7 +763,22 @@ public:
         legend (g, "EXTERNAL INPUT", { 2000.0f, 560.0f }, 160.0f, 14.0f, 10.0f);
         legend (g, "MONO, INTO THE MIXER", { 2000.0f, 610.0f }, 160.0f, 12.0f, 8.0f, colours::legendDim);
         reasonPart ("jack_ext", "SharedAudioJack", 3, { 1952.0f, 650.0f }, "audio_input_socket", "/audio_inputs/ext");
-        legend (g, "The audio outputs carry the same mono signal.", { 1700.0f, 900.0f }, 400.0f, 12.0f, 8.0f, colours::legendDim);
+        legend (g, "The audio outputs carry the same mono signal.", { 1700.0f, 860.0f }, 400.0f, 12.0f, 8.0f, colours::legendDim);
+
+        // Instrument settings: kept with the song, not in patches, not automatable.
+        const juce::Rectangle<float> box { 1000.0f, 1040.0f, 1660.0f, 420.0f };
+        g.setColour (colours::stripLabel.withAlpha (0.3f));
+        g.drawRoundedRectangle (box, 12.0f, 2.0f);
+        legend (g, "INSTRUMENT SETTINGS", { box.getCentreX(), box.getY() + 50.0f }, 200.0f, 14.0f, 10.0f);
+        legend (g, "Saved with the song, not with patches.", { box.getCentreX(), box.getBottom() - 50.0f }, 400.0f, 12.0f, 8.0f,
+                colours::legendDim);
+        const float y = box.getY() + 190.0f;
+        selector (g, id::drift, "ANALOG DRIFT", { 1100.0f, y }, 130);
+        selector (g, id::unitSeed, "UNIT", { 1460.0f, y }, 150);
+        selector (g, id::bendRange, "BEND RANGE", { 1840.0f, y }, 110);
+        rocker (id::fbLowPass, { 2400.0f, y + 38.0f }, "Blue", true);
+        legend (g, "FB. LOW-PASS", { 2400.0f, y - 26.0f }, 90.0f, 14.0f, 8.5f, colours::stripLabel);
+        makePreview (bg);
         images["Back"] = bg;
     }
 
@@ -786,11 +821,12 @@ public:
             juce::FileOutputStream s (f);
             ok = ok && s.openedOk() && png.writeImageToStream (img, s);
         }
+        for (const auto& [name, img] : previews)
         {
-            const auto f = out.getChildFile ("preview_front.png");
+            const auto f = out.getChildFile ("preview_" + name + ".png");
             f.deleteFile();
             juce::FileOutputStream s (f);
-            png.writeImageToStream (preview, s);
+            png.writeImageToStream (img, s);
         }
 
         auto* root = new juce::DynamicObject();
