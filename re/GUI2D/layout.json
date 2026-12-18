@@ -61,17 +61,17 @@
       },
       {
         "node": "knob_modAmount",
-        "image": "Pot190_63",
+        "image": "Pot205_63",
         "frames": 63,
-        "x": 170,
-        "y": 430
+        "x": 160,
+        "y": 400
       },
       {
         "node": "rocker_feedback",
         "image": "RockerOrangeH",
         "frames": 2,
         "x": 200,
-        "y": 750
+        "y": 730
       },
       {
         "node": "rocker_glideOn",
