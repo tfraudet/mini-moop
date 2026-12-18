@@ -608,8 +608,9 @@ public:
         rocker (id::decayOn, L (127.0f, 561.0f), "Blue", false);
         legend (g, "GLIDE", L (69.0f, 606.0f), 50.0f, 11.0f, 9.0f);
         legend (g, "DECAY", L (127.0f, 606.0f), 50.0f, 11.0f, 9.0f);
-        wheel (true, L (69.0f, 680.0f));
-        wheel (false, L (127.0f, 680.0f));
+        // (the wheels a little lower, nearer their legends)
+        wheel (true, L (69.0f, 680.0f).translated (0.0f, 60.0f));
+        wheel (false, L (127.0f, 680.0f).translated (0.0f, 60.0f));
         legend (g, "PITCH", L (69.0f, 770.0f), 50.0f, 11.0f, 9.0f);
         legend (g, "MOD.", L (127.0f, 770.0f), 50.0f, 11.0f, 9.0f);
     }
