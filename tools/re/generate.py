@@ -125,7 +125,10 @@ PROPS = [
     dict(switch("fbLowPass", "Feedback Patch Low-Pass", "FB LowPs", "FBLP", True), persistence="song"),
     choice("voiceMode", "Voice Mode", "V Mode", "VMod", ["Mono", "Poly"], 0),
     integer("voices", "Poly Voices", "Voices", "Vcs", 2, 8, 6),
-    dict(choice("quality", "Quality", "Quality", "Qual", ["Eco", "High", "Ultra"], 1), persistence="song"),
+    # Named as in the plug-in: the factors are those at 44.1/48 kHz. At higher
+    # host rates the factor drops to keep the same internal rate (and CPU):
+    # 88.2/96 kHz halves it, 192 kHz divides it by four (ReDevice::oversamplingFor).
+    dict(choice("quality", "Quality", "Quality", "Qual", ["Eco 2x", "High 4x", "Ultra 8x"], 1), persistence="song"),
     dict(integer("drift", "Analog Drift", "Drift", "Drft", 0.0, 3.0, 1.0, scale=0.1, decimals=1), persistence="song"),
     dict(integer("unitSeed", "Unit", "Unit", "Unit", 1, 999, 1), persistence="song"),
     dict(integer("bendRange", "Bend Range", "Bend Rng", "BRng", 1, 12, 7), persistence="song"),
