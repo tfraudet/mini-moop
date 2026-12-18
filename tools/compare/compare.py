@@ -13,7 +13,8 @@ CUTOFF when the sidecar says `"pitch_by": "cutoff"`), render, measure, judge,
 then write <out>/<name>.html, <out>/index.html and
 tools/compare/refs/<name>.measured.json. A sidecar with `level_ref` also has
 its level judged against that other sample of the same recording chain; the
-anchors run first. A run on named sidecars replaces their results in the report
+anchors run first. `"kind": "envelope"` judges notes on their level over time
+(envelope.py), `"kind": "two-osc"` two oscillators' harmonics (twoosc.py). A run on named sidecars replaces their results in the report
 and keeps the other sidecars' from the previous run (--fresh drops them).
 """
 from __future__ import annotations
@@ -34,6 +35,7 @@ import measure
 import report
 import verdict
 import envelope
+import twoosc
 from render import ROOT, Renderer, match_cutoff, match_pitch
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -128,6 +130,9 @@ def run_one(side: pathlib.Path, samples, out: pathlib.Path, th: dict, write_meas
         if spec.get("kind") == "envelope":  # the level over time, not the spectrum (envelope.py)
             r, m, values = envelope.run_note(label, clip, sr, spec | {"reference": reference_of(spec)}, values,
                                              fit_now, rend, out, th, log, initial_note, anchor_gain=anchor)
+        elif spec.get("kind") == "two-osc":  # two oscillators, each one's harmonics (twoosc.py)
+            r, m, values = twoosc.run_note(label, clip, sr, spec | {"reference": reference_of(spec)}, values,
+                                           fit_now, rend, out, th, log, initial_note, anchor_gain=anchor)
         else:
             r, m, values = run_note(label, clip, sr, spec, values, fit_now, rend, out, th, log, anchor_gain=anchor)
         results.append(r)

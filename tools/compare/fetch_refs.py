@@ -338,6 +338,20 @@ STARSKY = {
                               "a steady second of a sweep of CUTOFF",
                       "values": SELF_OSC | {"cutoff": 5.7}, "unknown": [], "pitch_by": "cutoff",
                       "level_ref": "starsky-carr-saw"},
+    # chapter 4th LPF opens on two sawtooths a third apart (130.5 and 162.5 Hz, equal levels: the
+    # mixer at 10 for both) through the filter. 5.5-10.5 s is steady, with the cutoff near 600 Hz
+    # and EMPHASIS 0 (1 or 2 fit the knee worse); then EMPHASIS goes up and the cutoff moves
+    # between chords, and the take ends on the filter self-oscillating alone (`self-osc-high`).
+    # The cutoff is fitted on the knee (below 1.3 kHz) and the slope above it judged: the
+    # harmonics go down to -95 dB re H1 at 4-8 kHz, far above the take's noise (-132 dB)
+    "filter-two-saws": {"file": "Model D#05 4th LPF.aif", "notes": [[5.5, 10.5]], "kind": "two-osc",
+                        "pitches": [130.4, 162.4],
+                        "what": "two sawtooths a third apart (oscillators 1 and 2, mixer 10 each) through "
+                                "the filter, EMPHASIS 0, held (the cutoff is fitted below 1.3 kHz)",
+                        "values": SAW10 | {"osc2On": 1, "osc2Wave": 2, "osc2Vol": 10, "osc2Freq": 3.2,
+                                           "cutoff": 5.5},
+                        "unknown": ["cutoff"], "fit_below_hz": 1300, "fit_range": {"cutoff": [3, 8]},
+                        "level_ref": "starsky-carr-saw"},
     # chapter Feedback/Overdrive: the take opens on a clean sawtooth (C3, 25 cents sharp), then the
     # output is patched back into EXTERNAL INPUT and its level raised by hand (15-23.5 s: the even
     # harmonics fall to -38 dB, then come back as the knob is turned back). The steady part
@@ -433,7 +447,8 @@ def fetch_starsky(names: list[str], zpath: pathlib.Path | None, dest: pathlib.Pa
             "values": spec["values"],
             "unknown": spec["unknown"],
         }
-        side |= {k: spec[k] for k in ("window", "notes", "kind", "pitch_by", "level_ref", "fit_range", "fit_each") if k in spec}
+        side |= {k: spec[k] for k in ("window", "notes", "kind", "pitches", "fit_below_hz", "pitch_by", "level_ref",
+                                  "fit_range", "fit_each") if k in spec}
         (refs / f"starsky-carr-{n}.json").write_text(json.dumps(side, indent=1) + "\n")
         print(f"{n}: {f} [{t0}, {t1}] s")
     return errors
