@@ -49,7 +49,15 @@ const float SY = mainPanel.getHeight() / plugH;    // vertical spread of positio
 constexpr float legendGrow = 1.6f;                 // legends, relative to the parts
 constexpr float scaleGrow = 1.4f;                 // knob scale legends
 
-juce::Point<float> M (float x, float y) { return { mainPanel.getX() + (x - plugLeft) * S, mainPanel.getY() + (y - plugTop) * SY }; }
+// CONTROLLERS is one column of knobs here (34..190 instead of 34..234): the
+// sections to its right share the width it gives up.
+constexpr float plugRight = plugLeft + plugW, ctrlEnd = 234.0f, ctrlEndRe = 190.0f;
+float MX (float x)
+{
+    return x <= ctrlEnd ? plugLeft + (x - plugLeft) * (ctrlEndRe - plugLeft) / (ctrlEnd - plugLeft)
+                        : ctrlEndRe + (x - ctrlEnd) * (plugRight - ctrlEndRe) / (plugRight - ctrlEnd);
+}
+juce::Point<float> M (float x, float y) { return { mainPanel.getX() + (MX (x) - plugLeft) * S, mainPanel.getY() + (y - plugTop) * SY }; }
 
 /** RE2DRender works in 5-pixel units (the lo-res GUI is a fifth): image sizes
     and offsets are multiples of 5. */
@@ -72,6 +80,18 @@ public:
         brushed = juce::ImageCache::getFromMemory (MiniMoopAssets::brushed_jpg, MiniMoopAssets::brushed_jpgSize);
         const auto tile = makeLeatherTile();
         covering = tile.isValid() ? makeClassicCovering (tile) : juce::Image();
+        // Reason's rack is lit less than the plug-in window: lift the leather.
+        if (covering.isValid())
+        {
+            juce::Image::BitmapData px (covering, juce::Image::BitmapData::readWrite);
+            for (int y = 0; y < px.height; ++y)
+                for (int x = 0; x < px.width; ++x)
+                {
+                    const auto c = px.getPixelColour (x, y);
+                    auto lift = [] (juce::uint8 v) { return (juce::uint8) juce::jmin (255, juce::roundToInt (float (v) * 1.55f + 14.0f)); };
+                    px.setPixelColour (x, y, juce::Colour (lift (c.getRed()), lift (c.getGreen()), lift (c.getBlue()), c.getAlpha()));
+                }
+        }
         for (auto* p : proc.getParameters())
             if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
                 defaults[rp->getParameterID()] = rp->getDefaultValue();
@@ -132,7 +152,7 @@ public:
             g.setFillType (juce::FillType (covering, juce::AffineTransform::scale (0.4f * S)));
             g.fillRect (r);
             juce::ColourGradient shade (juce::Colours::transparentBlack, r.getTopLeft(),
-                                        juce::Colours::black.withAlpha (0.2f), r.getBottomLeft(), false);
+                                        juce::Colours::black.withAlpha (0.12f), r.getBottomLeft(), false);
             g.setGradientFill (shade);
             g.fillRect (r);
         }
@@ -577,7 +597,7 @@ public:
     {
         // Section borders and titles
         const juce::Range<float> sectionX[] = { { 34, 234 }, { 234, 614 }, { 614, 912 }, { 912, 1256 }, { 1256, 1366 } };
-        const juce::Range<float> borderGap[] = { {}, { 62.0f, 140.0f }, {}, { 58.0f, 240.0f }, {} };
+        const juce::Range<float> borderGap[] = { {}, { 128.0f, 196.0f }, {}, { 58.0f, 240.0f }, {} };
         const char* sectionTitle[] = { "CONTROLLERS", "OSCILLATOR BANK", "MIXER", "MODIFIERS", "OUTPUT" };
         constexpr float titleLine = 398.0f;
         for (size_t i = 0; i < 5; ++i)
@@ -597,8 +617,9 @@ public:
                     g.drawLine (x, M (0, gap.getEnd()).y, x, bottom, lw);
                 }
             }
-            legend (g, sectionTitle[i], M (r.getStart() + r.getLength() * 0.5f, (titleLine + 446.0f) * 0.5f),
-                    r.getLength() / legendGrow * 1.05f, 30.0f, 21.0f, colours::legend, 1.15f);
+            const float x0 = MX (r.getStart()), x1 = MX (r.getEnd());
+            legend (g, sectionTitle[i], { (M (r.getStart(), 0).x + M (r.getEnd(), 0).x) * 0.5f, M (0, (titleLine + 446.0f) * 0.5f).y },
+                    juce::jmax ((x1 - x0) / legendGrow * 1.05f, 140.0f), 30.0f, 21.0f, colours::legend, 1.05f);
         }
 
         auto legendAbove = [&] (const juce::String& text, juce::Point<float> plugCentre, float size) {
@@ -618,20 +639,27 @@ public:
         };
 
         // ------------------------------------------------------------ CONTROLLERS
-        const juce::Point<float> tunePos { 122, 134 }, glidePos { 84, 254 }, modMixPos { 190, 254 };
-        K (id::tune, tunePos, 92, "bipolar", juce::String::fromUTF8 ("\xe2\x88\x92" "2|\xe2\x88\x92" "1|0|1|2"));
-        legendAbove ("TUNE", tunePos, 92);
-        K (id::glide, glidePos, 92);
-        legendAbove ("GLIDE", glidePos, 92);
-        K (id::modMix, modMixPos, 92);
-        legendAbove ("MODULATION MIX", modMixPos, 92);
-        plugLegend (g, "OSC. 3", { modMixPos.x - 46.0f, modMixPos.y + 44.0f, 40.0f, 11.0f }, 9.0f);
-        plugLegend (g, "NOISE", { modMixPos.x + 6.0f, modMixPos.y + 44.0f, 40.0f, 11.0f }, 9.0f);
+        // One column, in canvas pixels: TUNE, GLIDE, MODULATION MIX.
+        {
+            const float cx = M (110.0f, 0).x;
+            const float rowY[3] = { 444.0f, 872.0f, 1300.0f };
+            auto column = [&] (const char* param, const juce::String& title, float y, const juce::String& kind = "pot",
+                               const juce::String& labels = {}) {
+                knob (g, param, { cx, y }, 92.0f, kind, labels);
+                legend (g, title, { cx, y - 170.0f }, 120.0f, 12.0f, 9.5f);
+            };
+            column (id::tune, "TUNE", rowY[0], "bipolar", juce::String::fromUTF8 ("\xe2\x88\x92" "2|\xe2\x88\x92" "1|0|1|2"));
+            column (id::glide, "GLIDE", rowY[1]);
+            column (id::modMix, "MODULATION MIX", rowY[2]);
+            legend (g, "OSC. 3", { cx - 63.0f, rowY[2] + 177.0f }, 40.0f, 11.0f, 9.0f);
+            legend (g, "NOISE", { cx + 63.0f, rowY[2] + 177.0f }, 40.0f, 11.0f, 9.0f);
 
-        const juce::Point<float> oscMod { 234, 110 };
-        R (id::oscMod, oscMod, "Orange", true);
-        plugLegend (g, "OSCILLATOR\nMODULATION", { oscMod.x - 45.0f, oscMod.y - 12.0f - 30.0f, 90.0f, 24.0f }, 9.0f);
-        plugLegend (g, "ON", { oscMod.x, oscMod.y + 12.0f + 3.0f, 25.0f, 11.0f }, 9.0f);
+            // OSCILLATOR MODULATION on the border, between TUNE and GLIDE
+            const float bx = M (ctrlEnd, 0).x;
+            rocker (id::oscMod, { bx, 705.0f }, "Orange", true);
+            legend (g, "OSCILLATOR\nMODULATION", { bx, 622.0f }, 90.0f, 24.0f, 9.0f);
+            legend (g, "ON", { bx, 762.0f }, 25.0f, 11.0f, 9.0f);
+        }
 
         // (The reissue's inactive modulation source rockers are left out: they do nothing.)
 
@@ -787,7 +815,7 @@ public:
         panel = "folded_front";
         auto bg = background (FOLDED_H);
         juce::Graphics g (bg);
-        recess (g, { 90.0f, 12.0f, 3590.0f, float (FOLDED_H) - 24.0f });
+        woodStrip (g, { 90.0f, 12.0f, 3590.0f, float (FOLDED_H) - 24.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 42.0f }, "device_name");
         lamp ("lamp_noteOn", "/custom_properties/noteOn", { 640.0f, 75.0f }, 22.0f, Lamp::green, "Green", 2);
         reasonPart ("browse", "PatchBrowseGroup", 1, { 760.0f, 20.0f }, "patch_browse_group");
