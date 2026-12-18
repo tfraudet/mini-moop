@@ -438,13 +438,9 @@ remote_implementation_chart = {
 	["/custom_properties/glideOn"] = { internal_name = "Glide On", short_ui_name = jbox.ui_text("short glideOn"), shortest_ui_name = jbox.ui_text("shortest glideOn") },
 	["/custom_properties/decayOn"] = { internal_name = "Decay", short_ui_name = jbox.ui_text("short decayOn"), shortest_ui_name = jbox.ui_text("shortest decayOn") },
 	["/custom_properties/feedback"] = { internal_name = "Feedback Patch", short_ui_name = jbox.ui_text("short feedback"), shortest_ui_name = jbox.ui_text("shortest feedback") },
-	["/custom_properties/fbLowPass"] = { internal_name = "Feedback Patch Low-Pass", short_ui_name = jbox.ui_text("short fbLowPass"), shortest_ui_name = jbox.ui_text("shortest fbLowPass") },
 	["/custom_properties/voiceMode"] = { internal_name = "Voice Mode", short_ui_name = jbox.ui_text("short voiceMode"), shortest_ui_name = jbox.ui_text("shortest voiceMode") },
 	["/custom_properties/voices"] = { internal_name = "Poly Voices", short_ui_name = jbox.ui_text("short voices"), shortest_ui_name = jbox.ui_text("shortest voices") },
 	["/custom_properties/quality"] = { internal_name = "Quality", short_ui_name = jbox.ui_text("short quality"), shortest_ui_name = jbox.ui_text("shortest quality") },
-	["/custom_properties/drift"] = { internal_name = "Analog Drift", short_ui_name = jbox.ui_text("short drift"), shortest_ui_name = jbox.ui_text("shortest drift") },
-	["/custom_properties/unitSeed"] = { internal_name = "Unit", short_ui_name = jbox.ui_text("short unitSeed"), shortest_ui_name = jbox.ui_text("shortest unitSeed") },
-	["/custom_properties/bendRange"] = { internal_name = "Bend Range", short_ui_name = jbox.ui_text("short bendRange"), shortest_ui_name = jbox.ui_text("shortest bendRange") },
 	["/custom_properties/modAmount"] = { internal_name = "Modulation Amount", short_ui_name = jbox.ui_text("short modAmount"), shortest_ui_name = jbox.ui_text("shortest modAmount") },
 }
 
