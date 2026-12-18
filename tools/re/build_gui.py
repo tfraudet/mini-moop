@@ -65,7 +65,13 @@ def main():
     subprocess.check_call([art_binary(), GUI2D])
     generate.main()
     for image in generate.REASON_PARTS:
-        shutil.copyfile(find_stock(image), os.path.join(GUI2D, image + ".png"))
+        target = os.path.join(GUI2D, image + ".png")
+        if image in generate.STOCK_CROPS:
+            source, width = generate.STOCK_CROPS[image]
+            gm = os.path.join(os.path.dirname(RENDER), "GraphicsMagick", "Mac" if sys.platform == "darwin" else "Win", "gm")
+            subprocess.check_call([gm, "convert", find_stock(source), "-crop", "%dx100000+0+0" % width, "+repage", target])
+        else:
+            shutil.copyfile(find_stock(image), target)
     out = os.path.join(ROOT, "re", "GUI")
     shutil.rmtree(out, ignore_errors=True)
     subprocess.check_call([RENDER, GUI2D, out], stdout=subprocess.DEVNULL)

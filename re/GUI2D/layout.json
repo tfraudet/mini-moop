@@ -803,10 +803,10 @@
       },
       {
         "node": "powercord",
-        "image": "Powercord_12_1frames",
+        "image": "PowercordOut",
         "frames": 1,
-        "x": 3120,
-        "y": 1110
+        "x": 3200,
+        "y": 1150
       }
     ],
     "widgets": [

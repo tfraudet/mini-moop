@@ -400,7 +400,11 @@ LAYOUT = os.path.join(RE, "GUI2D", "layout.json")
 PANELS = ["front", "back", "folded_front", "folded_back"]
 # Reason's own parts (images copied from the SDK by build_gui.py), and their size
 REASON_PARTS = {"TapeHorz": (400, 65), "PatchBrowseGroup": (290, 110), "SharedAudioJack": (95, 105),
-                "Powercord_12_1frames": (510, 585)}
+                "PowercordOut": (545, 550)}
+# Stock images cut at build time: name -> (stock image, width kept from the left).
+# PowercordOut: the cord runs off the device's right edge, its tips cut away.
+STOCK_CROPS = {"PowercordOut": ("Powercord_14_1frames", 545)}
+
 CABLE_ORIGIN = (1885, 75)  # folded back
 
 
