@@ -2,8 +2,7 @@
 
 The Reason Rack Extension (RE) version of Mini Moop, built with the Jukebox SDK
 4.6.0 (Reason 10.1 and later). It runs the same engine as the plug-in
-(`../src/engine`, `../src/circuit`). Work in progress: the panel is a
-placeholder made of Reason stock parts.
+(`../src/engine`, `../src/circuit`). Work in progress.
 
 The SDK is not included and is not redistributed here. Download it from the
 Reason Studios developer site and accept its license agreement.
@@ -24,7 +23,8 @@ From the repository root:
 ```
 python3.12 tools/re/generate.py     # after changing the property table
 python3.12 tools/re/bank_to_repatch.py   # after changing presets/Factory.json
-python3.12 tools/re/build_gui.py    # copies the stock graphics, renders the GUI
+cmake --build build/release --target MiniMoopReArt   # the panel artwork tool
+python3.12 tools/re/build_gui.py    # draws the panels, renders the GUI
 cd re
 python3.12 build45.py local45 Testing      # installs into Recon's dev folder
 python3.12 build45.py local45 Deployment   # optimised: measure CPU with this
@@ -45,7 +45,8 @@ patches once per version, so otherwise the browser keeps the old list.
 | `motherboard_def.lua` | properties, Remote, sockets (generated) |
 | `Resources/English/texts.lua` | all user-visible strings (generated) |
 | `Resources/Public/<Category>/*.repatch` | the Factory bank's programs, one folder per category; `Basic/Init` is the default patch (generated) |
-| `GUI2D/*.lua` | placeholder panels (generated) |
+| `GUI2D/layout.json` | control positions and images, written by `tools/re_art` (MiniMoopReArt) |
+| `GUI2D/*.lua` | the panels, from `layout.json` (generated) |
 | `src/ReDevice.*` | the device: properties to engine, notes, lamps, silence |
 | `src/ReProperties.h` | property ids (generated) |
 
@@ -56,7 +57,9 @@ appended (`generate.py --add-tags`), never renamed, removed or renumbered.
 
 ## Licensing
 
-The code here is MIT like the rest of the repository. Reason's stock graphics
-are copied from the SDK at build time and are not part of this repository.
+The code here is MIT like the rest of the repository. The panel artwork is
+drawn from the plug-in's own vector panel (classic theme) by `tools/re_art`.
+Reason's own parts (device-name tape, patch browse group, sockets) are copied
+from the SDK at build time and are not part of this repository.
 Before an RE built from this code is distributed outside the Reason Studios
 Shop, the RE SDK License Agreement requires its text to ship with it.

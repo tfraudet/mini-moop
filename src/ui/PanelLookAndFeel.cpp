@@ -205,11 +205,18 @@ void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
     const bool stepped = kind == "stepped";
     const float knobR = knobSize * 0.33f;
     const float scaleR = knobSize * (stepped ? 0.42f : 0.40f);
-    const float labelR = knobSize * (stepped ? 0.535f : 0.48f);
-    const float legendH = knobSize * (stepped ? 0.10f : 0.11f); // scale legend font height
+    // Larger scale legends (Rack Extension panel) sit further out.
+    const float legendGrow = float (s.getProperties().getWithDefault (props::legendScale, 1.0f));
+    const float legendH = knobSize * (stepped ? 0.10f : 0.11f) * legendGrow; // scale legend font height
+    const float labelR = knobSize * (stepped ? 0.535f : 0.48f) + knobSize * 0.06f * (legendGrow - 1.0f);
+    const juce::String part = s.getProperties()[props::part].toString();
+    const bool drawScale = part != "body", drawBody = part != "scale";
 
     // ---- Scale legends
     g.setColour (colours::legend);
+    if (! drawScale)
+        g.saveState(), g.reduceClipRegion (juce::Rectangle<int>()); // body only: nothing of the scale
+
     auto pointAt = [&] (float angle, float radius) {
         return centre.getPointOnCircumference (radius, angle);
     };
@@ -229,7 +236,7 @@ void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
             {
                 g.setFont (legendFont (legendH));
                 const auto where = pointAt (a, labelR);
-                const float legendW = txt.length() > 3 ? knobSize * 0.5f : knobSize * 0.26f;
+                const float legendW = (txt.length() > 3 ? knobSize * 0.5f : knobSize * 0.26f) * legendGrow;
                 g.drawFittedText (txt, juce::Rectangle<float> (legendW, legendH * 1.2f).withCentre (where).toNearestInt(),
                                   juce::Justification::centred, 1);
             }
@@ -244,7 +251,7 @@ void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
             const float a = startAngle + (endAngle - startAngle) * float (i) / float (std::max (1, n - 1));
             g.drawLine (juce::Line<float> (pointAt (a, knobR + 2.5f), pointAt (a, scaleR + 1.5f)), 1.8f);
             const auto c = pointAt (a, labelR);
-            const auto box = juce::Rectangle<float> (knobSize * 0.23f, knobSize * 0.115f).withCentre (c);
+            const auto box = juce::Rectangle<float> (knobSize * 0.23f * legendGrow, knobSize * 0.115f * legendGrow).withCentre (c);
             if (labels[i].startsWith ("~"))
                 drawWaveIcon (g, box.reduced (box.getWidth() * 0.1f, box.getHeight() * 0.08f), labels[i]);
             else
@@ -281,11 +288,16 @@ void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
                     txt = juce::String (i);
                 g.setFont (legendFont (legendH));
                 const auto c = pointAt (a, labelR);
-                g.drawFittedText (txt, juce::Rectangle<float> (knobSize * 0.26f, legendH * 1.2f).withCentre (c).toNearestInt(),
+                g.drawFittedText (txt, juce::Rectangle<float> (knobSize * 0.26f * legendGrow, legendH * 1.2f).withCentre (c).toNearestInt(),
                                   juce::Justification::centred, 1);
             }
         }
     }
+
+    if (! drawScale)
+        g.restoreState();
+    if (! drawBody)
+        return;
 
     // ---- Knob body
     const float angle = startAngle + pos * (endAngle - startAngle);

@@ -1,0 +1,965 @@
+{
+  "generator": "tools/re_art/ReArt.cpp",
+  "front": {
+    "backdrop": "Front",
+    "nodes": [
+      {
+        "node": "tape",
+        "image": "TapeHorz",
+        "frames": 1,
+        "x": 130,
+        "y": 60
+      },
+      {
+        "node": "lamp_noteOn",
+        "image": "LampGreen55_2",
+        "frames": 2,
+        "x": 610,
+        "y": 60
+      },
+      {
+        "node": "browse",
+        "image": "PatchBrowseGroup",
+        "frames": 1,
+        "x": 760,
+        "y": 40
+      },
+      {
+        "node": "patch_name",
+        "image": "Lcd980x110",
+        "frames": 1,
+        "x": 1080,
+        "y": 40
+      },
+      {
+        "node": "display_voiceMode",
+        "image": "Lcd200x75",
+        "frames": 1,
+        "x": 130,
+        "y": 200
+      },
+      {
+        "node": "updown_voiceMode",
+        "image": "UpDown55x75",
+        "frames": 3,
+        "x": 340,
+        "y": 200
+      },
+      {
+        "node": "display_voices",
+        "image": "Lcd110x75",
+        "frames": 1,
+        "x": 470,
+        "y": 200
+      },
+      {
+        "node": "updown_voices",
+        "image": "UpDown55x75",
+        "frames": 3,
+        "x": 590,
+        "y": 200
+      },
+      {
+        "node": "display_quality",
+        "image": "Lcd250x75",
+        "frames": 1,
+        "x": 720,
+        "y": 200
+      },
+      {
+        "node": "updown_quality",
+        "image": "UpDown55x75",
+        "frames": 3,
+        "x": 980,
+        "y": 200
+      },
+      {
+        "node": "knob_modAmount",
+        "image": "Pot90_63",
+        "frames": 63,
+        "x": 1105,
+        "y": 185
+      },
+      {
+        "node": "rocker_feedback",
+        "image": "RockerOrangeH",
+        "frames": 2,
+        "x": 1300,
+        "y": 205
+      },
+      {
+        "node": "display_drift",
+        "image": "Lcd130x75",
+        "frames": 1,
+        "x": 1580,
+        "y": 200
+      },
+      {
+        "node": "updown_drift",
+        "image": "UpDown55x75",
+        "frames": 3,
+        "x": 1720,
+        "y": 200
+      },
+      {
+        "node": "display_unitSeed",
+        "image": "Lcd150x75",
+        "frames": 1,
+        "x": 1870,
+        "y": 200
+      },
+      {
+        "node": "updown_unitSeed",
+        "image": "UpDown55x75",
+        "frames": 3,
+        "x": 2030,
+        "y": 200
+      },
+      {
+        "node": "display_bendRange",
+        "image": "Lcd110x75",
+        "frames": 1,
+        "x": 2180,
+        "y": 200
+      },
+      {
+        "node": "updown_bendRange",
+        "image": "UpDown55x75",
+        "frames": 3,
+        "x": 2300,
+        "y": 200
+      },
+      {
+        "node": "rocker_fbLowPass",
+        "image": "RockerBlueH",
+        "frames": 2,
+        "x": 2460,
+        "y": 205
+      },
+      {
+        "node": "rocker_glideOn",
+        "image": "RockerOrangeV",
+        "frames": 2,
+        "x": 165,
+        "y": 655
+      },
+      {
+        "node": "rocker_decayOn",
+        "image": "RockerBlueV",
+        "frames": 2,
+        "x": 305,
+        "y": 655
+      },
+      {
+        "node": "wheel_pitch",
+        "image": "WheelPitch",
+        "frames": 63,
+        "x": 150,
+        "y": 925
+      },
+      {
+        "node": "wheel_mod",
+        "image": "WheelMod",
+        "frames": 63,
+        "x": 295,
+        "y": 925
+      },
+      {
+        "node": "knob_tune",
+        "image": "Pot205_63",
+        "frames": 63,
+        "x": 570,
+        "y": 560
+      },
+      {
+        "node": "knob_glide",
+        "image": "Pot205_63",
+        "frames": 63,
+        "x": 480,
+        "y": 960
+      },
+      {
+        "node": "knob_modMix",
+        "image": "Pot205_63",
+        "frames": 63,
+        "x": 735,
+        "y": 960
+      },
+      {
+        "node": "rocker_oscMod",
+        "image": "RockerOrangeH",
+        "frames": 2,
+        "x": 880,
+        "y": 555
+      },
+      {
+        "node": "knob_osc1Range",
+        "image": "Selector205_6",
+        "frames": 6,
+        "x": 1075,
+        "y": 495
+      },
+      {
+        "node": "knob_osc1Wave",
+        "image": "Selector205_6",
+        "frames": 6,
+        "x": 1610,
+        "y": 495
+      },
+      {
+        "node": "knob_osc2Range",
+        "image": "Selector205_6",
+        "frames": 6,
+        "x": 1075,
+        "y": 860
+      },
+      {
+        "node": "knob_osc2Wave",
+        "image": "Selector205_6",
+        "frames": 6,
+        "x": 1610,
+        "y": 860
+      },
+      {
+        "node": "knob_osc2Freq",
+        "image": "Pot205_63",
+        "frames": 63,
+        "x": 1340,
+        "y": 860
+      },
+      {
+        "node": "knob_osc3Range",
+        "image": "Selector205_6",
+        "frames": 6,
+        "x": 1075,
+        "y": 1225
+      },
+      {
+        "node": "knob_osc3Wave",
+        "image": "Selector205_6",
+        "frames": 6,
+        "x": 1610,
+        "y": 1225
+      },
+      {
+        "node": "knob_osc3Freq",
+        "image": "Pot205_63",
+        "frames": 63,
+        "x": 1340,
+        "y": 1225
+      },
+      {
+        "node": "rocker_osc3Control",
+        "image": "RockerOrangeV",
+        "frames": 2,
+        "x": 980,
+        "y": 1285
+      },
+      {
+        "node": "knob_osc1Vol",
+        "image": "Pot165_63",
+        "frames": 63,
+        "x": 1920,
+        "y": 460
+      },
+      {
+        "node": "rocker_osc1On",
+        "image": "RockerBlueH",
+        "frames": 2,
+        "x": 2145,
+        "y": 515
+      },
+      {
+        "node": "knob_extVol",
+        "image": "Pot165_63",
+        "frames": 63,
+        "x": 2325,
+        "y": 680
+      },
+      {
+        "node": "rocker_extOn",
+        "image": "RockerBlueH",
+        "frames": 2,
+        "x": 2145,
+        "y": 730
+      },
+      {
+        "node": "knob_osc2Vol",
+        "image": "Pot165_63",
+        "frames": 63,
+        "x": 1920,
+        "y": 895
+      },
+      {
+        "node": "rocker_osc2On",
+        "image": "RockerBlueH",
+        "frames": 2,
+        "x": 2145,
+        "y": 945
+      },
+      {
+        "node": "knob_noiseVol",
+        "image": "Pot165_63",
+        "frames": 63,
+        "x": 2325,
+        "y": 1110
+      },
+      {
+        "node": "rocker_noiseOn",
+        "image": "RockerBlueH",
+        "frames": 2,
+        "x": 2145,
+        "y": 1160
+      },
+      {
+        "node": "knob_osc3Vol",
+        "image": "Pot165_63",
+        "frames": 63,
+        "x": 1920,
+        "y": 1325
+      },
+      {
+        "node": "rocker_osc3On",
+        "image": "RockerBlueH",
+        "frames": 2,
+        "x": 2145,
+        "y": 1380
+      },
+      {
+        "node": "lamp_overload",
+        "image": "LampRed65_16",
+        "frames": 16,
+        "x": 2375,
+        "y": 405
+      },
+      {
+        "node": "rocker_noiseColor",
+        "image": "RockerBlueV",
+        "frames": 2,
+        "x": 2380,
+        "y": 1350
+      },
+      {
+        "node": "rocker_filterMod",
+        "image": "RockerOrangeH",
+        "frames": 2,
+        "x": 2520,
+        "y": 525
+      },
+      {
+        "node": "rocker_kbd1",
+        "image": "RockerOrangeH",
+        "frames": 2,
+        "x": 2520,
+        "y": 705
+      },
+      {
+        "node": "rocker_kbd2",
+        "image": "RockerOrangeH",
+        "frames": 2,
+        "x": 2520,
+        "y": 885
+      },
+      {
+        "node": "knob_cutoff",
+        "image": "Pot195_63",
+        "frames": 63,
+        "x": 2725,
+        "y": 460
+      },
+      {
+        "node": "knob_emphasis",
+        "image": "Pot195_63",
+        "frames": 63,
+        "x": 2960,
+        "y": 460
+      },
+      {
+        "node": "knob_contourAmt",
+        "image": "Pot195_63",
+        "frames": 63,
+        "x": 3190,
+        "y": 460
+      },
+      {
+        "node": "knob_fAttack",
+        "image": "Pot180_63",
+        "frames": 63,
+        "x": 2735,
+        "y": 885
+      },
+      {
+        "node": "knob_lAttack",
+        "image": "Pot180_63",
+        "frames": 63,
+        "x": 2735,
+        "y": 1265
+      },
+      {
+        "node": "knob_fDecay",
+        "image": "Pot180_63",
+        "frames": 63,
+        "x": 2965,
+        "y": 885
+      },
+      {
+        "node": "knob_lDecay",
+        "image": "Pot180_63",
+        "frames": 63,
+        "x": 2965,
+        "y": 1265
+      },
+      {
+        "node": "knob_fSustain",
+        "image": "Pot180_63",
+        "frames": 63,
+        "x": 3200,
+        "y": 885
+      },
+      {
+        "node": "knob_lSustain",
+        "image": "Pot180_63",
+        "frames": 63,
+        "x": 3200,
+        "y": 1265
+      },
+      {
+        "node": "knob_volume",
+        "image": "Pot205_63",
+        "frames": 63,
+        "x": 3445,
+        "y": 410
+      },
+      {
+        "node": "rocker_mainOn",
+        "image": "RockerBlueV",
+        "frames": 2,
+        "x": 3515,
+        "y": 870
+      },
+      {
+        "node": "lamp_mainOn",
+        "image": "LampGreen50_2",
+        "frames": 2,
+        "x": 3605,
+        "y": 910
+      },
+      {
+        "node": "rocker_a440",
+        "image": "RockerOrangeV",
+        "frames": 2,
+        "x": 3515,
+        "y": 1215
+      }
+    ],
+    "widgets": [
+      {
+        "type": "device_name",
+        "node": "tape"
+      },
+      {
+        "type": "sequence_meter",
+        "node": "lamp_noteOn",
+        "value": "/custom_properties/noteOn"
+      },
+      {
+        "type": "patch_browse_group",
+        "node": "browse"
+      },
+      {
+        "type": "patch_name",
+        "node": "patch_name",
+        "fg_color": [
+          240,
+          165,
+          54
+        ],
+        "loader_alt_color": [
+          150,
+          120,
+          70
+        ],
+        "center": true,
+        "text_style": "Bold LCD font"
+      },
+      {
+        "type": "value_display",
+        "node": "display_voiceMode",
+        "value": "/custom_properties/voiceMode",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_voiceMode",
+        "value": "/custom_properties/voiceMode",
+        "show_automation_rect": false
+      },
+      {
+        "type": "value_display",
+        "node": "display_voices",
+        "value": "/custom_properties/voices",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_voices",
+        "value": "/custom_properties/voices",
+        "show_automation_rect": false
+      },
+      {
+        "type": "value_display",
+        "node": "display_quality",
+        "value": "/custom_properties/quality",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_quality",
+        "value": "/custom_properties/quality",
+        "show_automation_rect": false
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_modAmount",
+        "value": "/custom_properties/modAmount"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_feedback",
+        "value": "/custom_properties/feedback"
+      },
+      {
+        "type": "value_display",
+        "node": "display_drift",
+        "value": "/custom_properties/drift",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_drift",
+        "value": "/custom_properties/drift",
+        "show_automation_rect": false
+      },
+      {
+        "type": "value_display",
+        "node": "display_unitSeed",
+        "value": "/custom_properties/unitSeed",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_unitSeed",
+        "value": "/custom_properties/unitSeed",
+        "show_automation_rect": false
+      },
+      {
+        "type": "value_display",
+        "node": "display_bendRange",
+        "value": "/custom_properties/bendRange",
+        "text_style": "Bold LCD font",
+        "text_color": [
+          240,
+          165,
+          54
+        ]
+      },
+      {
+        "type": "up_down_button",
+        "node": "updown_bendRange",
+        "value": "/custom_properties/bendRange",
+        "show_automation_rect": false
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_fbLowPass",
+        "value": "/custom_properties/fbLowPass"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_glideOn",
+        "value": "/custom_properties/glideOn"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_decayOn",
+        "value": "/custom_properties/decayOn"
+      },
+      {
+        "type": "pitch_wheel",
+        "node": "wheel_pitch",
+        "value": "/custom_properties/pitchBend"
+      },
+      {
+        "type": "analog_knob",
+        "node": "wheel_mod",
+        "value": "/custom_properties/modWheel"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_tune",
+        "value": "/custom_properties/tune"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_glide",
+        "value": "/custom_properties/glide"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_modMix",
+        "value": "/custom_properties/modMix"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_oscMod",
+        "value": "/custom_properties/oscMod"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc1Range",
+        "value": "/custom_properties/osc1Range"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc1Wave",
+        "value": "/custom_properties/osc1Wave"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc2Range",
+        "value": "/custom_properties/osc2Range"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc2Wave",
+        "value": "/custom_properties/osc2Wave"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc2Freq",
+        "value": "/custom_properties/osc2Freq"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc3Range",
+        "value": "/custom_properties/osc3Range"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc3Wave",
+        "value": "/custom_properties/osc3Wave"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc3Freq",
+        "value": "/custom_properties/osc3Freq"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_osc3Control",
+        "value": "/custom_properties/osc3Control"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc1Vol",
+        "value": "/custom_properties/osc1Vol"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_osc1On",
+        "value": "/custom_properties/osc1On"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_extVol",
+        "value": "/custom_properties/extVol"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_extOn",
+        "value": "/custom_properties/extOn"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc2Vol",
+        "value": "/custom_properties/osc2Vol"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_osc2On",
+        "value": "/custom_properties/osc2On"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_noiseVol",
+        "value": "/custom_properties/noiseVol"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_noiseOn",
+        "value": "/custom_properties/noiseOn"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_osc3Vol",
+        "value": "/custom_properties/osc3Vol"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_osc3On",
+        "value": "/custom_properties/osc3On"
+      },
+      {
+        "type": "sequence_meter",
+        "node": "lamp_overload",
+        "value": "/custom_properties/overload"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_noiseColor",
+        "value": "/custom_properties/noiseColor"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_filterMod",
+        "value": "/custom_properties/filterMod"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_kbd1",
+        "value": "/custom_properties/kbd1"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_kbd2",
+        "value": "/custom_properties/kbd2"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_cutoff",
+        "value": "/custom_properties/cutoff"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_emphasis",
+        "value": "/custom_properties/emphasis"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_contourAmt",
+        "value": "/custom_properties/contourAmt"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_fAttack",
+        "value": "/custom_properties/fAttack"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_lAttack",
+        "value": "/custom_properties/lAttack"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_fDecay",
+        "value": "/custom_properties/fDecay"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_lDecay",
+        "value": "/custom_properties/lDecay"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_fSustain",
+        "value": "/custom_properties/fSustain"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_lSustain",
+        "value": "/custom_properties/lSustain"
+      },
+      {
+        "type": "analog_knob",
+        "node": "knob_volume",
+        "value": "/custom_properties/volume"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_mainOn",
+        "value": "/custom_properties/mainOn"
+      },
+      {
+        "type": "sequence_meter",
+        "node": "lamp_mainOn",
+        "value": "/custom_properties/mainOn"
+      },
+      {
+        "type": "toggle_button",
+        "node": "rocker_a440",
+        "value": "/custom_properties/a440"
+      }
+    ]
+  },
+  "back": {
+    "backdrop": "Back",
+    "nodes": [
+      {
+        "node": "tape",
+        "image": "TapeHorz",
+        "frames": 1,
+        "x": 130,
+        "y": 60
+      },
+      {
+        "node": "jack_left",
+        "image": "SharedAudioJack",
+        "frames": 3,
+        "x": 1350,
+        "y": 650
+      },
+      {
+        "node": "jack_right",
+        "image": "SharedAudioJack",
+        "frames": 3,
+        "x": 1500,
+        "y": 650
+      },
+      {
+        "node": "jack_ext",
+        "image": "SharedAudioJack",
+        "frames": 3,
+        "x": 1950,
+        "y": 650
+      }
+    ],
+    "widgets": [
+      {
+        "type": "device_name",
+        "node": "tape"
+      },
+      {
+        "type": "audio_output_socket",
+        "node": "jack_left",
+        "socket": "/audio_outputs/left"
+      },
+      {
+        "type": "audio_output_socket",
+        "node": "jack_right",
+        "socket": "/audio_outputs/right"
+      },
+      {
+        "type": "audio_input_socket",
+        "node": "jack_ext",
+        "socket": "/audio_inputs/ext"
+      }
+    ]
+  },
+  "folded_front": {
+    "backdrop": "FoldedFront",
+    "nodes": [
+      {
+        "node": "tape",
+        "image": "TapeHorz",
+        "frames": 1,
+        "x": 130,
+        "y": 40
+      },
+      {
+        "node": "lamp_noteOn",
+        "image": "LampGreen55_2",
+        "frames": 2,
+        "x": 610,
+        "y": 50
+      },
+      {
+        "node": "browse",
+        "image": "PatchBrowseGroup",
+        "frames": 1,
+        "x": 760,
+        "y": 20
+      },
+      {
+        "node": "patch_name",
+        "image": "Lcd980x110",
+        "frames": 1,
+        "x": 1080,
+        "y": 20
+      }
+    ],
+    "widgets": [
+      {
+        "type": "device_name",
+        "node": "tape"
+      },
+      {
+        "type": "sequence_meter",
+        "node": "lamp_noteOn",
+        "value": "/custom_properties/noteOn"
+      },
+      {
+        "type": "patch_browse_group",
+        "node": "browse"
+      },
+      {
+        "type": "patch_name",
+        "node": "patch_name",
+        "fg_color": [
+          240,
+          165,
+          54
+        ],
+        "loader_alt_color": [
+          150,
+          120,
+          70
+        ],
+        "center": true,
+        "text_style": "Bold LCD font"
+      }
+    ]
+  },
+  "folded_back": {
+    "backdrop": "FoldedBack",
+    "nodes": [
+      {
+        "node": "tape",
+        "image": "TapeHorz",
+        "frames": 1,
+        "x": 130,
+        "y": 40
+      }
+    ],
+    "widgets": [
+      {
+        "type": "device_name",
+        "node": "tape"
+      }
+    ]
+  }
+}

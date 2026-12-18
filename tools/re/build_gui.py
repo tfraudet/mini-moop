@@ -4,25 +4,29 @@
 # SPDX-License-Identifier: MIT
 # See the LICENSE file at the root of this repository.
 
-"""Prepares re/GUI2D and renders the GUI with RE2DRender into re/GUI/Output.
+"""Builds the Rack Extension GUI into re/GUI/Output:
 
-1. Copies the Reason stock graphics the panels use from the local SDK
-   (RE2D_Stock_Graphics_1_1). They are Reason Studios' artwork: never commit
+1. MiniMoopReArt (tools/re_art) draws the panels and control film strips into
+   re/GUI2D, with layout.json.
+2. generate.py writes device_2D.lua and hdgui_2D.lua from layout.json.
+3. Reason's own parts (device-name tape, patch browse group, sockets) are
+   copied from the local SDK. They are Reason Studios' artwork: never commit
    them (re/GUI2D/*.png is ignored).
-2. Writes the plain backgrounds of the value and patch-name displays.
-3. Runs RE2DRender.
+4. RE2DRender renders the GUI.
 
 Usage: python3 tools/re/build_gui.py
-Environment: JUKEBOX_SDK_DIR (default ../Reason/SDK next to the repository),
-RE2D_RENDER (default ../Reason/RE2DRender/RE2DRender-2.0.11/RE2DRender).
+Environment:
+  MINIMOOP_RE_ART  MiniMoopReArt binary (default: the build/release one; build
+                   it with cmake --build build/release --target MiniMoopReArt)
+  JUKEBOX_SDK_DIR  default ../Reason/SDK next to the repository
+  RE2D_RENDER      default ../Reason/RE2DRender/RE2DRender-2.0.11/RE2DRender
 """
 
+import glob
 import os
 import shutil
-import struct
 import subprocess
 import sys
-import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -34,28 +38,16 @@ SDK = os.environ.get("JUKEBOX_SDK_DIR", os.path.join(WORKSPACE, "Reason", "SDK")
 RENDER = os.environ.get("RE2D_RENDER", os.path.join(WORKSPACE, "Reason", "RE2DRender", "RE2DRender-2.0.11", "RE2DRender"))
 STOCK = os.path.join(SDK, "RE2D_Stock_Graphics_1_1")
 GUI2D = os.path.join(ROOT, "re", "GUI2D")
-GENERATED = {"ValueDisplay", "PatchNameDisplay"}
 
 
-def png(path, w, h, fill, border):
-    """A filled rectangle with a 3 px border, RGBA."""
-    rows = []
-    for y in range(h):
-        row = bytearray(b"\x00")
-        for x in range(w):
-            edge = x < 3 or y < 3 or x >= w - 3 or y >= h - 3
-            row += bytes(border if edge else fill)
-        rows.append(bytes(row))
-
-    def chunk(kind, data):
-        c = kind + data
-        return struct.pack(">I", len(data)) + c + struct.pack(">I", zlib.crc32(c) & 0xFFFFFFFF)
-
-    with open(path, "wb") as f:
-        f.write(b"\x89PNG\r\n\x1a\n")
-        f.write(chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)))
-        f.write(chunk(b"IDAT", zlib.compress(b"".join(rows), 9)))
-        f.write(chunk(b"IEND", b""))
+def art_binary():
+    path = os.environ.get("MINIMOOP_RE_ART")
+    if path:
+        return path
+    found = glob.glob(os.path.join(ROOT, "build", "release", "MiniMoopReArt_artefacts", "*", "MiniMoopReArt"))
+    if not found:
+        sys.exit("MiniMoopReArt not built: cmake --build build/release --target MiniMoopReArt (or set MINIMOOP_RE_ART)")
+    return found[0]
 
 
 def find_stock(name):
@@ -68,17 +60,16 @@ def find_stock(name):
 def main():
     if not os.path.isdir(STOCK):
         sys.exit("Jukebox SDK stock graphics not found: %s (set JUKEBOX_SDK_DIR)" % STOCK)
-    panels = generate.layout()
-    for image, info in generate.images_used(panels).items():
-        target = os.path.join(GUI2D, image + ".png")
-        if image in GENERATED:
-            _, w, h = info
-            png(target, w, h, (24, 20, 16, 255), (90, 84, 76, 255))
-        else:
-            shutil.copyfile(find_stock(image), target)
+    for old in glob.glob(os.path.join(GUI2D, "*.png")):
+        os.remove(old)
+    subprocess.check_call([art_binary(), GUI2D])
+    generate.main()
+    for image in generate.REASON_PARTS:
+        shutil.copyfile(find_stock(image), os.path.join(GUI2D, image + ".png"))
     out = os.path.join(ROOT, "re", "GUI")
     shutil.rmtree(out, ignore_errors=True)
-    subprocess.check_call([RENDER, GUI2D, out])
+    subprocess.check_call([RENDER, GUI2D, out], stdout=subprocess.DEVNULL)
+    print("GUI rendered into", os.path.relpath(os.path.join(out, "Output"), ROOT))
 
 
 if __name__ == "__main__":
