@@ -92,14 +92,14 @@
         "image": "WheelPitch",
         "frames": 63,
         "x": 150,
-        "y": 1210
+        "y": 1270
       },
       {
         "node": "wheel_mod",
         "image": "WheelMod",
         "frames": 63,
         "x": 295,
-        "y": 1210
+        "y": 1270
       },
       {
         "node": "knob_tune",
