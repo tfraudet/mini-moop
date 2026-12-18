@@ -119,287 +119,287 @@
         "node": "knob_tune",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 570,
-        "y": 480
+        "x": 500,
+        "y": 340
       },
       {
         "node": "knob_glide",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 480,
-        "y": 910
+        "x": 500,
+        "y": 770
       },
       {
         "node": "knob_modMix",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 735,
-        "y": 910
+        "x": 500,
+        "y": 1200
       },
       {
         "node": "rocker_oscMod",
         "image": "RockerOrangeH",
         "frames": 2,
-        "x": 880,
-        "y": 465
+        "x": 775,
+        "y": 675
       },
       {
         "node": "knob_osc1Range",
         "image": "Selector205_6",
         "frames": 6,
-        "x": 1075,
+        "x": 975,
         "y": 410
       },
       {
         "node": "knob_osc1Wave",
         "image": "Selector205_6",
         "frames": 6,
-        "x": 1610,
+        "x": 1535,
         "y": 410
       },
       {
         "node": "knob_osc2Range",
         "image": "Selector205_6",
         "frames": 6,
-        "x": 1075,
+        "x": 975,
         "y": 800
       },
       {
         "node": "knob_osc2Wave",
         "image": "Selector205_6",
         "frames": 6,
-        "x": 1610,
+        "x": 1535,
         "y": 800
       },
       {
         "node": "knob_osc2Freq",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 1340,
+        "x": 1250,
         "y": 800
       },
       {
         "node": "knob_osc3Range",
         "image": "Selector205_6",
         "frames": 6,
-        "x": 1075,
+        "x": 975,
         "y": 1195
       },
       {
         "node": "knob_osc3Wave",
         "image": "Selector205_6",
         "frames": 6,
-        "x": 1610,
+        "x": 1535,
         "y": 1195
       },
       {
         "node": "knob_osc3Freq",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 1340,
+        "x": 1250,
         "y": 1195
       },
       {
         "node": "rocker_osc3Control",
         "image": "RockerOrangeV",
         "frames": 2,
-        "x": 980,
+        "x": 875,
         "y": 1260
       },
       {
         "node": "knob_osc1Vol",
         "image": "Pot165_63",
         "frames": 63,
-        "x": 1920,
+        "x": 1855,
         "y": 370
       },
       {
         "node": "rocker_osc1On",
         "image": "RockerBlueH",
         "frames": 2,
-        "x": 2145,
+        "x": 2090,
         "y": 425
       },
       {
         "node": "knob_extVol",
         "image": "Pot165_63",
         "frames": 63,
-        "x": 2325,
+        "x": 2275,
         "y": 605
       },
       {
         "node": "rocker_extOn",
         "image": "RockerBlueH",
         "frames": 2,
-        "x": 2145,
+        "x": 2090,
         "y": 655
       },
       {
         "node": "knob_osc2Vol",
         "image": "Pot165_63",
         "frames": 63,
-        "x": 1920,
+        "x": 1855,
         "y": 835
       },
       {
         "node": "rocker_osc2On",
         "image": "RockerBlueH",
         "frames": 2,
-        "x": 2145,
+        "x": 2090,
         "y": 890
       },
       {
         "node": "knob_noiseVol",
         "image": "Pot165_63",
         "frames": 63,
-        "x": 2325,
+        "x": 2275,
         "y": 1070
       },
       {
         "node": "rocker_noiseOn",
         "image": "RockerBlueH",
         "frames": 2,
-        "x": 2145,
+        "x": 2090,
         "y": 1120
       },
       {
         "node": "knob_osc3Vol",
         "image": "Pot165_63",
         "frames": 63,
-        "x": 1920,
+        "x": 1855,
         "y": 1300
       },
       {
         "node": "rocker_osc3On",
         "image": "RockerBlueH",
         "frames": 2,
-        "x": 2145,
+        "x": 2090,
         "y": 1355
       },
       {
         "node": "lamp_overload",
         "image": "LampRed65_16",
         "frames": 16,
-        "x": 2375,
+        "x": 2325,
         "y": 305
       },
       {
         "node": "rocker_noiseColor",
         "image": "RockerBlueV",
         "frames": 2,
-        "x": 2380,
+        "x": 2330,
         "y": 1330
       },
       {
         "node": "rocker_filterMod",
         "image": "RockerOrangeH",
         "frames": 2,
-        "x": 2520,
+        "x": 2475,
         "y": 435
       },
       {
         "node": "rocker_kbd1",
         "image": "RockerOrangeH",
         "frames": 2,
-        "x": 2520,
+        "x": 2475,
         "y": 630
       },
       {
         "node": "rocker_kbd2",
         "image": "RockerOrangeH",
         "frames": 2,
-        "x": 2520,
+        "x": 2475,
         "y": 820
       },
       {
         "node": "knob_cutoff",
         "image": "Pot195_63",
         "frames": 63,
-        "x": 2725,
+        "x": 2695,
         "y": 370
       },
       {
         "node": "knob_emphasis",
         "image": "Pot195_63",
         "frames": 63,
-        "x": 2960,
+        "x": 2935,
         "y": 370
       },
       {
         "node": "knob_contourAmt",
         "image": "Pot195_63",
         "frames": 63,
-        "x": 3190,
+        "x": 3175,
         "y": 370
       },
       {
         "node": "knob_fAttack",
         "image": "Pot180_63",
         "frames": 63,
-        "x": 2735,
+        "x": 2700,
         "y": 830
       },
       {
         "node": "knob_lAttack",
         "image": "Pot180_63",
         "frames": 63,
-        "x": 2735,
+        "x": 2700,
         "y": 1235
       },
       {
         "node": "knob_fDecay",
         "image": "Pot180_63",
         "frames": 63,
-        "x": 2965,
+        "x": 2940,
         "y": 830
       },
       {
         "node": "knob_lDecay",
         "image": "Pot180_63",
         "frames": 63,
-        "x": 2965,
+        "x": 2940,
         "y": 1235
       },
       {
         "node": "knob_fSustain",
         "image": "Pot180_63",
         "frames": 63,
-        "x": 3200,
+        "x": 3185,
         "y": 830
       },
       {
         "node": "knob_lSustain",
         "image": "Pot180_63",
         "frames": 63,
-        "x": 3200,
+        "x": 3185,
         "y": 1235
       },
       {
         "node": "knob_volume",
         "image": "Pot205_63",
         "frames": 63,
-        "x": 3445,
+        "x": 3440,
         "y": 315
       },
       {
         "node": "rocker_mainOn",
         "image": "RockerBlueV",
         "frames": 2,
-        "x": 3515,
+        "x": 3510,
         "y": 810
       },
       {
         "node": "lamp_mainOn",
         "image": "LampGreen50_2",
         "frames": 2,
-        "x": 3605,
+        "x": 3600,
         "y": 845
       },
       {
         "node": "rocker_a440",
         "image": "RockerOrangeV",
         "frames": 2,
-        "x": 3515,
+        "x": 3510,
         "y": 1180
       }
     ],
