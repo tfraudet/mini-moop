@@ -78,7 +78,7 @@ back = {
 		jack_left = { offset = { 2090, 640 }, { path = "SharedAudioJack", frames = 3 } },
 		jack_right = { offset = { 2310, 640 }, { path = "SharedAudioJack", frames = 3 } },
 		jack_ext = { offset = { 2850, 640 }, { path = "SharedAudioJack", frames = 3 } },
-		powercord = { offset = { 3200, 1150 }, { path = "PowercordOut" } },
+		powercord = { offset = { 3155, 1150 }, { path = "PowercordOut" } },
 	},
 }
 
