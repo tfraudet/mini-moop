@@ -411,13 +411,19 @@ public:
 
     /** A stepped setting: caption above, LCD value display, up/down buttons. */
     void selector (juce::Graphics& bg, const char* param, const juce::String& caption, juce::Point<float> topLeft, int width,
-                   float captionSize = 8.5f)
+                   float captionSize = 8.5f, bool onWood = false)
     {
         const juce::Point<int> lcd (up5 (float (width)), 75), ud (55, 75);
         const float k = captionSize / 8.5f;
-        legend (bg, caption, topLeft + juce::Point<float> ((float (width + ud.x) + 12.0f) * 0.5f, -26.0f * k),
-                juce::jmax (float (width + ud.x) / S / legendGrow + 20.0f, 9.0f * captionSize), 14.0f * k, captionSize,
-                colours::stripLabel);
+        // On the wooden strip the caption goes under the display, like NOTE ON.
+        const auto captionAt = topLeft + juce::Point<float> ((float (width + ud.x) + 12.0f) * 0.5f,
+                                                             onWood ? float (lcd.y) + 24.0f : -26.0f * k);
+        if (onWood)
+            woodLegend (bg, caption, captionAt);
+        else
+            legend (bg, caption, captionAt,
+                    juce::jmax (float (width + ud.x) / S / legendGrow + 20.0f, 9.0f * captionSize), 14.0f * k, captionSize,
+                    colours::stripLabel);
         const auto lcdName = lcdImage (lcd);
         const juce::String node = juce::String ("display_") + param;
         addNode (node, lcdName, 1, topLeft);
@@ -561,11 +567,9 @@ public:
                                                      { "center", true }, { "text_style", "Bold LCD font" } });
         namePlate (g, { 3420.0f, cy }, S * 1.05f);
 
-        // The plug-in's MOD. AMT and FEEDBACK, left of the name plate
-        knob (g, id::modAmount, { 2830.0f, cy - 20.0f }, 36.0f, "pot", {}, 0, false);
-        woodLegend (g, "MOD. AMT", { 2830.0f, cy + 42.0f });
-        rocker (id::feedback, { 3060.0f, cy - 20.0f }, "Orange", true);
-        woodLegend (g, "FEEDBACK", { 3060.0f, cy + 42.0f });
+        // VOICES and POLY, left of the name plate
+        selector (g, id::voiceMode, "VOICES", { 2670.0f, cy - 57.0f }, 200, 8.0f, true);
+        selector (g, id::voices, "POLY", { 3000.0f, cy - 57.0f }, 110, 8.0f, true);
     }
 
     /** Dark ink on the wood, with a light edge as if printed into it. */
@@ -577,20 +581,20 @@ public:
 
     void leftWellControls (juce::Graphics& g)
     {
-        // VOICES and POLY, aligned in a column over the left-hand controller.
+        // MOD. AMT and FEEDBACK over the left-hand controller, the whole
+        // group centred in the well.
         const float cx = leftWell.getCentreX();
-        constexpr int lcdWidth = 250;
-        auto stacked = [&] (const char* param, const juce::String& caption, float y) {
-            selector (g, param, caption, { std::round (cx - float (lcdWidth + 67) * 0.5f), y }, lcdWidth);
-        };
-        stacked (id::voiceMode, "VOICES", 400.0f);
-        stacked (id::voices, "POLY", 700.0f);
+        const float y = 560.0f;
+        knob (g, id::modAmount, { cx - 80.0f, y }, 44.0f, "pot", {}, 0, false);
+        legend (g, "MOD. AMT", { cx - 80.0f, y - 85.0f }, 56.0f, 14.0f, 8.5f, colours::stripLabel);
+        rocker (id::feedback, { cx + 85.0f, y }, "Orange", true);
+        legend (g, "FEEDBACK", { cx + 85.0f, y - 85.0f }, 60.0f, 14.0f, 8.5f, colours::stripLabel);
         g.setColour (colours::stripLabel.withAlpha (0.3f));
-        g.drawLine (leftWell.getX() + 40.0f, 960.0f, leftWell.getRight() - 40.0f, 960.0f, 2.0f);
+        g.drawLine (leftWell.getX() + 40.0f, y + 110.0f, leftWell.getRight() - 40.0f, y + 110.0f, 2.0f);
 
         // The plug-in's left-hand controller (GLIDE / DECAY rockers over the
-        // PITCH and MOD. wheels, x 44..152, y 536..785), lower in the well.
-        auto L = [&] (float x, float yy) { return juce::Point<float> (cx + (x - 98.0f) * S, 1330.0f + (yy - 655.0f) * S * 1.15f); };
+        // PITCH and MOD. wheels, x 44..152, y 536..785).
+        auto L = [&] (float x, float yy) { return juce::Point<float> (cx + (x - 98.0f) * S, y + 510.0f + (yy - 655.0f) * S * 1.25f); };
         rocker (id::glideOn, L (69.0f, 561.0f), "Orange", false);
         rocker (id::decayOn, L (127.0f, 561.0f), "Blue", false);
         legend (g, "GLIDE", L (69.0f, 606.0f), 50.0f, 11.0f, 9.0f);
