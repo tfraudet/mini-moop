@@ -185,4 +185,9 @@ Some units are not documented by the vendors, for example Miniverse's contour ti
 
 ## License
 
-Mini Moop is licensed under the **GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`). The full license text is in [`LICENSE`](LICENSE). JUCE 9.0.5 is used under the AGPLv3; third-party licenses are listed in [DETAILS.md](DETAILS.md#license).
+Mini Moop's source code is licensed under the **MIT License** (`MIT`). The full license text is in [`LICENSE`](LICENSE). Releases up to 1.3.0 were published under the GNU Affero General Public License v3.0 or later, and they stay available under that license.
+
+Third-party components keep their own licenses:
+
+- **JUCE 9.0.5** is used by the plugin and the standalone app (the DSP engine does not use it). JUCE is available under the AGPLv3 or a commercial JUCE license. The released binaries link JUCE under the AGPLv3, so each binary as a whole is distributed under the AGPLv3; its source is this repository.
+- **Catch2** is used by the unit tests only, under the Boost Software License 1.0.
