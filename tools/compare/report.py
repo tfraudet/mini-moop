@@ -36,6 +36,7 @@ SOURCES = {
     "Starsky Carr": "a Minimoog Model D, Starsky Carr's shootout takes (shared on Gearspace)",
     "Behringer Model-D": "a Behringer Model-D clone, not a Moog, recorded by Idle Foundry",
     "Legowelt": "Legowelt's 1970s Minimoog #5529, a sample pack: settings fitted",
+    "UAD Minimoog": "Universal Audio's Minimoog plug-in, an emulation and not hardware, bounced for this project",
 }
 
 

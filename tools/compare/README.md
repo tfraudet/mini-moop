@@ -25,6 +25,7 @@ Use `tools/compare/.venv/bin/python` to run the scripts below.
 python tools/compare/fetch_refs.py starsky-carr  # Starsky Carr's Model D takes (real Moog) into build/refs
 python tools/compare/fetch_refs.py behringer     # the Behringer Model-D takes from Idle Foundry's site
 python tools/compare/fetch_refs.py legowelt      # Legowelt's Minimoog pack (real Moog, settings fitted)
+python tools/compare/fetch_refs.py uad --zip 'UAD Minimoog.zip'  # bounces of the UAD Minimoog plug-in
 python tools/compare/compare.py             # every refs/*.json; or name sidecars
 open build/compare/index.html               # one tab per source, Starsky Carr first
 python tools/compare/selftest.py            # checks the tool itself
@@ -134,5 +135,12 @@ The sidecars are grouped by who recorded the samples, one tab each in `index.htm
   - The 223 WAV files (44.1 kHz / 16-bit) are played patches with no settings. Only two are plain held notes on one oscillator: `SYNTH-SimpleWave1` (C4) and `SYNTH-SimpleWave2` (C3), both an open-filter sawtooth.
   - Their waveform and cutoff are fitted (`unknown`), so they judge the *shape* of the spectrum only. The recording chain is not documented either.
   - No licence beyond "use it in your own sampler". The pack stays in `build/refs/legowelt` for local analysis.
+- **`uad`** (tab *UAD Minimoog*): bounces of Universal Audio's **UAD Minimoog plug-in**, an emulation and not hardware, made for this project with a screenshot of the panel for each take. It shows how far Mini Moop is from another model, not from a Model D: where the two differ, the Moog recordings above decide.
+  - There is nothing to download: `fetch_refs.py uad --zip 'UAD Minimoog.zip'` copies the bounces into `build/refs/uad/aif` and the screenshots into `build/refs/uad/panel`, and checks the checksums.
+  - The files are 48 kHz / 16-bit AIFF of 16 s. Each plays four legato notes of 4 s, C3, B3, C3, B3; only the first two are compared (`notes`). Each note falls by about 8 dB over its first 2 s (loudness DECAY about 600 ms, SUSTAIN 5), then holds: the held part is what is compared.
+  - The tests replay the other sources' patches from the plug-in's Default program: sawtooth, square and triangle (`saw`, `square`, `triangle`); the Behringer filter takes (`filter-cutoff-minus-2`, `-0`, `-2`, `filter-emphasis-4`, `-8`); Starsky Carr's self-oscillating filter (`self-osc`, `self-osc-high`, pitch matched by CUTOFF) and feedback (`feedback-clean`, `feedback`, the plug-in's INPUT switch on FEEDBACK, EXTERNAL INPUT VOLUME fitted). Levels are judged against the sawtooth.
+  - Settings were read from the screenshots. The rocker switches' states were checked against four factory presets whose stored settings are known, and agree. The dials are read to about half a mark: CUTOFF is about +4 for the waveforms, and a fit on the sawtooth gives 9.26 (C3) and 9.45 (B3) on the 0–10 dial, so 9.3 is used.
+  - Two factory presets end on a held plateau and are compared with the settings `tools/convert_uad_minimoog.py` reads from the plug-in's preset files (`electrobass`, `on-holiday`). The converter approximates the envelope times and leaves out the LFO and velocity, so a KO there judges the conversion as much as the model. The other two bounces (Snare 1, UFO Landing 1) have no held note and have no sidecar.
+  - The audio is the output of a commercial plug-in. It stays in `build/refs/uad` for local analysis.
 
 To record a new reference on a real Minimoog, see [RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md).
