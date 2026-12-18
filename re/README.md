@@ -59,7 +59,7 @@ appended (`generate.py --add-tags`), never renamed, removed or renumbered.
 
 The code here is MIT like the rest of the repository. The panel artwork is
 drawn from the plug-in's own vector panel (classic theme) by `tools/re_art`.
-Reason's own parts (device-name tape, patch browse group, sockets) are copied
-from the SDK at build time and are not part of this repository.
+Reason's own parts (device-name tape, patch browse group, sockets, power cord)
+are copied from the SDK at build time and are not part of this repository.
 Before an RE built from this code is distributed outside the Reason Studios
 Shop, the RE SDK License Agreement requires its text to ship with it.

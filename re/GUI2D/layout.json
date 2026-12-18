@@ -732,95 +732,87 @@
         "y": 60
       },
       {
-        "node": "jack_left",
-        "image": "SharedAudioJack",
-        "frames": 3,
-        "x": 1350,
-        "y": 650
-      },
-      {
-        "node": "jack_right",
-        "image": "SharedAudioJack",
-        "frames": 3,
-        "x": 1500,
-        "y": 650
-      },
-      {
-        "node": "jack_ext",
-        "image": "SharedAudioJack",
-        "frames": 3,
-        "x": 1950,
-        "y": 650
-      },
-      {
         "node": "display_drift",
         "image": "Lcd130x75",
         "frames": 1,
-        "x": 1100,
-        "y": 1230
+        "x": 525,
+        "y": 700
       },
       {
         "node": "updown_drift",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 1240,
-        "y": 1230
+        "x": 670,
+        "y": 700
       },
       {
         "node": "display_unitSeed",
         "image": "Lcd150x75",
         "frames": 1,
-        "x": 1460,
-        "y": 1230
+        "x": 1205,
+        "y": 700
       },
       {
         "node": "updown_unitSeed",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 1620,
-        "y": 1230
+        "x": 1370,
+        "y": 700
       },
       {
         "node": "display_bendRange",
         "image": "Lcd110x75",
         "frames": 1,
-        "x": 1840,
-        "y": 1230
+        "x": 535,
+        "y": 1000
       },
       {
         "node": "updown_bendRange",
         "image": "UpDown55x75",
         "frames": 3,
-        "x": 1960,
-        "y": 1230
+        "x": 660,
+        "y": 1000
       },
       {
         "node": "rocker_fbLowPass",
         "image": "RockerBlueH",
         "frames": 2,
-        "x": 2340,
-        "y": 1240
+        "x": 1250,
+        "y": 1010
+      },
+      {
+        "node": "jack_left",
+        "image": "SharedAudioJack",
+        "frames": 3,
+        "x": 2090,
+        "y": 640
+      },
+      {
+        "node": "jack_right",
+        "image": "SharedAudioJack",
+        "frames": 3,
+        "x": 2310,
+        "y": 640
+      },
+      {
+        "node": "jack_ext",
+        "image": "SharedAudioJack",
+        "frames": 3,
+        "x": 2850,
+        "y": 640
+      },
+      {
+        "node": "powercord",
+        "image": "Powercord_12_1frames",
+        "frames": 1,
+        "x": 3120,
+        "y": 1110
       }
     ],
     "widgets": [
       {
         "type": "device_name",
         "node": "tape"
-      },
-      {
-        "type": "audio_output_socket",
-        "node": "jack_left",
-        "socket": "/audio_outputs/left"
-      },
-      {
-        "type": "audio_output_socket",
-        "node": "jack_right",
-        "socket": "/audio_outputs/right"
-      },
-      {
-        "type": "audio_input_socket",
-        "node": "jack_ext",
-        "socket": "/audio_inputs/ext"
       },
       {
         "type": "value_display",
@@ -877,6 +869,25 @@
         "type": "toggle_button",
         "node": "rocker_fbLowPass",
         "value": "/custom_properties/fbLowPass"
+      },
+      {
+        "type": "audio_output_socket",
+        "node": "jack_left",
+        "socket": "/audio_outputs/left"
+      },
+      {
+        "type": "audio_output_socket",
+        "node": "jack_right",
+        "socket": "/audio_outputs/right"
+      },
+      {
+        "type": "audio_input_socket",
+        "node": "jack_ext",
+        "socket": "/audio_inputs/ext"
+      },
+      {
+        "type": "static_decoration",
+        "node": "powercord"
       }
     ]
   },

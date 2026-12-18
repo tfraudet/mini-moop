@@ -410,11 +410,14 @@ public:
     }
 
     /** A stepped setting: caption above, LCD value display, up/down buttons. */
-    void selector (juce::Graphics& bg, const char* param, const juce::String& caption, juce::Point<float> topLeft, int width)
+    void selector (juce::Graphics& bg, const char* param, const juce::String& caption, juce::Point<float> topLeft, int width,
+                   float captionSize = 8.5f)
     {
         const juce::Point<int> lcd (up5 (float (width)), 75), ud (55, 75);
-        legend (bg, caption, topLeft + juce::Point<float> ((float (width + ud.x) + 12.0f) * 0.5f, -26.0f),
-                float (width + ud.x) / S / legendGrow + 20.0f, 14.0f, 8.5f, colours::stripLabel);
+        const float k = captionSize / 8.5f;
+        legend (bg, caption, topLeft + juce::Point<float> ((float (width + ud.x) + 12.0f) * 0.5f, -26.0f * k),
+                juce::jmax (float (width + ud.x) / S / legendGrow + 20.0f, 9.0f * captionSize), 14.0f * k, captionSize,
+                colours::stripLabel);
         const auto lcdName = lcdImage (lcd);
         const juce::String node = juce::String ("display_") + param;
         addNode (node, lcdName, 1, topLeft);
@@ -539,6 +542,7 @@ public:
         if (image == "TapeHorz") return { 400, 65 };
         if (image == "PatchBrowseGroup") return { 290, 110 };
         if (image == "SharedAudioJack") return { 95, 105 };
+        if (image == "Powercord_12_1frames") return { 510, 585 };
         return { 50, 50 };
     }
 
@@ -783,30 +787,41 @@ public:
         juce::Graphics g (bg);
         recess (g, { 90.0f, 25.0f, 3590.0f, float (H) - 50.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 62.0f }, "device_name");
-        namePlate (g, { 3420.0f, 95.0f }, S * 1.05f);
-        legend (g, "AUDIO OUTPUT", { 1475.0f, 560.0f }, 160.0f, 14.0f, 10.0f);
-        legend (g, "L", { 1400.0f, 610.0f }, 30.0f, 12.0f, 9.0f);
-        legend (g, "R", { 1550.0f, 610.0f }, 30.0f, 12.0f, 9.0f);
-        reasonPart ("jack_left", "SharedAudioJack", 3, { 1352.0f, 650.0f }, "audio_output_socket", "/audio_outputs/left");
-        reasonPart ("jack_right", "SharedAudioJack", 3, { 1502.0f, 650.0f }, "audio_output_socket", "/audio_outputs/right");
-        legend (g, "EXTERNAL INPUT", { 2000.0f, 560.0f }, 160.0f, 14.0f, 10.0f);
-        legend (g, "MONO, INTO THE MIXER", { 2000.0f, 610.0f }, 160.0f, 12.0f, 8.0f, colours::legendDim);
-        reasonPart ("jack_ext", "SharedAudioJack", 3, { 1952.0f, 650.0f }, "audio_input_socket", "/audio_inputs/ext");
-        legend (g, "The audio outputs carry the same mono signal.", { 1700.0f, 860.0f }, 400.0f, 12.0f, 8.0f, colours::legendDim);
+        namePlate (g, { 3330.0f, 150.0f }, S * 1.6f);
 
-        // Instrument settings: kept with the song, not in patches, not automatable.
-        const juce::Rectangle<float> box { 1000.0f, 1040.0f, 1660.0f, 420.0f };
-        g.setColour (colours::stripLabel.withAlpha (0.3f));
-        g.drawRoundedRectangle (box, 12.0f, 2.0f);
-        legend (g, "INSTRUMENT SETTINGS", { box.getCentreX(), box.getY() + 50.0f }, 200.0f, 14.0f, 10.0f);
-        legend (g, "Saved with the song, not with patches.", { box.getCentreX(), box.getBottom() - 50.0f }, 400.0f, 12.0f, 8.0f,
+        // Instrument settings (left): kept with the song, not in patches, not automatable.
+        const juce::Rectangle<float> box { 220.0f, 360.0f, 1500.0f, 1000.0f };
+        g.setColour (colours::stripLabel.withAlpha (0.35f));
+        g.drawRoundedRectangle (box, 16.0f, 3.0f);
+        legend (g, "INSTRUMENT SETTINGS", { box.getCentreX(), box.getY() + 90.0f }, 200.0f, 22.0f, 18.0f);
+        legend (g, "Saved with the song, not with patches.", { box.getCentreX(), box.getBottom() - 80.0f }, 300.0f, 18.0f, 13.0f,
                 colours::legendDim);
-        const float y = box.getY() + 190.0f;
-        selector (g, id::drift, "ANALOG DRIFT", { 1100.0f, y }, 130);
-        selector (g, id::unitSeed, "UNIT", { 1460.0f, y }, 150);
-        selector (g, id::bendRange, "BEND RANGE", { 1840.0f, y }, 110);
-        rocker (id::fbLowPass, { 2400.0f, y + 38.0f }, "Blue", true);
-        legend (g, "FB. LOW-PASS", { 2400.0f, y - 26.0f }, 90.0f, 14.0f, 8.5f, colours::stripLabel);
+        const float col[2] = { box.getX() + box.getWidth() * 0.27f, box.getX() + box.getWidth() * 0.73f };
+        const float row[2] = { box.getY() + 340.0f, box.getY() + 640.0f };
+        auto setting = [&] (const char* param, const juce::String& caption, int c, int r, int width) {
+            selector (g, param, caption, { std::round (col[c] - float (width + 67) * 0.5f), row[r] }, width, 15.0f);
+        };
+        setting (id::drift, "ANALOG DRIFT", 0, 0, 130);
+        setting (id::unitSeed, "UNIT", 1, 0, 150);
+        setting (id::bendRange, "BEND RANGE", 0, 1, 110);
+        rocker (id::fbLowPass, { col[1], row[1] + 38.0f }, "Blue", true);
+        legend (g, "FEEDBACK LOW-PASS", { col[1], row[1] - 46.0f }, 130.0f, 25.0f, 15.0f, colours::stripLabel);
+
+        // Audio (right)
+        const float outX = 2250.0f, extX = 2900.0f, jackY = 640.0f;
+        legend (g, "AUDIO OUTPUT", { outX, jackY - 150.0f }, 200.0f, 22.0f, 18.0f);
+        legend (g, "L", { outX - 110.0f, jackY - 60.0f }, 30.0f, 18.0f, 15.0f);
+        legend (g, "R", { outX + 110.0f, jackY - 60.0f }, 30.0f, 18.0f, 15.0f);
+        reasonPart ("jack_left", "SharedAudioJack", 3, { outX - 110.0f - 47.5f, jackY }, "audio_output_socket", "/audio_outputs/left");
+        reasonPart ("jack_right", "SharedAudioJack", 3, { outX + 110.0f - 47.5f, jackY }, "audio_output_socket", "/audio_outputs/right");
+        legend (g, "Same mono signal on both.", { outX, jackY + 180.0f }, 200.0f, 18.0f, 13.0f, colours::legendDim);
+        legend (g, "EXTERNAL INPUT", { extX, jackY - 150.0f }, 200.0f, 22.0f, 18.0f);
+        legend (g, "MONO, INTO THE MIXER", { extX, jackY - 60.0f }, 200.0f, 18.0f, 13.0f, colours::legendDim);
+        reasonPart ("jack_ext", "SharedAudioJack", 3, { extX - 47.5f, jackY }, "audio_input_socket", "/audio_inputs/ext");
+
+        // Power cord (Reason stock decoration), bottom right
+        reasonPart ("powercord", "Powercord_12_1frames", 1, { 3120.0f, 1110.0f }, "static_decoration");
+
         makePreview (bg);
         images["Back"] = bg;
     }
