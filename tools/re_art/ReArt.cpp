@@ -641,7 +641,7 @@ public:
         // ------------------------------------------------------------ CONTROLLERS
         // One column, in canvas pixels: TUNE, GLIDE, MODULATION MIX.
         {
-            const float cx = M (110.0f, 0).x;
+            const float cx = std::round ((mainPanel.getX() + M (ctrlEnd, 0).x) * 0.5f); // centre of the section
             const float rowY[3] = { 444.0f, 872.0f, 1300.0f };
             auto column = [&] (const char* param, const juce::String& title, float y, const juce::String& kind = "pot",
                                const juce::String& labels = {}) {
@@ -651,8 +651,9 @@ public:
             column (id::tune, "TUNE", rowY[0], "bipolar", juce::String::fromUTF8 ("\xe2\x88\x92" "2|\xe2\x88\x92" "1|0|1|2"));
             column (id::glide, "GLIDE", rowY[1]);
             column (id::modMix, "MODULATION MIX", rowY[2]);
-            legend (g, "OSC. 3", { cx - 63.0f, rowY[2] + 177.0f }, 40.0f, 11.0f, 9.0f);
-            legend (g, "NOISE", { cx + 63.0f, rowY[2] + 177.0f }, 40.0f, 11.0f, 9.0f);
+            // Under the 0 and 10 marks (at about (-80, +86) and (+80, +86))
+            legend (g, "OSC. 3", { cx - 80.0f, rowY[2] + 132.0f }, 40.0f, 11.0f, 9.0f);
+            legend (g, "NOISE", { cx + 80.0f, rowY[2] + 132.0f }, 40.0f, 11.0f, 9.0f);
 
             // OSCILLATOR MODULATION on the border, between TUNE and GLIDE
             const float bx = M (ctrlEnd, 0).x;
