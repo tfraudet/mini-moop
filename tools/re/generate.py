@@ -163,7 +163,7 @@ BY_NAME = {p["name"]: p for p in PROPS}
 # Instrument settings, on the back panel. Reason requires every automatable
 # (Remote) property to have a front-panel control, and the acceptance checklist
 # wants back-panel settings not automatable: they get no Remote item.
-SETTINGS = ["fbLowPass", "drift", "unitSeed", "bendRange"]
+SETTINGS = ["quality", "fbLowPass", "drift", "unitSeed", "bendRange"]
 
 
 def steps(p):
