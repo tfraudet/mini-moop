@@ -26,7 +26,7 @@ python tools/compare/fetch_refs.py starsky-carr  # Starsky Carr's Model D takes 
 python tools/compare/fetch_refs.py behringer     # the Behringer Model-D takes from Idle Foundry's site
 python tools/compare/fetch_refs.py legowelt      # Legowelt's Minimoog pack (real Moog, settings fitted)
 python tools/compare/fetch_refs.py uad --zip 'UAD Minimoog.zip'  # bounces of the UAD Minimoog plug-in
-python tools/compare/compare.py             # every refs/*.json; or name sidecars
+python tools/compare/compare.py             # every refs/*.json; or name sidecars (the others' results are kept; --fresh drops them)
 open build/compare/index.html               # one tab per source, Starsky Carr first
 python tools/compare/selftest.py            # checks the tool itself
 python tools/compare/export_site.py         # Starsky Carr's results for the presentation site

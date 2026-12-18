@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compares Mini Moop against hardware recordings of held notes.
 
-    python tools/compare/compare.py [sidecar.json ...] [--samples DIR] [--out DIR]
+    python tools/compare/compare.py [sidecar.json ...] [--samples DIR] [--out DIR] [--fresh]
 
 Each reference is described by a JSON sidecar (default: every
 tools/compare/refs/*.json). The audio stays outside the repository, in
@@ -13,7 +13,8 @@ CUTOFF when the sidecar says `"pitch_by": "cutoff"`), render, measure, judge,
 then write <out>/<name>.html, <out>/index.html and
 tools/compare/refs/<name>.measured.json. A sidecar with `level_ref` also has
 its level judged against that other sample of the same recording chain; the
-anchors run first.
+anchors run first. A run on named sidecars replaces their results in the report
+and keeps the other sidecars' from the previous run (--fresh drops them).
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ import argparse
 import json
 import os
 import pathlib
+import re
 import sys
 import traceback
 
@@ -201,6 +203,27 @@ def run_note(name: str, x: np.ndarray, sr: float, spec: dict, values: dict, unkn
     return result, measured, values
 
 
+def owns(name: str, label: str) -> bool:
+    """Whether a report file's label (`name` or `name-n2`) belongs to the sidecar `name`."""
+    return re.fullmatch(re.escape(name) + r"(-n\d+)?", label) is not None
+
+
+def earlier_results(out: pathlib.Path, rerun: set[str]) -> list[dict]:
+    """The results of the previous run's other sidecars, from its summary.json, for
+    a run on a few sidecars to add to. Each result names its sidecar (older
+    summaries: its name less the note's `-nN`)."""
+    try:
+        results = json.loads((out / "summary.json").read_text())
+    except (OSError, ValueError):
+        return []
+    kept = []
+    for r in results:
+        r.setdefault("sidecar", re.sub(r"-n\d+$", "", r["name"]))
+        if r["sidecar"] not in rerun and ("error" in r or (out / f"{r['name']}.html").exists()):
+            kept.append(r)
+    return kept
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sidecars", nargs="*", type=pathlib.Path)
@@ -209,6 +232,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=pathlib.Path, default=ROOT / "build/compare")
     ap.add_argument("--thresholds", type=pathlib.Path, default=HERE / "thresholds.json")
     ap.add_argument("--no-measured", action="store_true", help="do not write refs/*.measured.json")
+    ap.add_argument("--fresh", action="store_true",
+                    help="with named sidecars: drop the other sidecars' results from the report")
     args = ap.parse_args(argv)
 
     sidecars = [p for p in args.sidecars or sorted(REFS.glob("*.json"))
@@ -219,14 +244,20 @@ def main(argv=None) -> int:
     th = json.loads(args.thresholds.read_text())
     samples = pathlib.Path(args.samples).expanduser() if args.samples else None
     args.out.mkdir(parents=True, exist_ok=True)
-    # the report reflects this run only: drop the pages and audio of earlier ones
+    specs = {side: json.loads(side.read_text()) for side in sidecars}
+    names = {specs[side].get("name", side.stem) for side in sidecars}
+    # a full run (no sidecar named) or --fresh starts the report over; a partial run replaces
+    # the results of its own sidecars and keeps the others'
+    kept = [] if args.fresh or not args.sidecars else earlier_results(args.out, names)
     for f in args.out.iterdir():
-        if f.is_file() and (f.suffix == ".html" or f.name.endswith((".ref.wav", ".vst.wav"))
-                            or f.name == "summary.json"):
+        if not f.is_file() or not (f.suffix == ".html" or f.name.endswith((".ref.wav", ".vst.wav"))
+                                   or f.name == "summary.json"):
+            continue
+        label = f.name.split(".")[0]
+        if not kept or f.name in ("index.html", "summary.json") or any(owns(n, label) for n in names):
             f.unlink()
 
     # the samples others take as their level reference run first; the report keeps the given order
-    specs = {side: json.loads(side.read_text()) for side in sidecars}
     wanted = {s.get("level_ref") for s in specs.values()}
     order = sorted(sidecars, key=lambda side: specs[side].get("name", side.stem) not in wanted)
     anchors: dict[str, list[float]] = {}
@@ -237,10 +268,16 @@ def main(argv=None) -> int:
         except Exception as e:  # keep going: one bad sample should not stop the batch
             traceback.print_exc()
             per_side[side] = [{"name": side.stem, "error": f"{type(e).__name__}: {e}"}]
+        for r in per_side[side]:
+            r["sidecar"] = specs[side].get("name", side.stem)
     results = [r for side in sidecars for r in per_side[side]]
+    errors = any("error" in r for r in results)
+    if kept:
+        results = sorted(kept + results, key=lambda r: r["sidecar"])  # stable: notes keep their order
+        print(f"kept the earlier results of {len({r['sidecar'] for r in kept})} other sidecars (--fresh to drop them)")
     report.index_page(args.out, results)
     print(f"\n{args.out / 'index.html'}")
-    return 1 if any("error" in r for r in results) else 0
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
