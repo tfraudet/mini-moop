@@ -383,6 +383,19 @@ jbox.add_mono_audio_routing_target{{
 	path = "/audio_inputs/ext",
 	auto_route_enable = false,
 }}
+
+-- A Matrix or RPG-8 created under the device plugs into these.
+jbox.add_cv_routing_target{{
+	signal_type = "gate",
+	path = "/cv_inputs/gate",
+	auto_route_enable = true,
+}}
+
+jbox.add_cv_routing_target{{
+	signal_type = "pitch",
+	path = "/cv_inputs/note",
+	auto_route_enable = true,
+}}
 """
 
 

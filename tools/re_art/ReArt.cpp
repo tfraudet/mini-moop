@@ -29,6 +29,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <map>
+#include <set>
 
 using namespace mm::ui;
 namespace id = mm::params::id;
@@ -924,16 +925,30 @@ public:
     {
         bool ok = true;
         juce::PNGImageFormat png;
+        // Only the backdrops and the images nodes use: the .u45 archive takes
+        // every PNG in GUI2D. (A tall selector draws its LCD into the panel.)
+        std::set<juce::String> used { "Front", "Back", "FoldedFront", "FoldedBack" };
+        for (const auto& n : nodes)
+            used.insert (n.image);
         for (const auto& [name, img] : images)
         {
             const auto f = out.getChildFile (name + ".png");
+            if (used.count (name) == 0)
+            {
+                f.deleteFile();
+                continue;
+            }
             f.deleteFile();
             juce::FileOutputStream s (f);
             ok = ok && s.openedOk() && png.writeImageToStream (img, s);
         }
+        // Previews go to build/re-preview (ignored), not GUI2D: the .u45
+        // archive takes every PNG in GUI2D.
+        const auto previewDir = out.getParentDirectory().getSiblingFile ("build").getChildFile ("re-preview");
+        previewDir.createDirectory();
         for (const auto& [name, img] : previews)
         {
-            const auto f = out.getChildFile ("preview_" + name + ".png");
+            const auto f = previewDir.getChildFile ("preview_" + name + ".png");
             f.deleteFile();
             juce::FileOutputStream s (f);
             png.writeImageToStream (img, s);
