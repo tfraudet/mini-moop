@@ -2,7 +2,11 @@
 
 The Reason Rack Extension (RE) version of Mini Moop, built with the Jukebox SDK
 4.6.0 (Reason 10.1 and later). It runs the same engine as the plug-in
-(`../src/engine`, `../src/circuit`). 
+(`../src/engine`, `../src/circuit`).
+
+Rack Extension 1.0.0, based on the Mini Moop 1.4.0 engine. The RE has its
+own version numbers (`version_number` in `info.lua`), separate from the
+plug-in's.
 
 The SDK is not included and is not redistributed here. Download it from the
 Reason Studios developer site and accept its license agreement.
