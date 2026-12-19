@@ -45,6 +45,7 @@ patches once per version, so otherwise the browser keeps the old list.
 | `motherboard_def.lua` | properties, Remote, sockets (generated) |
 | `Resources/English/texts.lua`, `Resources/French/texts.lua` | all user-visible strings (generated; the French ones are in `tools/re/texts_fr.py`, and Reason requires them complete) |
 | `Resources/Public/<Category>/*.repatch` | the Factory bank's programs, one folder per category; `Basic/Init` is the default patch (generated) |
+| `Resources/Public/*.repatch` | copies of a dozen examples (`ROOT_PATCHES` in `bank_to_repatch.py`), as Reason's checklist asks (generated) |
 | `GUI2D/layout.json` | control positions and images, written by `tools/re_art` (MiniMoopReArt) |
 | `GUI2D/*.lua` | the panels, from `layout.json` (generated) |
 | `src/ReDevice.*` | the device: properties to engine, notes, CV, lamps, silence |

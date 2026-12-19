@@ -6,7 +6,8 @@
 
 """Converts a Mini Moop sound bank (presets/Factory.json by default) into the
 Rack Extension's patches: one .repatch per program, in one folder per
-category under re/Resources/Public/.
+category under re/Resources/Public/, plus copies of a few examples
+(ROOT_PATCHES) at its root.
 
     python3 tools/re/bank_to_repatch.py [bank.json]
 
@@ -31,6 +32,23 @@ sys.path.insert(0, HERE)
 import generate as g  # noqa: E402
 
 PUBLIC = os.path.join(g.RE, "Resources", "Public")
+
+# Reason's acceptance checklist wants 5 to 20 example patches at the root of
+# the bank. These are copies: the category folders stay complete.
+ROOT_PATCHES = [
+    ("Bass", "Fat Bass"),
+    ("Bass", "Sub Bass"),
+    ("Bass", "Kraft Bass"),
+    ("Lead", "Classic Stanley"),
+    ("Lead", "Solo Lead"),
+    ("Lead", "Sync-Strike"),
+    ("Lead", "TR The Moog Sound"),
+    ("Poly", "Poly Brass"),
+    ("Keys", "TR Electric Piano"),
+    ("Orchestra", "TR Flute"),
+    ("FX", "Abandoned Planet"),
+    ("Drums", "Tri Kick"),
+]
 
 
 def to_data(p, value):
@@ -119,6 +137,12 @@ def main():
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(patch_xml(patch_values(program)))
             count += 1
+
+    for category, name in ROOT_PATCHES:
+        source = os.path.join(PUBLIC, file_name(category), file_name(name) + ".repatch")
+        if not os.path.exists(source):
+            sys.exit("root patch %r not found in %s" % (name, category))
+        shutil.copyfile(source, os.path.join(PUBLIC, os.path.basename(source)))
     print("wrote %d patches in %d folders under %s" % (count, len(bank["categories"]), os.path.relpath(PUBLIC, g.ROOT)))
 
 
