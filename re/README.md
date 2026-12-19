@@ -96,5 +96,10 @@ The code here is MIT like the rest of the repository. The panel artwork is
 drawn from the plug-in's own vector panel (classic theme) by `tools/re_art`.
 Reason's own parts (device-name tape, patch browse group, sockets, power cord)
 are copied from the SDK at build time and are not part of this repository.
-Before an RE built from this code is distributed outside the Reason Studios
-Shop, the RE SDK License Agreement requires its text to ship with it.
+This code is a result of using the Rack Extension SDK. Outside the Reason
+Studios Shop, the RE SDK License Agreement requires its text and copyright
+notice to ship with every copy of such results. The agreement is reproduced
+unchanged in [`RE-SDK-LICENSE.txt`](RE-SDK-LICENSE.txt); keep it with any
+copy of this folder or of an RE built from it. Anyone who uses, changes or
+distributes this code is also bound by that agreement. A build sold in the
+Shop is licensed by Reason Studios under the Shop's terms.
