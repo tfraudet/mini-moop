@@ -74,7 +74,7 @@ back = {
 		updown_unitSeed = { offset = { 435, 885 }, { path = "UpDown55x75", frames = 3 } },
 		display_bendRange = { offset = { 730, 885 }, { path = "Lcd110x75" } },
 		updown_bendRange = { offset = { 855, 885 }, { path = "UpDown55x75", frames = 3 } },
-		rocker_fbLowPass = { offset = { 320, 1135 }, { path = "RockerBlueH", frames = 2 } },
+		rocker_fbLowPass = { offset = { 540, 1135 }, { path = "RockerBlueH", frames = 2 } },
 		cv_in_gate = { offset = { 1225, 545 }, { path = "SharedCVJack", frames = 3 } },
 		cv_in_note = { offset = { 1370, 545 }, { path = "SharedCVJack", frames = 3 } },
 		cv_in_mod = { offset = { 1235, 745 }, { path = "SharedCVJack", frames = 3 } },
