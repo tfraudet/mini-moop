@@ -420,6 +420,7 @@ def text_rows():
     for o in OFF_ON:
         add("option " + o, o)
     add("unit st", "^0 st")
+    add("tooltip name value", "^0: ^1")
     add("name noteOn", "Note On")
     add("name overload", "Overload")
     add("socket left", "Audio Output Left")
@@ -552,6 +553,9 @@ def hdgui(layout):
         for w in layout[name]["widgets"]:
             fields = ["graphics = { node = \"%s\" }" % w["node"]]
             fields += ["%s = %s" % (k, lua_value(v)) for k, v in w.items() if k not in ("type", "node")]
+            if w["type"] == "toggle_button":
+                # Reason's tooltip may show a switch's name alone: ask for "Name: State".
+                fields.append("tooltip_template = jbox.ui_text(\"tooltip name value\")")
             out.append("\t\tjbox.%s{ %s }," % (w["type"], ", ".join(fields)))
         out.append("\t},")
         out.append("}")
