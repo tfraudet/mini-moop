@@ -225,4 +225,4 @@ The panel textures in `resources/` are royalty-free images from their authors. T
 
 - `resources/wood.jpg`: `rawpixel.com - Magnific.com`, image from [Magnific](https://www.magnific.com/fr/photos-gratuite/conception-fond-texture-pour-planchers-bois_16014663.htm).
 - `resources/brushed.jpg`: `rawpixel.com - Magnific.com`, image from [Magnific](https://www.magnific.com/fr/photos-gratuite/plancher-bois-noir_4139256.htm).
-- `resources/leather.jpg`: `Fabric 135`, image from [Texturelabs](https://texturelabs.org/textures/fabric_135/).
+- `resources/leather.jpg`: `Fabric 135`, image from [Texturelabs](https://texturelabs.org/textures/fabric_135/).
