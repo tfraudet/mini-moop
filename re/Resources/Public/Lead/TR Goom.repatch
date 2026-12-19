@@ -3,7 +3,7 @@
     <DeviceNameInEnglish>
         Mini Moop
     </DeviceNameInEnglish>
-    <Properties deviceProductID="com.zazart.MiniMoop"  deviceVersion="1.0.0d3" >
+    <Properties deviceProductID="com.zazart.MiniMoop"  deviceVersion="1.0.0" >
         <Object name="custom_properties" >
             <Value property="tune"  type="number" >
                 0.5

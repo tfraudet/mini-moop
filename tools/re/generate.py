@@ -43,7 +43,7 @@ def _info(key):
     return m.group(1)
 
 
-# Bump version_number in re/info.lua (1.0.0d2, d3...) whenever the patches
+# Bump version_number in re/info.lua (1.0.0d4 or 1.0.1...) whenever the patches
 # change: Recon and Reason index a device's patches once per version.
 PRODUCT_ID = _info("product_id")
 VERSION = _info("version_number")
