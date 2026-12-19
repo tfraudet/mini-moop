@@ -617,10 +617,12 @@ public:
         // The plug-in's left-hand controller (GLIDE / DECAY rockers over the
         // PITCH and MOD. wheels, x 44..152, y 536..785), down to the bottom.
         auto L = [&] (float x, float yy) { return juce::Point<float> (cx + (x - 98.0f) * S, 1290.0f + (yy - 655.0f) * S * 1.25f); };
-        rocker (id::glideOn, L (69.0f, 561.0f), "Orange", false);
-        rocker (id::decayOn, L (127.0f, 561.0f), "Blue", false);
-        legend (g, "GLIDE", L (69.0f, 606.0f), 50.0f, 11.0f, 9.0f);
-        legend (g, "DECAY", L (127.0f, 606.0f), 50.0f, 11.0f, 9.0f);
+        // (GLIDE / DECAY a little lower too, nearer the wheels)
+        constexpr float rockerDrop = 50.0f;
+        rocker (id::glideOn, L (69.0f, 561.0f).translated (0.0f, rockerDrop), "Orange", false);
+        rocker (id::decayOn, L (127.0f, 561.0f).translated (0.0f, rockerDrop), "Blue", false);
+        legend (g, "GLIDE", L (69.0f, 606.0f).translated (0.0f, rockerDrop), 50.0f, 11.0f, 9.0f);
+        legend (g, "DECAY", L (127.0f, 606.0f).translated (0.0f, rockerDrop), 50.0f, 11.0f, 9.0f);
         // (the wheels a little lower, nearer their legends)
         wheel (true, L (69.0f, 680.0f).translated (0.0f, 60.0f));
         wheel (false, L (127.0f, 680.0f).translated (0.0f, 60.0f));

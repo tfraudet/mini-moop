@@ -78,14 +78,14 @@
         "image": "RockerOrangeV",
         "frames": 2,
         "x": 165,
-        "y": 945
+        "y": 995
       },
       {
         "node": "rocker_decayOn",
         "image": "RockerBlueV",
         "frames": 2,
         "x": 305,
-        "y": 945
+        "y": 995
       },
       {
         "node": "wheel_pitch",
