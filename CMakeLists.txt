@@ -12,7 +12,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Target architectures")
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 
-project(MiniMoop VERSION 1.3.0 LANGUAGES C CXX)
+project(MiniMoop VERSION 1.4.0 LANGUAGES C CXX)
 
 string(TIMESTAMP MINIMOOP_BUILD_DATE "%Y-%m-%d")
 
@@ -55,7 +55,19 @@ else()
         target_compile_options(minimoop_dsp PRIVATE -O3 -ffp-contract=fast)
     endif()
 endif()
-set_target_properties(minimoop_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON)
+# C++17: the engine must also build with the Reason Rack Extension toolchain
+# (Jukebox SDK 4.6.0, clang 15, -std=c++17); the rest of the project is C++20.
+set_target_properties(minimoop_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+
+# Generator of src/circuit/components/BlepTablesData.h (run by hand after
+# changing BlepDesign.h; see tools/blep/make_blep_tables.cpp).
+add_executable(minimoop_blep_tables EXCLUDE_FROM_ALL tools/blep/make_blep_tables.cpp)
+target_include_directories(minimoop_blep_tables PRIVATE src)
+# Same floating-point flags as minimoop_dsp, where the tables used to be
+# computed at run time: the data stays identical to the bit.
+if(NOT MSVC)
+    target_compile_options(minimoop_blep_tables PRIVATE -O3 -ffp-contract=fast)
+endif()
 
 # ---------------------------------------------------------------------------
 # Plugin
@@ -99,6 +111,7 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/SoundBank.cpp
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
+        src/ui/PanelTextures.cpp
         src/ui/AboutBox.cpp
         src/ui/BankManager.cpp
         src/ui/SettingsBox.cpp)
@@ -131,6 +144,7 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/SoundBank.cpp
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
+        src/ui/PanelTextures.cpp
         src/ui/AboutBox.cpp
         src/ui/BankManager.cpp
         src/ui/SettingsBox.cpp)
@@ -139,6 +153,28 @@ if(MINIMOOP_BUILD_PLUGIN)
         MINIMOOP_BUILD_DATE="${MINIMOOP_BUILD_DATE}"
         JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(MiniMoopSnapshot PRIVATE
+        minimoop_dsp MiniMoopAssets juce::juce_audio_utils juce::juce_dsp
+        juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+
+    # Rack Extension panel artwork (re/GUI2D), drawn with the plug-in's panel code
+    juce_add_console_app(MiniMoopReArt PRODUCT_NAME "MiniMoopReArt")
+    target_sources(MiniMoopReArt PRIVATE
+        tools/re_art/ReArt.cpp
+        src/PluginProcessor.cpp
+        src/PluginEditor.cpp
+        src/Parameters.cpp
+        src/SoundBank.cpp
+        src/ui/PanelLookAndFeel.cpp
+        src/ui/Panel.cpp
+        src/ui/PanelTextures.cpp
+        src/ui/AboutBox.cpp
+        src/ui/BankManager.cpp
+        src/ui/SettingsBox.cpp)
+    target_compile_definitions(MiniMoopReArt PRIVATE
+        MINIMOOP_VERSION_STRING="${PROJECT_VERSION}"
+        MINIMOOP_BUILD_DATE="${MINIMOOP_BUILD_DATE}"
+        JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(MiniMoopReArt PRIVATE
         minimoop_dsp MiniMoopAssets juce::juce_audio_utils juce::juce_dsp
         juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 
@@ -152,6 +188,7 @@ if(MINIMOOP_BUILD_PLUGIN)
         src/SoundBank.cpp
         src/ui/PanelLookAndFeel.cpp
         src/ui/Panel.cpp
+        src/ui/PanelTextures.cpp
         src/ui/AboutBox.cpp
         src/ui/BankManager.cpp
         src/ui/SettingsBox.cpp)
@@ -185,7 +222,8 @@ if(MINIMOOP_BUILD_TESTS)
         tests/test_vca.cpp
         tests/test_filter_output.cpp
         tests/test_service_manual.cpp
-        tests/test_noise_a440.cpp)
+        tests/test_noise_a440.cpp
+        tests/test_portability.cpp)
     target_link_libraries(minimoop_tests PRIVATE minimoop_dsp Catch2::Catch2WithMain)
     target_compile_definitions(minimoop_tests PRIVATE
         MINIMOOP_SPICE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tools/spice")

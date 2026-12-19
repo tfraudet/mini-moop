@@ -9,10 +9,14 @@
 // simulation runs at the oversampled rate; this brings it back to the host
 // rate with > 90 dB rejection of the folded band. The interpolator is the same
 // cascade the other way, for the external input.
+//
+// All storage is fixed-size (no heap): an engine must be one self-contained
+// block of memory for the Reason Rack Extension runtime.
 
+#include "../circuit/components/MathConstants.h"
 #include <array>
+#include <algorithm>
 #include <cmath>
-#include <vector>
 
 namespace mm
 {
@@ -20,34 +24,38 @@ namespace mm
 class HalfbandDecimator
 {
 public:
-    /** `numTaps` must be of the form 4k+3. Kaiser-windowed sinc. */
+    static constexpr int maxTaps = 79;
+
+    /** `numTaps` must be of the form 4k+3, at most maxTaps. Kaiser-windowed sinc. */
     void design (int numTaps, double kaiserBeta)
     {
-        taps = numTaps;
-        const int c = numTaps / 2;
-        coeffs.assign (size_t (numTaps), 0.0);
+        taps = std::min (numTaps, maxTaps);
+        const int c = taps / 2;
+        coeffs.fill (0.0);
         auto bessel0 = [] (double x) {
             double s = 1.0, t = 1.0;
             for (int k = 1; k < 30; ++k) { t *= (x / (2.0 * k)) * (x / (2.0 * k)); s += t; }
             return s;
         };
         double sum = 0.0;
-        for (int n = 0; n < numTaps; ++n)
+        for (int n = 0; n < taps; ++n)
         {
             const int m = n - c;
-            const double sinc = m == 0 ? 0.5 : std::sin (M_PI * m / 2.0) / (M_PI * m);
+            const double sinc = m == 0 ? 0.5 : std::sin (pi * m / 2.0) / (pi * m);
             const double r = double (m) / double (c);
             const double w = bessel0 (kaiserBeta * std::sqrt (std::fmax (0.0, 1.0 - r * r))) / bessel0 (kaiserBeta);
             coeffs[size_t (n)] = (m != 0 && m % 2 == 0) ? 0.0 : sinc * w;
             sum += coeffs[size_t (n)];
         }
-        for (auto& v : coeffs) v /= sum;
-        buffer.assign (size_t (2 * numTaps), 0.0);
+        for (int n = 0; n < taps; ++n) coeffs[size_t (n)] /= sum;
+        buffer.fill (0.0);
         pos = 0;
     }
 
-    void reset() { std::fill (buffer.begin(), buffer.end(), 0.0); pos = 0; }
-    const std::vector<double>& coefficients() const noexcept { return coeffs; }
+    void reset() { buffer.fill (0.0); pos = 0; }
+    /** The first taps() values are the design's coefficients. */
+    const std::array<double, maxTaps>& coefficients() const noexcept { return coeffs; }
+    int numTaps() const noexcept { return taps; }
 
     /** Push two input samples, get one output sample. */
     double process (double a, double b) noexcept
@@ -71,7 +79,8 @@ private:
         buffer[size_t (pos + taps)] = x;
     }
 
-    std::vector<double> coeffs, buffer;
+    std::array<double, maxTaps> coeffs {};
+    std::array<double, 2 * maxTaps> buffer {};
     int taps = 0, pos = 0;
 };
 
@@ -88,7 +97,7 @@ public:
             const bool last = (s == stages - 1);
             hb[size_t (s)].design (last ? 79 : 31, last ? 9.0 : 8.0);
         }
-        work.assign (8, 0.0);
+        work.fill (0.0);
     }
 
     int factor() const noexcept { return 1 << stages; }
@@ -112,7 +121,7 @@ public:
 
 private:
     std::array<HalfbandDecimator, 3> hb;
-    std::vector<double> work;
+    std::array<double, 8> work {};
     int stages = 0;
 };
 
@@ -129,15 +138,15 @@ public:
         const auto& c = prototype.coefficients();
         // The taps at odd distances from the centre, doubled (zero-stuffing
         // halves the level): they interpolate the in-between samples.
-        half = (numTaps + 1) / 4;
-        odd.assign (size_t (2 * half), 0.0);
+        half = std::min ((numTaps + 1) / 4, maxHalf);
+        odd.fill (0.0);
         const int centre = numTaps / 2;
         for (int i = 0; i < 2 * half; ++i)
             odd[size_t (i)] = 2.0 * c[size_t (centre - (2 * half - 1) + 2 * i)];
-        history.assign (size_t (4 * half), 0.0);
+        history.fill (0.0);
         pos = 0;
     }
-    void reset() { std::fill (history.begin(), history.end(), 0.0); pos = 0; }
+    void reset() { history.fill (0.0); pos = 0; }
 
     void process (double x, double& first, double& second) noexcept
     {
@@ -154,7 +163,9 @@ public:
     }
 
 private:
-    std::vector<double> odd, history;
+    static constexpr int maxHalf = (HalfbandDecimator::maxTaps + 1) / 4;
+    std::array<double, 2 * maxHalf> odd {};
+    std::array<double, 4 * maxHalf> history {};
     int half = 0, pos = 0;
 };
 
