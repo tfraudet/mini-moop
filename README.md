@@ -194,6 +194,8 @@ Third-party components keep their own licenses:
 - **JUCE 9.0.5** is used by the plugin and the standalone app (the DSP engine does not use it). JUCE is available under the AGPLv3 or a commercial JUCE license. The released binaries link JUCE under the AGPLv3, so each binary as a whole is distributed under the AGPLv3; its source is this repository.
 - **Catch2** is used by the unit tests only, under the Boost Software License 1.0.
 
+**Rack Extension.** The `re/` folder contains the source of the Mini Moop Rack Extension for Reason. Like the rest of this repository, it is licensed under the MIT License. Building it requires the Reason Studios Jukebox SDK, which is not included and is subject to the Reason Studios Rack Extension SDK License Agreement. That agreement is reproduced in [`re/RE-SDK-LICENSE.txt`](re/RE-SDK-LICENSE.txt), as it requires, and it also applies to anyone who uses, changes or distributes the `re/` code. Rack Extensions sold in the Reason Studios Shop are compiled, copy-protected and licensed by Reason Studios under their own terms.
+
 ### Image credits
 
 The panel textures in `resources/` are royalty-free images from their authors. They are not covered by the MIT License, and they keep their source sites' license terms:
