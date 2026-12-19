@@ -21,8 +21,12 @@ class ReDevice
 public:
     static constexpr int batch = 64; // frames per RenderRealtime call (Jukebox batch size)
 
-    /** `quality`: 0 Eco, 1 High, 2 Ultra (the property's step index). Builds
-        the units: this takes a moment, which Jukebox allows here only. */
+    /** `sampleRate`, `quality`: first guesses; the host's rate and the QUALITY
+        property are read in renderBatch, before anything is rendered.
+        `quality`: 0 Eco, 1 High, 2 Ultra (the property's step index). Builds
+        the units: this takes a moment, which Jukebox allows here only. A
+        later QUALITY or sample rate change only re-prepares the engine, in
+        renderBatch (allocation-free); only a new UNIT makes a new object. */
     ReDevice (double sampleRate, int unitSeed, int quality);
 
     void renderBatch (const TJBox_PropertyDiff diffs[], TJBox_UInt32 count);
@@ -43,6 +47,8 @@ private:
     void readCv() noexcept;
     void writeCv() noexcept;
     void updateLamps() noexcept;
+    /** Re-prepares the engine for a new rate or QUALITY; held notes end. */
+    void configure (double sampleRate, int quality) noexcept;
 
     mm::SynthEngine engine;
     mm::PanelState panel;
@@ -65,6 +71,8 @@ private:
     TJBox_Float64 lastReset = 0.0;
     bool firstBatch = true;
     double masterTuneCents = 0.0;
+    double sampleRate = 0.0;
+    int qualityStep = -1;
     bool dirty = true;     // custom properties changed since they were last read
     bool sustainDown = false;
     bool noteOnLamp = false;
