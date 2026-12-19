@@ -420,7 +420,7 @@ def text_rows():
     for o in OFF_ON:
         add("option " + o, o)
     add("unit st", "^0 st")
-    add("tooltip name value", "^0: ^1")
+    add("tooltip name value", "^1: ^0")  # ^0 is the value, ^1 the name
     add("name noteOn", "Note On")
     add("name overload", "Overload")
     add("socket left", "Audio Output Left")
