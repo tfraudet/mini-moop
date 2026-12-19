@@ -30,6 +30,7 @@
 
 #include <map>
 #include <set>
+#include <tuple>
 
 using namespace mm::ui;
 namespace id = mm::params::id;
@@ -822,67 +823,175 @@ public:
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 62.0f }, "device_name");
         namePlate (g, { 3330.0f, 150.0f }, S * 1.6f);
 
-        // Instrument settings (left): kept with the song, not in patches, not automatable.
-        const juce::Rectangle<float> box { 220.0f, 360.0f, 1500.0f, 1000.0f };
-        g.setColour (colours::stripLabel.withAlpha (0.35f));
-        g.drawRoundedRectangle (box, 16.0f, 3.0f);
-        legend (g, "INSTRUMENT SETTINGS", { box.getCentreX(), box.getY() + 90.0f }, 200.0f, 22.0f, 18.0f);
-        legend (g, "Saved with the song, not with patches.", { box.getCentreX(), box.getBottom() - 80.0f }, 300.0f, 18.0f, 13.0f,
-                colours::legendDim);
-        const float col[3] = { box.getX() + box.getWidth() * 0.19f, box.getX() + box.getWidth() * 0.5f,
-                               box.getX() + box.getWidth() * 0.81f };
-        const float row[2] = { box.getY() + 340.0f, box.getY() + 640.0f };
-        auto setting = [&] (const char* param, const juce::String& caption, float x, float y, int width) {
-            selector (g, param, caption, { std::round (x - float (width + 67) * 0.5f), y }, width, 15.0f);
+        // Text at a size in canvas px; `left`: x is the left edge of a box `boxW` wide.
+        const float u = legendGrow * S;
+        auto text = [&] (const juce::String& t, float x, float y, float px, juce::Colour c, bool left = false,
+                         float boxW = 400.0f, int lines = 1) {
+            legend (g, t, { left ? x + boxW * 0.5f : x, y }, boxW / u, px / u * 1.4f * float (lines), px / u, c, legendGrow,
+                    left ? juce::Justification::centredLeft : juce::Justification::centred);
         };
-        setting (id::quality, "QUALITY", col[0], row[0], 250);
-        setting (id::drift, "ANALOG DRIFT", col[1], row[0], 130);
-        setting (id::unitSeed, "UNIT", col[2], row[0], 150);
-        // Second row: two settings, centred under the three above
-        const float x2[2] = { box.getX() + box.getWidth() * 0.33f, box.getX() + box.getWidth() * 0.67f };
-        setting (id::bendRange, "BEND RANGE", x2[0], row[1], 110);
-        rocker (id::fbLowPass, { x2[1], row[1] + 38.0f }, "Blue", true);
-        legend (g, "FEEDBACK LOW-PASS", { x2[1], row[1] - 46.0f }, 130.0f, 25.0f, 15.0f, colours::stripLabel);
+        auto frame = [&] (juce::Rectangle<float> r, juce::Colour c, float thickness = 5.0f) {
+            g.setColour (juce::Colours::black.withAlpha (0.2f));
+            g.fillRoundedRectangle (r, 18.0f);
+            g.setColour (c);
+            g.drawRoundedRectangle (r.reduced (thickness * 0.5f), 18.0f, thickness);
+        };
+        /** A coloured tag with dark text; `x` is its centre, or its right edge if `right`. */
+        auto badge = [&] (const juce::String& t, float x, float y, juce::Colour c, bool right = false) {
+            const float px = 34.0f;
+            const auto font = PanelLookAndFeel::legendFont (px);
+            const float w = juce::GlyphArrangement::getStringWidth (font, t) + 36.0f, h = px + 16.0f;
+            const auto r = juce::Rectangle<float> (w, h).withCentre ({ right ? x - w * 0.5f : x, y });
+            g.setColour (c);
+            g.fillRoundedRectangle (r, 7.0f);
+            g.setColour (colours::panel);
+            g.setFont (font);
+            g.drawText (t, r, juce::Justification::centred);
+        };
+        /** Horizontal arrow from `a` to `b` (chevron head), solid or dashed. */
+        auto arrow = [&] (juce::Point<float> a, juce::Point<float> b, bool dashed, juce::Colour c, float t = 5.0f) {
+            const float head = 20.0f;
+            g.setColour (c);
+            const juce::Line<float> shaft (a, b.translated (-t, 0.0f));
+            if (dashed)
+            {
+                const float dash[] = { 13.0f, 10.0f };
+                g.drawDashedLine (shaft, dash, 2, t);
+            }
+            else
+                g.drawLine (shaft, t);
+            juce::Path chevron;
+            chevron.startNewSubPath (b.x - head, b.y - head * 0.7f);
+            chevron.lineTo (b);
+            chevron.lineTo (b.x - head, b.y + head * 0.7f);
+            g.strokePath (chevron, juce::PathStrokeType (t, juce::PathStrokeType::mitered, juce::PathStrokeType::butt));
+        };
+        auto cvJack = [&] (const juce::String& node, juce::Point<float> c, const juce::String& type, const juce::String& socket) {
+            reasonPart (node, "SharedCVJack", 3, { c.x - 40.0f, c.y - 45.0f }, type, socket);
+        };
+        auto audioJack = [&] (const juce::String& node, juce::Point<float> c, const juce::String& type, const juce::String& socket) {
+            reasonPart (node, "SharedAudioJack", 3, { c.x - 47.5f, c.y - 52.5f }, type, socket);
+        };
+        auto trim = [&] (const char* name, juce::Point<float> c) {
+            reasonPart (juce::String ("trim_") + name, "TrimKnob", 1, { c.x - 50.0f, c.y - 50.0f }, "cv_trim_knob",
+                        juce::String ("/cv_inputs/") + name);
+        };
+        const juce::Colour cvIn (0xff5aa2e6), cvOut (0xffb79ef2), audio (0xffeaa64a);
+        const auto neutral = colours::stripLabel.withAlpha (0.35f);
 
-        // Audio (right)
-        const float outX = 2250.0f, extX = 2900.0f, jackY = 560.0f;
-        legend (g, "AUDIO OUTPUT", { outX, jackY - 150.0f }, 200.0f, 22.0f, 18.0f);
-        legend (g, "L", { outX - 110.0f, jackY - 60.0f }, 30.0f, 18.0f, 15.0f);
-        legend (g, "R", { outX + 110.0f, jackY - 60.0f }, 30.0f, 18.0f, 15.0f);
-        reasonPart ("jack_left", "SharedAudioJack", 3, { outX - 110.0f - 47.5f, jackY }, "audio_output_socket", "/audio_outputs/left");
-        reasonPart ("jack_right", "SharedAudioJack", 3, { outX + 110.0f - 47.5f, jackY }, "audio_output_socket", "/audio_outputs/right");
-        legend (g, "Same mono signal on both.", { outX, jackY + 180.0f }, 200.0f, 18.0f, 13.0f, colours::legendDim);
-        legend (g, "EXTERNAL INPUT", { extX, jackY - 150.0f }, 200.0f, 22.0f, 18.0f);
-        legend (g, "MONO, INTO THE MIXER", { extX, jackY - 60.0f }, 200.0f, 18.0f, 13.0f, colours::legendDim);
-        reasonPart ("jack_ext", "SharedAudioJack", 3, { extX - 47.5f, jackY }, "audio_input_socket", "/audio_inputs/ext");
+        // Instrument settings (left): kept with the song, not in patches, not automatable.
+        const juce::Rectangle<float> box { 120.0f, 295.0f, 965.0f, 1250.0f };
+        frame (box, neutral, 4.0f);
+        text ("INSTRUMENT SETTINGS", box.getCentreX(), box.getY() + 96.0f, 58.0f, colours::legend, false, 900.0f);
+        const float col[2] = { box.getX() + 260.0f, box.getX() + 700.0f };
+        auto setting = [&] (const char* param, const juce::String& caption, float x, float lcdTop, int width) {
+            selector (g, param, caption, { std::round (x - float (width + 67) * 0.5f), lcdTop }, width, 48.0f / u);
+        };
+        setting (id::quality, "QUALITY", col[0], 640.0f, 250);
+        setting (id::drift, "ANALOG DRIFT", col[1], 640.0f, 130);
+        setting (id::unitSeed, "UNIT", col[0], 885.0f, 150);
+        setting (id::bendRange, "BEND RANGE", col[1], 885.0f, 110);
+        text ("FEEDBACK LOW-PASS", col[0], 1084.0f, 48.0f, colours::stripLabel, false, 520.0f);
+        rocker (id::fbLowPass, { col[0], 1166.0f }, "Blue", true);
+        text ("OFF", col[0] - 125.0f, 1166.0f, 40.0f, colours::legendDim, false, 120.0f);
+        text ("ON", col[0] + 120.0f, 1166.0f, 40.0f, colours::legendDim, false, 120.0f);
+        g.setColour (neutral);
+        g.drawLine (box.getX() + 60.0f, 1408.0f, box.getRight() - 60.0f, 1408.0f, 3.0f);
+        text ("SAVED WITH THE SONG, NOT WITH PATCHES", box.getCentreX(), 1467.0f, 38.0f, colours::legendDim, false, 880.0f);
 
-        // CV: the inputs (the parameter ones with trim knobs), then the outputs
+        // Signal path (right): one box per stage, the CV inputs on the stage they modulate.
+        const float stageX0 = 1160.0f, stagePitch = 428.0f, stageW = 356.0f, top = 349.0f, bottom = 1025.0f;
+        text ("SIGNAL PATH", stageX0 + 4.0f, 301.0f, 36.0f, colours::legendDim, true, 400.0f);
+        auto stage = [&] (int i) { return juce::Rectangle<float> (stageX0 + float (i) * stagePitch, top, stageW, bottom - top); };
+        const char* stageName[6] = { "KEYBOARD", "OSC", "MIXER", "FILTER", "VCA", "OUTPUT" };
+        for (int i = 0; i < 6; ++i)
         {
-            const char* inName[6] = { "gate", "note", "pitch", "mod", "cutoff", "volume" };
-            const char* inLegend[6] = { "GATE", "NOTE", "PITCH", "MOD", "CUTOFF", "VOLUME" };
-            const float x0 = 1960.0f, dx = 200.0f, inY = 1035.0f;
-            legend (g, "CV INPUTS", { x0 + 2.5f * dx, inY - 140.0f }, 200.0f, 22.0f, 18.0f);
-            for (int i = 0; i < 6; ++i)
+            const auto r = stage (i);
+            frame (r, i == 2 || i == 5 ? audio : cvIn);
+            text (stageName[i], r.getCentreX(), top + 69.0f, 52.0f, colours::legend, false, stageW - 30.0f);
+            if (i < 5)
             {
-                const float x = x0 + float (i) * dx;
-                const juce::String socket = juce::String ("/cv_inputs/") + inName[i];
-                legend (g, inLegend[i], { x, inY - 45.0f }, 60.0f, 18.0f, 13.0f);
-                reasonPart (juce::String ("cv_in_") + inName[i], "SharedCVJack", 3, { x - 40.0f, inY }, "cv_input_socket", socket);
-                if (i >= 2)
-                    reasonPart (juce::String ("trim_") + inName[i], "TrimKnob", 1, { x - 50.0f, inY + 115.0f }, "cv_trim_knob", socket);
+                const float y = (top + bottom) * 0.5f;
+                arrow ({ r.getRight() + 12.0f, y }, { stage (i + 1).getX() - 12.0f, y }, i == 0, colours::legend.withAlpha (0.8f));
             }
+        }
+        {
+            // KEYBOARD: gate and note, the modulation wheel CV with its trim.
+            const float cx = stage (0).getCentreX();
+            text ("GATE", cx - 72.0f, top + 150.0f, 46.0f, colours::legend, false, 140.0f);
+            text ("NOTE", cx + 72.0f, top + 150.0f, 46.0f, colours::legend, false, 140.0f);
+            cvJack ("cv_in_gate", { cx - 72.0f, top + 243.0f }, "cv_input_socket", "/cv_inputs/gate");
+            cvJack ("cv_in_note", { cx + 72.0f, top + 243.0f }, "cv_input_socket", "/cv_inputs/note");
+            text ("MOD", cx, top + 347.0f, 46.0f, colours::legend, false, 200.0f);
+            cvJack ("cv_in_mod", { cx - 62.0f, top + 440.0f }, "cv_input_socket", "/cv_inputs/mod");
+            trim ("mod", { cx + 66.0f, top + 440.0f });
+        }
+        const std::pair<int, const char*> modulated[3] = { { 1, "pitch" }, { 3, "cutoff" }, { 4, "volume" } };
+        const char* modulatedLegend[3] = { "PITCH", "CUTOFF", "VOLUME" };
+        for (int k = 0; k < 3; ++k)
+        {
+            const auto [i, name] = modulated[k];
+            const float cx = stage (i).getCentreX();
+            text (modulatedLegend[k], cx, top + 150.0f, 46.0f, colours::legend, false, stageW - 30.0f);
+            cvJack (juce::String ("cv_in_") + name, { cx, top + 243.0f }, "cv_input_socket", juce::String ("/cv_inputs/") + name);
+            trim (name, { cx, top + 353.0f });
+            text ("AMOUNT", cx, top + 443.0f, 40.0f, colours::legendDim, false, stageW - 30.0f);
+        }
+        {
+            const float cx = stage (2).getCentreX();
+            badge ("AUDIO IN", cx, top + 146.0f, audio);
+            text ("EXT IN", cx, top + 222.0f, 46.0f, colours::legend, false, stageW - 30.0f);
+            audioJack ("jack_ext", { cx, top + 315.0f }, "audio_input_socket", "/audio_inputs/ext");
+            text ("MONO", cx, top + 410.0f, 40.0f, colours::legendDim, false, stageW - 30.0f);
+        }
+        {
+            const float cx = stage (5).getCentreX();
+            badge ("AUDIO OUT", cx, top + 146.0f, audio);
+            text ("L", cx - 72.0f, top + 224.0f, 46.0f, colours::legend, false, 80.0f);
+            text ("R", cx + 72.0f, top + 224.0f, 46.0f, colours::legend, false, 80.0f);
+            audioJack ("jack_left", { cx - 72.0f, top + 318.0f }, "audio_output_socket", "/audio_outputs/left");
+            audioJack ("jack_right", { cx + 72.0f, top + 318.0f }, "audio_output_socket", "/audio_outputs/right");
+            text ("SAME MONO\nSIGNAL ON BOTH", cx, top + 435.0f, 38.0f, colours::legendDim, false, stageW - 20.0f, 2);
+        }
 
-            const char* outName[2] = { "gate", "note" };
-            const char* outLegend[2] = { "GATE", "NOTE" };
-            const float outY = 1485.0f;
-            legend (g, "CV OUTPUTS", { x0 + 0.5f * dx, outY - 140.0f }, 200.0f, 22.0f, 18.0f);
-            for (int i = 0; i < 2; ++i)
+        // CV OUT, fed by the keyboard (dotted link), for other devices.
+        const float lowTop = 1121.0f, lowBottom = 1545.0f;
+        {
+            const juce::Rectangle<float> r { stage (0).getX(), lowTop, stage (1).getRight() - stage (0).getX(), lowBottom - lowTop };
+            g.setColour (cvOut.withAlpha (0.8f));
+            const float dots[] = { 8.0f, 9.0f };
+            g.drawDashedLine ({ stage (0).getCentreX(), bottom + 6.0f, stage (0).getCentreX(), lowTop - 6.0f }, dots, 2, 4.0f);
+            frame (r, cvOut);
+            text ("CV OUT", r.getX() + 50.0f, lowTop + 70.0f, 52.0f, colours::legend, true, 300.0f);
+            badge ("TO OTHER DEVICES", r.getRight() - 50.0f, lowTop + 70.0f, cvOut, true);
+            const float gx = r.getCentreX() - 117.0f, nx = r.getCentreX() + 117.0f;
+            text ("GATE", gx, lowTop + 150.0f, 46.0f, colours::legend, false, 160.0f);
+            text ("NOTE", nx, lowTop + 150.0f, 46.0f, colours::legend, false, 160.0f);
+            cvJack ("cv_out_gate", { gx, lowTop + 243.0f }, "cv_output_socket", "/cv_outputs/gate");
+            cvJack ("cv_out_note", { nx, lowTop + 243.0f }, "cv_output_socket", "/cv_outputs/note");
+        }
+
+        // How to read the colours and the arrows.
+        {
+            const juce::Rectangle<float> r { stage (2).getX(), lowTop, 3120.0f - stage (2).getX(), lowBottom - lowTop };
+            frame (r, neutral, 4.0f);
+            const float x0 = r.getX() + 50.0f;
+            text ("HOW TO READ", x0, lowTop + 70.0f, 48.0f, colours::legend, true, 500.0f);
+            const std::tuple<float, juce::Colour, const char*> keys[3] = {
+                { 0.0f, cvIn, "CV IN" }, { 225.0f, cvOut, "CV OUT" }, { 475.0f, audio, "AUDIO IN / OUT" } };
+            for (const auto& [dx, c, name] : keys)
             {
-                const float x = x0 + float (i) * dx;
-                legend (g, outLegend[i], { x, outY - 45.0f }, 60.0f, 18.0f, 13.0f);
-                reasonPart (juce::String ("cv_out_") + outName[i], "SharedCVJack", 3, { x - 40.0f, outY }, "cv_output_socket",
-                            juce::String ("/cv_outputs/") + outName[i]);
+                g.setColour (c);
+                g.drawRoundedRectangle ({ x0 + dx, lowTop + 129.0f, 66.0f, 42.0f }, 6.0f, 4.0f);
+                text (name, x0 + dx + 88.0f, lowTop + 150.0f, 40.0f, colours::legend, true, 400.0f);
             }
+            const float ay = lowTop + 228.0f;
+            arrow ({ x0, ay }, { x0 + 70.0f, ay }, false, colours::legend.withAlpha (0.8f), 4.0f);
+            text ("AUDIO PATH", x0 + 100.0f, ay, 38.0f, colours::legendDim, true, 300.0f);
+            arrow ({ x0 + 350.0f, ay }, { x0 + 420.0f, ay }, true, colours::legend.withAlpha (0.8f), 4.0f);
+            text ("CONTROL PATH", x0 + 450.0f, ay, 38.0f, colours::legendDim, true, 350.0f);
+            text ("CV INPUTS SIT ON THE STAGE THEY MODULATE.", x0, lowTop + 305.0f, 36.0f, colours::legendDim, true, 960.0f);
+            text ("KNOB = CV AMOUNT.", x0, lowTop + 355.0f, 36.0f, colours::legendDim, true, 960.0f);
         }
 
         // Power cord (Reason's Powercord_14, cut by build_gui.py), bottom right:
