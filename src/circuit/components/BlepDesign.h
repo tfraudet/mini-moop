@@ -10,7 +10,8 @@
 // generated BlepTablesData.h, because the Reason Rack Extension toolchain
 // forbids mutable globals (a function-local static included).
 // tools/blep/make_blep_tables.cpp writes BlepTablesData.h from this design,
-// and tests/test_vco.cpp checks that the two agree bit for bit.
+// and tests/test_portability.cpp checks that the two agree (to 1e-12: libms
+// differ in the last bit).
 
 #include "MathConstants.h"
 
