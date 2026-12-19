@@ -3,7 +3,7 @@ format_version = "1.0"
 -- Changing this file requires a Reason/Recon restart.
 
 -- max 40 characters; a descriptive suffix (checklist)
-long_name = "Mini Moop Monosynth"r
+long_name = "Mini Moop Monosynth"
 
 -- max 20
 medium_name = "Mini Moop"
