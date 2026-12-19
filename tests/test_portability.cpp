@@ -13,6 +13,7 @@
 #include "engine/SynthEngine.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 #include <cstring>
 #include <memory>
 #include <new>
@@ -26,15 +27,19 @@ using namespace mm;
 static_assert (std::is_trivially_copyable_v<SynthEngine>, "the engine must be one self-contained block");
 static_assert (std::is_trivially_copyable_v<Voice>, "a voice must be one self-contained block");
 
-TEST_CASE ("BLEP tables: the generated data is the design, to the bit", "[portability]")
+TEST_CASE ("BLEP tables: the generated data is the design", "[portability]")
 {
+    // Not to the bit: the tables were generated with one libm, and another
+    // (MSVC's) may round std::sin or std::sqrt one ulp differently. A change to
+    // BlepDesign.h moves the values by far more than this tolerance.
     const auto design = std::make_unique<BlepDesign>();
     REQUIRE (BlepDesign::points == BlepTables::points);
+    auto differs = [] (double a, double b) { return std::abs (a - b) > 1.0e-12 * std::fmax (1.0, std::abs (b)); };
     int stepMismatch = 0, rampMismatch = 0;
     for (size_t i = 0; i < size_t (BlepTables::points); ++i)
     {
-        stepMismatch += std::memcmp (&design->step[i], &BlepTables::step[i], sizeof (double)) != 0;
-        rampMismatch += std::memcmp (&design->ramp[i], &BlepTables::ramp[i], sizeof (double)) != 0;
+        stepMismatch += differs (design->step[i], BlepTables::step[i]);
+        rampMismatch += differs (design->ramp[i], BlepTables::ramp[i]);
     }
     INFO ("regenerate with tools/blep/make_blep_tables.cpp after changing BlepDesign.h");
     CHECK (stepMismatch == 0);

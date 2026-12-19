@@ -140,7 +140,7 @@ private:
     void update() noexcept
     {
         stale = true;
-        constexpr double tNom = 298.15;
+        static constexpr double tNom = 298.15; // static: MSVC won't use a local constexpr in a capture-less lambda
         // SPICE temperature law for the saturation current (XTI = 3, EG = 1.11 eV)
         auto isAt = [] (double is, double t) {
             const double vtT = phys::thermalVoltage (t);
