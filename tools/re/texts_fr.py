@@ -82,6 +82,7 @@ TEXTS = {
     "option Off": "Arrêt",
     "option On": "Marche",
     "unit st": "^0 dt",
+    "tooltip name value": "^0 : ^1",
     "name noteOn": "Note jouée",
     "name overload": "Surcharge",
     "socket left": "Sortie audio gauche",

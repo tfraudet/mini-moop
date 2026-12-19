@@ -188,6 +188,7 @@ texts = {
 	["option Off"] = "Off",
 	["option On"] = "On",
 	["unit st"] = "^0 st",
+	["tooltip name value"] = "^0: ^1",
 	["name noteOn"] = "Note On",
 	["name overload"] = "Overload",
 	["socket left"] = "Audio Output Left",
