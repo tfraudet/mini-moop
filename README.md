@@ -223,6 +223,6 @@ Third-party components keep their own licenses:
 
 The panel textures in `resources/` are royalty-free images from their authors. They are not covered by the MIT License, and they keep their source sites' license terms:
 
-- `resources/wood.jpg` (wooden case): image from [Magnific](https://www.magnific.com/fr/photos-gratuite/conception-fond-texture-pour-planchers-bois_16014663.htm).
-- `resources/brushed.jpg` (brushed-metal name plate): image from [Magnific](https://www.magnific.com/fr/photos-gratuite/plancher-bois-noir_4139256.htm).
-- `resources/leather.jpg` (panel covering): "Fabric 135" from [Texturelabs](https://texturelabs.org/textures/fabric_135/).
+- `resources/wood.jpg`: `rawpixel.com - Magnific.com`, image from [Magnific](https://www.magnific.com/fr/photos-gratuite/conception-fond-texture-pour-planchers-bois_16014663.htm).
+- `resources/brushed.jpg`: `rawpixel.com - Magnific.com`, image from [Magnific](https://www.magnific.com/fr/photos-gratuite/plancher-bois-noir_4139256.htm).
+- `resources/leather.jpg`: `Fabric 135`, image from [Texturelabs](https://texturelabs.org/textures/fabric_135/).
