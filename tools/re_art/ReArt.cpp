@@ -891,10 +891,12 @@ public:
         setting (id::drift, "ANALOG DRIFT", col[1], 640.0f, 130);
         setting (id::unitSeed, "UNIT", col[0], 885.0f, 150);
         setting (id::bendRange, "BEND RANGE", col[1], 885.0f, 110);
-        text ("FEEDBACK LOW-PASS", col[0], 1084.0f, 48.0f, colours::stripLabel, false, 520.0f);
-        rocker (id::fbLowPass, { col[0], 1166.0f }, "Blue", true);
-        text ("OFF", col[0] - 125.0f, 1166.0f, 40.0f, colours::legendDim, false, 120.0f);
-        text ("ON", col[0] + 120.0f, 1166.0f, 40.0f, colours::legendDim, false, 120.0f);
+        // FEEDBACK LOW-PASS on its own row, centred in the box.
+        const float fbX = box.getCentreX();
+        text ("FEEDBACK LOW-PASS", fbX, 1084.0f, 48.0f, colours::stripLabel, false, 520.0f);
+        rocker (id::fbLowPass, { fbX, 1166.0f }, "Blue", true);
+        text ("OFF", fbX - 125.0f, 1166.0f, 40.0f, colours::legendDim, false, 120.0f);
+        text ("ON", fbX + 120.0f, 1166.0f, 40.0f, colours::legendDim, false, 120.0f);
         g.setColour (neutral);
         g.drawLine (box.getX() + 60.0f, 1408.0f, box.getRight() - 60.0f, 1408.0f, 3.0f);
         text ("SAVED WITH THE SONG, NOT WITH PATCHES", box.getCentreX(), 1467.0f, 38.0f, colours::legendDim, false, 880.0f);
