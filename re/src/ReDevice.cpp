@@ -30,10 +30,12 @@ int ReDevice::oversamplingFor (double sampleRate, int quality) noexcept
     return mm::SynthEngine::oversamplingForRate (sampleRate, 88200.0 * double (1 << q));
 }
 
-ReDevice::ReDevice (double sampleRate, int unitSeed, int quality)
+ReDevice::ReDevice (double rate, int unitSeed, int q)
 {
     engine.build (uint64_t (std::clamp (unitSeed, 1, 999)));
-    engine.prepare (sampleRate, batch, oversamplingFor (sampleRate, quality));
+    sampleRate = rate;
+    qualityStep = std::clamp (q, 0, 2);
+    engine.prepare (sampleRate, batch, oversamplingFor (sampleRate, qualityStep));
 
     customProps = JBox_GetMotherboardObjectRef ("/custom_properties");
     noteStates = JBox_GetMotherboardObjectRef ("/note_states");
@@ -60,6 +62,18 @@ ReDevice::ReDevice (double sampleRate, int unitSeed, int quality)
     // reset counter is first read in the first batch.
 }
 
+void ReDevice::configure (double rate, int q) noexcept
+{
+    sampleRate = rate;
+    qualityStep = q;
+    engine.allNotesOff();
+    engine.prepare (sampleRate, batch, oversamplingFor (sampleRate, qualityStep));
+    for (bool& h : held) h = false;
+    heldNotes = 0;
+    cvNote = -1;
+    lastGateCv = 0;
+}
+
 void ReDevice::readProperties() noexcept
 {
     TJBox_Float64 v[propCount];
@@ -67,6 +81,9 @@ void ReDevice::readProperties() noexcept
         v[i] = JBox_GetNumber (JBox_LoadMOMProperty (props[i]));
     auto on = [&v] (Prop p) { return v[p] >= 0.5; };
     auto step = [&v] (Prop p) { return int (std::lround (v[p])); };
+
+    if (const int q = std::clamp (step (Prop::quality), 0, 2); q != qualityStep)
+        configure (sampleRate, q);
 
     // TUNE (-2.5..+2.5 semitones) plus Reason's master tune (cents)
     panel.tune = 0.5 + tuneSemitoneToKnob ((v[tune] - 0.5) * 5.0 + masterTuneCents / 100.0);
@@ -283,6 +300,10 @@ void ReDevice::renderBatch (const TJBox_PropertyDiff diffs[], TJBox_UInt32 count
         cvNote = -1;
         lastGateCv = 0;
     }
+
+    if (const double rate = JBox_LoadMOMPropertyAsNumber (environment, kJBox_EnvironmentSystemSampleRate);
+        rate > 0.0 && rate != sampleRate)
+        configure (rate, qualityStep);
 
     const double tuneCents = JBox_LoadMOMPropertyAsNumber (environment, kJBox_EnvironmentMasterTune);
     if (tuneCents != masterTuneCents)

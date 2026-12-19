@@ -13,11 +13,13 @@
 
 void* JBox_Export_CreateNativeObject (const char iOperation[], const TJBox_Value iParams[], TJBox_UInt32 iCount)
 {
-    // realtime_controller.lua: make_native_object_rw("Instance", { sample rate, unit, quality })
-    if (std::strcmp (iOperation, "Instance") == 0 && iCount == 3)
-        return new mmre::ReDevice (JBox_GetNumber (iParams[0]),
-                                   1 + int (JBox_GetNumber (iParams[1])), // UNIT step 0..998 -> unit 1..999
-                                   int (JBox_GetNumber (iParams[2])));
+    // realtime_controller.lua: make_native_object_rw("Instance", { unit }).
+    // The sample rate and the QUALITY are read in the first batch
+    // (ReDevice::renderBatch): a binding may read only its own source.
+    if (std::strcmp (iOperation, "Instance") == 0 && iCount == 1)
+        return new mmre::ReDevice (44100.0,
+                                   1 + int (JBox_GetNumber (iParams[0])), // UNIT step 0..998 -> unit 1..999
+                                   1);
     JBOX_ASSERT_MESSAGE (false, "Unknown operation passed to CreateNativeObject");
     return nullptr;
 }
