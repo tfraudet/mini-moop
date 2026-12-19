@@ -30,6 +30,7 @@
 // C14's voltage, half at 0.974 V, from a tenth to nine tenths over 0.1 V.
 // The filament's heating and cooling times are estimates.
 
+#include "../components/MathConstants.h"
 #include "../components/Passives.h"
 
 #include <cmath>
@@ -143,7 +144,7 @@ private:
 
     void update() noexcept
     {
-        auto hpCoeff = [this] (double f) { const double rc = 1.0 / (2.0 * M_PI * f); return rc / (rc + 1.0 / fs); };
+        auto hpCoeff = [this] (double f) { const double rc = 1.0 / (2.0 * pi * f); return rc / (rc + 1.0 / fs); };
         aIn = hpCoeff (p.fIn);
         aFb = hpCoeff (p.fFb);
         aOut = hpCoeff (p.fOut);

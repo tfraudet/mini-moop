@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT
 // See the LICENSE file at the root of this repository.
 
+#include "../circuit/components/MathConstants.h"
 #include "Voice.h"
 #include "PanelLaws.h"
 #include "../circuit/blocks/FrontPanel.h"
@@ -378,7 +379,7 @@ void Voice::calibrateFilter()
     Rng rng = draws (0xF117ull);
     // The standing current for 440 Hz in the small-signal approximation: where
     // the bench starts from.
-    double i440 = 4.0 * ladder.params().c[0] * phys::thermalVoltage (298.15) * 2.0 * M_PI * 440.0;
+    double i440 = 4.0 * ladder.params().c[0] * phys::thermalVoltage (298.15) * 2.0 * pi * 440.0;
 
     // Regeneration Cal (Folkman; Table 5-4): "Set CUTOFF FREQUENCY control to
     // -1 ... Regeneration should start when the EMPHASIS control is between 7
@@ -547,7 +548,7 @@ void Voice::prepare (double oversampledRate)
     vca.prepare (fs);
     glide.prepare (fs);
     extPreamp.prepare (fs);
-    feedbackCoef = 1.0 - std::exp (-2.0 * M_PI * feedbackPatchCorner / fs);
+    feedbackCoef = 1.0 - std::exp (-2.0 * pi * feedbackPatchCorner / fs);
     drift.prepare (fs / controlInterval, seed * 7 + 11);
     reset();
 }

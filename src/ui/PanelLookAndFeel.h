@@ -54,6 +54,9 @@ inline constexpr const char* rocker = "mmRocker";    // rocker colour for toggle
 inline constexpr const char* knobSize = "mmKnobSize"; // nominal knob size when the component box is larger
 inline constexpr const char* rockerHorizontal = "mmRockerH"; // paddle rocks left/right (ON = right)
 inline constexpr const char* rockerInactive = "mmRockerInactive"; // drawn dimmed, fixed in its left position
+// Rack Extension artwork (tools/re_art): a rotary is drawn in two layers.
+inline constexpr const char* part = "mmPart";             // "scale" or "body" only (default: both)
+inline constexpr const char* legendScale = "mmLegendScale"; // scale legend size factor (default 1)
 } // namespace props
 
 class PanelLookAndFeel : public juce::LookAndFeel_V4
@@ -91,6 +94,13 @@ public:
     /** Draws a small waveform pictogram for the oscillator selectors. */
     static void drawWaveIcon (juce::Graphics&, juce::Rectangle<float> area, const juce::String& token);
 
+    /** Rocker in its bezel; `on` lights the bottom (vertical) or right (horizontal) half.
+        Public for the Rack Extension artwork tool (tools/re_art). */
+    static void drawRockerModern (juce::Graphics&, juce::Rectangle<float> r, juce::Colour body, bool horizontal,
+                                  bool on, bool highlighted, bool inactive);
+    static void drawRockerClassic (juce::Graphics&, juce::Rectangle<float> r, juce::Colour body, bool horizontal,
+                                   bool on, bool highlighted, bool inactive);
+
 private:
     /** Knob body (everything but the scale) of radius `knobR`, pointer at `angle`. */
     static void drawKnobModern (juce::Graphics&, juce::Point<float> centre, float knobR, float angle, float knobSize, bool enabled);
@@ -100,11 +110,6 @@ private:
     /** Classic theme, pots: scalloped grip and an index dot. */
     static void drawPotClassic (juce::Graphics&, juce::Point<float> centre, float knobR, float angle, float knobSize, bool enabled);
     static void drawTurnedCap (juce::Graphics&, juce::Point<float> centre, float capR);
-    /** Rocker in its bezel; `on` lights the bottom (vertical) or right (horizontal) half. */
-    static void drawRockerModern (juce::Graphics&, juce::Rectangle<float> r, juce::Colour body, bool horizontal,
-                                  bool on, bool highlighted, bool inactive);
-    static void drawRockerClassic (juce::Graphics&, juce::Rectangle<float> r, juce::Colour body, bool horizontal,
-                                   bool on, bool highlighted, bool inactive);
 
     Theme theme = Theme::modern;
 };

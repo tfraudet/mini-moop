@@ -1,6 +1,6 @@
 # Mini Moop
 
-Mini Moop is a synthesizer plugin that simulates the Minimoog Model D at the level of its electronic components. It is available as a VST® 3 plugin, an AU (Audio Unit) plugin and a standalone application. On top of the original monophonic instrument, it adds an optional polyphonic mode.
+Mini Moop is a synthesizer plugin that simulates the Minimoog Model D at the level of its electronic components. It is available as a VST® 3 plugin, an AU (Audio Unit) plugin and a standalone application, and also as a Rack Extension for Reason (in [`re/`](re/README.md)). Every format runs the same engine. On top of the original monophonic instrument, it adds an optional polyphonic mode.
 
 **[Downloads and sound samples](https://tfraudet.github.io/mini-moop/)**
 
@@ -19,7 +19,9 @@ Most software synthesizers imitate the *sound* of an instrument with signal-proc
 
 Minimoog and Model D are trademarks of Moog Music Inc. Mini Moop is an independent personal project, not affiliated with or endorsed by Moog Music, and uses no original logo or artwork. VST is a registered trademark of Steinberg Media Technologies GmbH.
 
-## Build
+## Build the VST
+
+This builds the VST3 and AU plugins, the standalone app and the tests.
 
 Dependencies:
 
@@ -98,6 +100,27 @@ To test the Intel version on an Apple Silicon Mac, install Rosetta (`softwareupd
 
 `build/release/MiniMoopSnapshot_artefacts/Release/MiniMoopSnapshot panel.png [scale] [about|banks|settings|modern|classic]` renders the panel to an image without a host (optionally scaled, with an overlay open, or in a given theme). With `icon` as the third argument it renders the application icon instead (the About box logo on a transparent 1024 x 1024 canvas, times the scale): `resources/icon.png` (scale 1) and `resources/icon_small.png` (scale 0.25) are made this way and given to the Standalone app through `ICON_BIG` / `ICON_SMALL` in `CMakeLists.txt`. If the Finder or the Dock keeps showing the old icon, `touch` the app or run `killall Dock`.
 
+## Build the Rack Extension
+
+The Rack Extension (RE) for Reason is built with the Reason Studios Jukebox SDK 4.6.0 (Reason 10.1 and later). The SDK is not included in this repository: download it from the Reason Studios developer site and accept its license agreement. You also need RE2DRender (Reason Studios' GUI renderer), Reason Recon 13 (RESDK4) to run the device, and Python 3.10 or later. The panel artwork tool is built with CMake, so configure `build/release` as in [Build the VST](#build-the-vst) first.
+
+From the repository root, on macOS:
+
+```sh
+# 1. draw the panels and render the GUI (re/GUI2D, re/GUI)
+cmake --build build/release --target MiniMoopReArt
+python3.12 tools/re/build_gui.py
+
+# 2. the optimised (Deployment) build, installed into Recon's development folder
+cd re
+python3.12 build45.py local45 Deployment
+
+# 3. the .u45 package for the Reason Studios developer portal: re/Output/Universal45/MiniMoop.u45
+python3.12 build45.py universal45
+```
+
+Restart Recon after a new build. The SDK and RE2DRender are looked for next to the repository (`../Reason/SDK`, `../Reason/RE2DRender`); see [`re/README.md`](re/README.md) for other locations, the Testing build, the code generators and the device's layout.
+
 ## Architecture
 
 ```text
@@ -109,10 +132,12 @@ src/                     JUCE parameters and audio processor
 src/ui                   Resizable vector panel and sound-bank manager
 presets                  Built-in Factory sound bank
 tools/spice              Service-manual netlists and ngspice benchmarks
+tools/blep               Generator of the engine's BLEP tables (constexpr data)
+re/, tools/re            Reason Rack Extension (see re/README.md)
 tests/                   Catch2 circuit, service-manual and performance tests
 ```
 
-The engine is plain C++20 with no JUCE dependency. Full architecture notes are in [Architecture details](DETAILS.md#architecture-details).
+The engine is plain C++17 with no JUCE dependency, and also builds with the Reason Rack Extension toolchain. Full architecture notes are in [Architecture details](DETAILS.md#architecture-details).
 
 ## Added controls (not on the original)
 
@@ -191,3 +216,13 @@ Third-party components keep their own licenses:
 
 - **JUCE 9.0.5** is used by the plugin and the standalone app (the DSP engine does not use it). JUCE is available under the AGPLv3 or a commercial JUCE license. The released binaries link JUCE under the AGPLv3, so each binary as a whole is distributed under the AGPLv3; its source is this repository.
 - **Catch2** is used by the unit tests only, under the Boost Software License 1.0.
+
+**Rack Extension.** The `re/` folder contains the source of the Mini Moop Rack Extension for Reason. Like the rest of this repository, it is licensed under the MIT License. Building it requires the Reason Studios Jukebox SDK, which is not included and is subject to the Reason Studios Rack Extension SDK License Agreement. That agreement is reproduced in [`re/RE-SDK-LICENSE.txt`](re/RE-SDK-LICENSE.txt), as it requires, and it also applies to anyone who uses, changes or distributes the `re/` code. Rack Extensions sold in the Reason Studios Shop are compiled, copy-protected and licensed by Reason Studios under their own terms.
+
+### Image credits
+
+The panel textures in `resources/` are royalty-free images from their authors. They are not covered by the MIT License, and they keep their source sites' license terms:
+
+- `resources/wood.jpg` (wooden case): image from [Magnific](https://www.magnific.com/fr/photos-gratuite/conception-fond-texture-pour-planchers-bois_16014663.htm).
+- `resources/brushed.jpg` (brushed-metal name plate): image from [Magnific](https://www.magnific.com/fr/photos-gratuite/plancher-bois-noir_4139256.htm).
+- `resources/leather.jpg` (panel covering): "Fabric 135" from [Texturelabs](https://texturelabs.org/textures/fabric_135/).

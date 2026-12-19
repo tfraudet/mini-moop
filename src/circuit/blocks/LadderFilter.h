@@ -30,6 +30,7 @@
 // 10 Hz at EMPHASIS 10 (R14 near 0), well under 1 Hz at 0. It only shows
 // when the filter is made to sing at its lowest cutoffs.
 
+#include "../components/MathConstants.h"
 #include "FilterOutputStage.h"
 #include "../components/Passives.h"
 #include "../components/Physics.h"
@@ -153,7 +154,7 @@ public:
     /** Cutoff (Hz) for a given tail current in the small-signal approximation. */
     double nominalCutoffForCurrent (double amps) const noexcept
     {
-        return amps / (4.0 * p.c[0] * vt) / (2.0 * M_PI);
+        return amps / (4.0 * p.c[0] * vt) / (2.0 * pi);
     }
 
     /** Process one sample. `vin` is the mixer output in volts. Returns volts. */
