@@ -2,7 +2,7 @@
 
 The Reason Rack Extension (RE) version of Mini Moop, built with the Jukebox SDK
 4.6.0 (Reason 10.1 and later). It runs the same engine as the plug-in
-(`../src/engine`, `../src/circuit`). Work in progress.
+(`../src/engine`, `../src/circuit`). 
 
 The SDK is not included and is not redistributed here. Download it from the
 Reason Studios developer site and accept its license agreement.
@@ -14,7 +14,7 @@ Reason Studios developer site and accept its license agreement.
 - RE2DRender, by default in
   `../../Reason/RE2DRender/RE2DRender-2.0.11/RE2DRender` (set `RE2D_RENDER`).
 - Reason Recon 13 (RESDK4) to run the device.
-- Python 3.10 or later (`python3.12` on macOS, whose `python3` is 3.9).
+- Python 3.10 or later.
 
 ## Build
 
