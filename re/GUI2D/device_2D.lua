@@ -30,7 +30,7 @@ front = {
 		knob_osc3Range = { offset = { 975, 1195 }, { path = "Selector205_6", frames = 6 } },
 		knob_osc3Wave = { offset = { 1535, 1195 }, { path = "Selector205_6", frames = 6 } },
 		knob_osc3Freq = { offset = { 1250, 1195 }, { path = "Pot205_63", frames = 63 } },
-		rocker_osc3Control = { offset = { 875, 1260 }, { path = "RockerOrangeV", frames = 2 } },
+		rocker_osc3Control = { offset = { 860, 1260 }, { path = "RockerOrangeV", frames = 2 } },
 		knob_osc1Vol = { offset = { 1855, 370 }, { path = "Pot165_63", frames = 63 } },
 		rocker_osc1On = { offset = { 2090, 425 }, { path = "RockerBlueH", frames = 2 } },
 		knob_extVol = { offset = { 2275, 605 }, { path = "Pot165_63", frames = 63 } },
