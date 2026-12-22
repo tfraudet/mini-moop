@@ -57,6 +57,7 @@ inline constexpr const char* rockerInactive = "mmRockerInactive"; // drawn dimme
 // Rack Extension artwork (tools/re_art): a rotary is drawn in two layers.
 inline constexpr const char* part = "mmPart";             // "scale" or "body" only (default: both)
 inline constexpr const char* legendScale = "mmLegendScale"; // scale legend size factor (default 1)
+inline constexpr const char* skirtLift = "mmSkirtLift";     // classic knobs: skirt edge lightened, fading to black at the cap, 0..1 (default 0)
 } // namespace props
 
 class PanelLookAndFeel : public juce::LookAndFeel_V4
@@ -106,9 +107,12 @@ private:
     static void drawKnobModern (juce::Graphics&, juce::Point<float> centre, float knobR, float angle, float knobSize, bool enabled);
     /** Classic theme, selector switches: round skirt under a bar grip. */
     static void drawSelectorClassic (juce::Graphics&, juce::Point<float> centre, float knobR, float angle, float knobSize,
-                                     bool enabled);
+                                     bool enabled, float skirtLift);
     /** Classic theme, pots: scalloped grip and an index dot. */
-    static void drawPotClassic (juce::Graphics&, juce::Point<float> centre, float knobR, float angle, float knobSize, bool enabled);
+    static void drawPotClassic (juce::Graphics&, juce::Point<float> centre, float knobR, float angle, float knobSize, bool enabled,
+                                float skirtLift);
+    /** Lightens a classic knob's skirt at its edge (see props::skirtLift). */
+    static void liftSkirtEdge (juce::Graphics&, juce::Point<float> centre, float R, float lift);
     static void drawTurnedCap (juce::Graphics&, juce::Point<float> centre, float capR);
 
     Theme theme = Theme::modern;

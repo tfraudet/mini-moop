@@ -301,10 +301,11 @@ void PanelLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
 
     // ---- Knob body
     const float angle = startAngle + pos * (endAngle - startAngle);
+    const float skirtLift = float (s.getProperties().getWithDefault (props::skirtLift, 0.0f));
     if (theme == Theme::classic && stepped)
-        drawSelectorClassic (g, centre, knobR, angle, knobSize, s.isEnabled());
+        drawSelectorClassic (g, centre, knobR, angle, knobSize, s.isEnabled(), skirtLift);
     else if (theme == Theme::classic)
-        drawPotClassic (g, centre, knobR, angle, knobSize, s.isEnabled());
+        drawPotClassic (g, centre, knobR, angle, knobSize, s.isEnabled(), skirtLift);
     else
         drawKnobModern (g, centre, knobR, angle, knobSize, s.isEnabled());
 }
@@ -352,6 +353,18 @@ void PanelLookAndFeel::drawKnobModern (juce::Graphics& g, juce::Point<float> cen
     }
 }
 
+void PanelLookAndFeel::liftSkirtEdge (juce::Graphics& g, juce::Point<float> centre, float R, float lift)
+{
+    if (lift <= 0.0f)
+        return;
+    const auto white = juce::Colours::white;
+    juce::ColourGradient edge (white.withAlpha (0.0f), centre, white.withAlpha (lift), centre.translated (R, 0.0f), true);
+    edge.addColour (0.45, white.withAlpha (0.0f)); // black up to the cap
+    edge.addColour (0.75, white.withAlpha (lift * 0.35f));
+    g.setGradientFill (edge);
+    g.fillEllipse (juce::Rectangle<float> (R * 2.0f, R * 2.0f).withCentre (centre));
+}
+
 void PanelLookAndFeel::drawTurnedCap (juce::Graphics& g, juce::Point<float> centre, float capR)
 {
     // turned-aluminium cap: base shading, concentric tool marks, conical sheen
@@ -395,7 +408,7 @@ void PanelLookAndFeel::drawTurnedCap (juce::Graphics& g, juce::Point<float> cent
 }
 
 void PanelLookAndFeel::drawSelectorClassic (juce::Graphics& g, juce::Point<float> centre, float knobR, float angle,
-                                            float knobSize, bool enabled)
+                                            float knobSize, bool enabled, float skirtLift)
 {
     // Seen from above: a round black skirt under a bar grip that runs round the
     // turned-aluminium cap, narrow toward the pointer (with a white line on
@@ -414,6 +427,7 @@ void PanelLookAndFeel::drawSelectorClassic (juce::Graphics& g, juce::Point<float
     skirt.addColour (0.45, juce::Colour (0xff121213));
     g.setGradientFill (skirt);
     g.fillEllipse (circle (R));
+    liftSkirtEdge (g, centre, R, skirtLift);
     g.setColour (juce::Colours::white.withAlpha (0.13f));
     g.drawEllipse (circle (R - 0.6f), 0.9f);
 
@@ -476,7 +490,7 @@ void PanelLookAndFeel::drawSelectorClassic (juce::Graphics& g, juce::Point<float
 }
 
 void PanelLookAndFeel::drawPotClassic (juce::Graphics& g, juce::Point<float> centre, float knobR, float angle,
-                                       float knobSize, bool enabled)
+                                       float knobSize, bool enabled, float skirtLift)
 {
     // Seen from above: a round black skirt, the scalloped edge of the grip's
     // top face close to it, a white index dot on that face and the
@@ -545,6 +559,7 @@ void PanelLookAndFeel::drawPotClassic (juce::Graphics& g, juce::Point<float> cen
     skirt.addColour (0.45, juce::Colour (0xff121213));
     g.setGradientFill (skirt);
     g.fillEllipse (circle (R));
+    liftSkirtEdge (g, centre, R, skirtLift);
     g.setColour (juce::Colours::white.withAlpha (0.13f));
     g.drawEllipse (circle (R - 0.6f), 0.9f);
 

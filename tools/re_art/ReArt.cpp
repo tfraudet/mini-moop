@@ -43,6 +43,12 @@ constexpr float cheek = 70.0f;                                   // wooden side 
 const juce::Rectangle<float> topStrip { 90.0f, 25.0f, 3590.0f, 150.0f };
 const juce::Rectangle<float> leftWell { 90.0f, 195.0f, 350.0f, 1505.0f };
 const juce::Rectangle<float> mainPanel { 460.0f, 195.0f, 3220.0f, 1505.0f };
+// The leather faces under them (the wells place the controls): from cheek to
+// cheek, with a wooden post between the two. No gap lets the rack show through.
+constexpr float faceLeft = cheek + 5.0f, faceRight = float (W) - cheek - 5.0f, railTop = float (H) - 28.0f;
+constexpr float topBoard = 195.0f;
+const juce::Rectangle<float> leftFace { faceLeft, 195.0f, 430.0f - faceLeft, railTop - 195.0f };
+const juce::Rectangle<float> mainFace { 460.0f, 195.0f, faceRight - 460.0f, railTop - 195.0f };
 
 // The plug-in's front panel (34..1366 x 26..446) mapped onto mainPanel.
 constexpr float plugLeft = 34.0f, plugTop = 26.0f, plugW = 1332.0f, plugH = 420.0f;
@@ -82,18 +88,6 @@ public:
         brushed = juce::ImageCache::getFromMemory (MiniMoopAssets::brushed_jpg, MiniMoopAssets::brushed_jpgSize);
         const auto tile = makeLeatherTile();
         covering = tile.isValid() ? makeClassicCovering (tile) : juce::Image();
-        // Reason's rack is lit less than the plug-in window: lift the leather.
-        if (covering.isValid())
-        {
-            juce::Image::BitmapData px (covering, juce::Image::BitmapData::readWrite);
-            for (int y = 0; y < px.height; ++y)
-                for (int x = 0; x < px.width; ++x)
-                {
-                    const auto c = px.getPixelColour (x, y);
-                    auto lift = [] (juce::uint8 v) { return (juce::uint8) juce::jmin (255, juce::roundToInt (float (v) * 1.55f + 14.0f)); };
-                    px.setPixelColour (x, y, juce::Colour (lift (c.getRed()), lift (c.getGreen()), lift (c.getBlue()), c.getAlpha()));
-                }
-        }
         for (auto* p : proc.getParameters())
             if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
                 defaults[rp->getParameterID()] = rp->getDefaultValue();
@@ -133,18 +127,6 @@ public:
         g.fillRect (area);
     }
 
-    /** The top strip: a wooden board set into the case. */
-    void woodStrip (juce::Graphics& g, juce::Rectangle<float> r) const
-    {
-        g.setColour (juce::Colours::black.withAlpha (0.55f));
-        g.fillRect (r.expanded (2.0f * S));
-        paintWood (g, r, false);
-        juce::ColourGradient top (juce::Colours::black.withAlpha (0.45f), r.getTopLeft(),
-                                  juce::Colours::transparentBlack, r.getTopLeft().translated (0.0f, 6.0f * S), false);
-        g.setGradientFill (top);
-        g.fillRect (r.withHeight (6.0f * S));
-    }
-
     void recess (juce::Graphics& g, juce::Rectangle<float> r) const
     {
         g.setColour (juce::Colours::black.withAlpha (0.55f));
@@ -169,11 +151,19 @@ public:
         g.fillRect (r.withHeight (8.0f * S));
     }
 
-    juce::Image background (int height)
+    /** The wooden case, opaque: boards between the cheeks, `boardH` px high at
+        the top, then a rail at the bottom (the leather covers what is between). */
+    juce::Image background (int height, float boardH)
     {
         juce::Image img (juce::Image::ARGB, W, height, true);
         juce::Graphics g (img);
         const auto all = img.getBounds().toFloat();
+        const auto boards = all.reduced (cheek, 0.0f);
+        g.setColour (juce::Colour (0xff120f0c)); // opaque under the shaded edges of the leather
+        g.fillRect (boards);
+        paintWood (g, boards.withHeight (boardH), false);
+        if (boardH < all.getHeight())
+            paintWood (g, boards.withTop (railTop), false);
         paintWood (g, all.withWidth (cheek), true);
         paintWood (g, all.withLeft (float (W) - cheek), true);
         g.setColour (juce::Colours::black.withAlpha (0.6f));
@@ -258,14 +248,15 @@ public:
     // ------------------------------------------------------------ controls
     /** Knob: scale into the background, body as a film strip. */
     void knob (juce::Graphics& bg, const char* param, juce::Point<float> centre, float size, const juce::String& kind = "pot",
-               const juce::String& labels = {}, int steps = 0, bool withScale = true)
+               const juce::String& labels = {}, int steps = 0, bool withScale = true, float legendScale = scaleGrow)
     {
         juce::Slider s;
         s.setRotaryParameters (startAngle, endAngle, true);
         s.getProperties().set (props::scale, kind);
         s.getProperties().set (props::labels, labels);
         s.getProperties().set (props::knobSize, size);
-        s.getProperties().set (props::legendScale, scaleGrow);
+        s.getProperties().set (props::legendScale, legendScale);
+        s.getProperties().set (props::skirtLift, 0.15f); // sets the knobs apart from the dark leather at rack size
         if (withScale)
         {
             juce::Graphics::ScopedSaveState save (bg);
@@ -312,6 +303,17 @@ public:
         addNode (node, image, 2, topLeft);
         addWidget ("toggle_button", node, juce::String ("/custom_properties/") + param);
         previewNode (image, 2, defaultFrame (param, 2), topLeft);
+    }
+
+    /** A rocker's legend, right under it (or over it); `dx` shifts it sideways, in plug-in units. */
+    void rockerLegend (juce::Graphics& g, const juce::String& text, juce::Point<float> rockerCentre, bool horizontal,
+                       bool above = false, float size = 9.0f, float dx = 0.0f)
+    {
+        constexpr float gap = 4.0f;
+        const bool twoLines = text.contains ("\n");
+        const float h = size * legendGrow * (twoLines ? 2.0f : 1.0f);
+        const float dy = (horizontal ? 12.0f : 25.0f) + gap + h * 0.5f;
+        legend (g, text, rockerCentre.translated (dx * S, (above ? -dy : dy) * S), 90.0f, twoLines ? 24.0f : 11.0f, size);
     }
 
     /** Lamp: `frames` brightness steps (2 = off/on). */
@@ -518,11 +520,11 @@ public:
     void front()
     {
         panel = "front";
-        auto bg = background (H);
+        auto bg = background (H, topBoard);
         juce::Graphics g (bg);
-        woodStrip (g, topStrip);
-        recess (g, leftWell);
-        recess (g, mainPanel);
+        paintWood (g, { leftFace.getRight(), leftFace.getY(), mainFace.getX() - leftFace.getRight(), leftFace.getHeight() }, true);
+        recess (g, leftFace);
+        recess (g, mainFace);
 
         topStripControls (g);
         leftWellControls (g);
@@ -547,6 +549,7 @@ public:
                     {
                         const auto& img = found->second;
                         const int fh = img.getHeight() / n.frames;
+                        pg.setOpacity (1.0f); // the magenta below leaves its alpha behind
                         pg.drawImage (img, n.x, n.y, img.getWidth(), fh, 0, frame * fh, img.getWidth(), fh);
                     }
                     else
@@ -611,7 +614,7 @@ public:
         knob (g, id::modAmount, { cx, 350.0f }, 92.0f, "pot", {}, 0, false);
         legend (g, "MOD. AMT", { cx, 462.0f }, 50.0f, 11.0f, 9.0f);
         rocker (id::feedback, { cx, 610.0f }, "Orange", true);
-        legend (g, "FEEDBACK", { cx, 678.0f }, 60.0f, 11.0f, 9.0f);
+        rockerLegend (g, "FEEDBACK", { cx, 610.0f }, true);
         g.setColour (colours::stripLabel.withAlpha (0.3f));
         g.drawLine (leftWell.getX() + 40.0f, 900.0f, leftWell.getRight() - 40.0f, 900.0f, 2.0f);
 
@@ -622,8 +625,8 @@ public:
         constexpr float rockerDrop = 50.0f;
         rocker (id::glideOn, L (69.0f, 561.0f).translated (0.0f, rockerDrop), "Orange", false);
         rocker (id::decayOn, L (127.0f, 561.0f).translated (0.0f, rockerDrop), "Blue", false);
-        legend (g, "GLIDE", L (69.0f, 606.0f).translated (0.0f, rockerDrop), 50.0f, 11.0f, 9.0f);
-        legend (g, "DECAY", L (127.0f, 606.0f).translated (0.0f, rockerDrop), 50.0f, 11.0f, 9.0f);
+        rockerLegend (g, "GLIDE", L (69.0f, 561.0f).translated (0.0f, rockerDrop), false);
+        rockerLegend (g, "DECAY", L (127.0f, 561.0f).translated (0.0f, rockerDrop), false);
         // (the wheels a little lower, nearer their legends)
         wheel (true, L (69.0f, 680.0f).translated (0.0f, 60.0f));
         wheel (false, L (127.0f, 680.0f).translated (0.0f, 60.0f));
@@ -663,14 +666,16 @@ public:
         auto legendAbove = [&] (const juce::String& text, juce::Point<float> plugCentre, float size) {
             plugLegend (g, text, juce::Rectangle<float> (size + 40.0f, 12.0f).withCentre ({ plugCentre.x, plugCentre.y - size * 0.5f - 18.0f }), 9.5f);
         };
+        // The name right under the knob's scale, clear of the next heading.
         auto knobLegend = [&] (const juce::String& text, juce::Point<float> plugCentre, float size) {
-            const bool twoLines = text.contains ("\n");
-            plugLegend (g, text, juce::Rectangle<float> (size - 4.0f, twoLines ? 22.0f : 12.0f)
-                                     .withCentre ({ plugCentre.x, plugCentre.y + size * 0.5f + (twoLines ? 13.0f : 9.0f) }), 9.5f);
+            constexpr float font = 9.5f, scaleBottom = 0.45f, gap = 4.0f; // scaleBottom: of the knob size
+            const float h = font * legendGrow * (text.contains ("\n") ? 2.0f : 1.0f);
+            legend (g, text, M (plugCentre.x, plugCentre.y).translated (0.0f, (size * scaleBottom + gap + h * 0.5f) * S),
+                    size - 4.0f, text.contains ("\n") ? 22.0f : 12.0f, font);
         };
         auto K = [&] (const char* param, juce::Point<float> p, float size, const juce::String& kind = "pot",
-                      const juce::String& labels = {}, int steps = 0) {
-            knob (g, param, M (p.x, p.y), size, kind, labels, steps);
+                      const juce::String& labels = {}, int steps = 0, float legendScale = scaleGrow) {
+            knob (g, param, M (p.x, p.y), size, kind, labels, steps, true, legendScale);
         };
         auto R = [&] (const char* param, juce::Point<float> p, const juce::String& colour, bool horizontal) {
             rocker (param, M (p.x, p.y), colour, horizontal);
@@ -696,8 +701,8 @@ public:
             // OSCILLATOR MODULATION on the border, between TUNE and GLIDE
             const float bx = M (ctrlEnd, 0).x;
             rocker (id::oscMod, { bx, 705.0f }, "Orange", true);
-            legend (g, "OSCILLATOR\nMODULATION", { bx, 622.0f }, 90.0f, 24.0f, 9.0f);
-            legend (g, "ON", { bx, 762.0f }, 25.0f, 11.0f, 9.0f);
+            rockerLegend (g, "OSCILLATOR\nMODULATION", { bx, 705.0f }, true, true);
+            rockerLegend (g, "ON", { bx, 705.0f }, true);
         }
 
         // (The reissue's inactive modulation source rockers are left out: they do nothing.)
@@ -721,8 +726,8 @@ public:
                 legendAbove (oscName (i + 1), { colX[1], rowY[i] }, 92);
             }
         }
-        R (id::osc3Control, { 262, 340 }, "Orange", false);
-        plugLegend (g, "OSC. 3\nCTRL", { 240.0f, 282.0f, 44.0f, 24.0f }, 9.0f);
+        R (id::osc3Control, { 256, 340 }, "Orange", false);
+        rockerLegend (g, "OSC. 3\nCTRL", M (256.0f, 340.0f), false, true);
 
         // ------------------------------------------------------------------ MIXER
         const float mixY[5] = { 98, 163, 228, 293, 358 };
@@ -737,7 +742,7 @@ public:
             const float y = mixY[i];
             K (mixVol[i], { right ? rightX : volX, y }, mixKnob);
             R (mixOn[i], { switchX + 25.0f, y }, "Blue", true);
-            plugLegend (g, "ON", { switchX + 25.0f, y + 15.0f, 25.0f, 11.0f }, 9.0f);
+            rockerLegend (g, "ON", M (switchX + 25.0f, y), true, false, 9.0f, 12.5f);
             g.setColour (colours::legend);
             const auto a = right ? M (switchX + 51.0f, y) : M (volX + 42.0f, y);
             const auto b = right ? M (rightX - 41.0f, y) : M (switchX - 1.0f, y);
@@ -748,19 +753,19 @@ public:
         plugLegend (g, "OVERLOAD", { rightX - 40.0f, 36.0f, 80.0f, 13.0f }, 9.0f);
         lamp ("lamp_overload", "/custom_properties/overload", M (rightX, 66.0f), 26.0f, Lamp::red, "Red", 16);
         R (id::noiseColor, { rightX, 360 }, "Blue", false);
-        plugLegend (g, "WHITE", { rightX - 30.0f, 318.0f, 60.0f, 11.0f }, 9.0f);
-        plugLegend (g, "PINK", { rightX - 30.0f, 392.0f, 60.0f, 11.0f }, 9.0f);
+        rockerLegend (g, "WHITE", M (rightX, 360.0f), false, true);
+        rockerLegend (g, "PINK", M (rightX, 360.0f), false);
 
         // Border switches: FILTER MODULATION, KEYBOARD CONTROL 1 / 2
         constexpr float borderX = 912.0f;
-        plugLegend (g, "FILTER\nMODULATION", { borderX - 40.0f, 60.0f, 68.0f, 24.0f }, 9.0f);
+        rockerLegend (g, "FILTER\nMODULATION", M (borderX, 102.0f), true, true, 9.0f, -6.0f);
         R (id::filterMod, { borderX, 102 }, "Orange", true);
-        plugLegend (g, "ON", { borderX, 117.0f, 25.0f, 11.0f }, 9.0f);
-        plugLegend (g, "ON", { borderX, 131.0f, 25.0f, 11.0f }, 9.0f);
+        rockerLegend (g, "ON", M (borderX, 102.0f), true, false, 9.0f, 12.5f);
+        rockerLegend (g, "ON", M (borderX, 156.0f), true, true, 9.0f, 12.5f);
         R (id::kbd1, { borderX, 156 }, "Orange", true);
         plugLegend (g, "KEYBOARD\nCONTROL", { borderX - 36.0f, 171.0f, 68.0f, 24.0f }, 9.0f);
         R (id::kbd2, { borderX, 209 }, "Orange", true);
-        plugLegend (g, "ON", { borderX, 224.0f, 25.0f, 11.0f }, 9.0f);
+        rockerLegend (g, "ON", M (borderX, 209.0f), true, false, 9.0f, 12.5f);
         plugLegend (g, "1", { borderX + 26.0f, 150.0f, 12.0f, 12.0f }, 10.0f);
         plugLegend (g, "2", { borderX + 26.0f, 203.0f, 12.0f, 12.0f }, 10.0f);
 
@@ -794,12 +799,13 @@ public:
         const char* lEnv[3] = { id::lAttack, id::lDecay, id::lSustain };
         const char* envName[3] = { "ATTACK\nTIME", "DECAY\nTIME", "SUSTAIN\nLEVEL" };
         const juce::String timeScale = "0=M-SEC.|0.08=10|0.12=|0.165=200|0.28=|0.385=600|0.5=|0.615=1|0.68=|0.735=5|0.815=|0.89=10|1=SEC.";
+        constexpr float timeGrow = 1.2f; // smaller: M-SEC. and 10 sit close together
         for (int i = 0; i < 3; ++i)
         {
             const bool time = i < 2;
-            K (fEnv[i], { modX[i], 228 }, 80, time ? "custom" : "pot", time ? timeScale : juce::String());
+            K (fEnv[i], { modX[i], 228 }, 80, time ? "custom" : "pot", time ? timeScale : juce::String(), 0, time ? timeGrow : scaleGrow);
             knobLegend (envName[i], { modX[i], 228 }, 80);
-            K (lEnv[i], { modX[i], 342 }, 80, time ? "custom" : "pot", time ? timeScale : juce::String());
+            K (lEnv[i], { modX[i], 342 }, 80, time ? "custom" : "pot", time ? timeScale : juce::String(), 0, time ? timeGrow : scaleGrow);
             knobLegend (envName[i], { modX[i], 342 }, 80);
         }
 
@@ -809,17 +815,17 @@ public:
         knobLegend ("VOLUME", { outX, 88 }, 92);
         R (id::mainOn, { outX, 215 }, "Blue", false);
         lamp ("lamp_mainOn", "/custom_properties/mainOn", M (outX + 34.0f, 215.0f), 20.0f, Lamp::green, "Green", 2, 1);
-        plugLegend (g, "ON", { outX - 30.0f, 246.0f, 60.0f, 12.0f }, 9.5f);
+        rockerLegend (g, "ON", M (outX, 215.0f), false, false, 9.5f);
         R (id::a440, { outX, 319 }, "Orange", false);
-        plugLegend (g, "A-440", { outX - 30.0f, 350.0f, 60.0f, 12.0f }, 9.5f);
+        rockerLegend (g, "A-440", M (outX, 319.0f), false, false, 9.5f);
     }
 
     void back()
     {
         panel = "back";
-        auto bg = background (H);
+        auto bg = background (H, 28.0f);
         juce::Graphics g (bg);
-        recess (g, { 90.0f, 25.0f, 3590.0f, float (H) - 50.0f });
+        recess (g, { faceLeft, 28.0f, faceRight - faceLeft, railTop - 28.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 62.0f }, "device_name");
         namePlate (g, { 3330.0f, 150.0f }, S * 1.6f);
 
@@ -1007,9 +1013,8 @@ public:
     void foldedFront()
     {
         panel = "folded_front";
-        auto bg = background (FOLDED_H);
+        auto bg = background (FOLDED_H, float (FOLDED_H));
         juce::Graphics g (bg);
-        woodStrip (g, { 90.0f, 12.0f, 3590.0f, float (FOLDED_H) - 24.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 42.0f }, "device_name");
         lamp ("lamp_noteOn", "/custom_properties/noteOn", { 640.0f, 75.0f }, 22.0f, Lamp::green, "Green", 2);
         reasonPart ("browse", "PatchBrowseGroup", 1, { 760.0f, 20.0f }, "patch_browse_group");
@@ -1026,9 +1031,9 @@ public:
     void foldedBack()
     {
         panel = "folded_back";
-        auto bg = background (FOLDED_H);
+        auto bg = background (FOLDED_H, float (FOLDED_H));
         juce::Graphics g (bg);
-        recess (g, { 90.0f, 12.0f, 3590.0f, float (FOLDED_H) - 24.0f });
+        recess (g, { faceLeft, 12.0f, faceRight - faceLeft, float (FOLDED_H) - 24.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 42.0f }, "device_name");
         images["FoldedBack"] = bg;
     }

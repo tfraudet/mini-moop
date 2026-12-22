@@ -5,8 +5,9 @@ import { REPO_URL } from '../lib/release';
 import FormatIcon from './FormatIcon.astro';
 import PlatformIcon from './PlatformIcon.astro';
 import icon from '../assets/icon.png';
-import modern from '../assets/panel-modern.jpg';
-import classic from '../assets/panel-classic.jpg';
+import plugin from '../assets/panel-classic.jpg';
+import reFront from '../assets/panel-re-front.jpg';
+import reBack from '../assets/panel-re-back.jpg';
 
 interface Props { lang: Lang }
 const tr = t(Astro.props.lang).hero;
@@ -20,7 +21,19 @@ const widths = [700, 1140, 1600, 2280];
       <h1>Mini Moop</h1>
       <p class="tagline">{tr.tagline}</p>
       <div class="hero-details">
-        <p class="lead">{tr.lead}</p>
+        <div class="hero-lead">
+          <p class="lead">{tr.lead}</p>
+          <p class="hero-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M12 11v5.5M12 7.5v.01" />
+            </svg>
+            <span>
+              {tr.rackExtensionNews}{' '}
+              <a href="#rack-extension" data-umami-event="hero-rack-extension">{tr.rackExtensionMore}</a>
+            </span>
+          </p>
+        </div>
         <div class="hero-compatibility" role="group" aria-label={tr.compatibility}>
           <div class="hero-compat-group">
             <p class="sr-only" id="hero-platforms">{tr.platforms}</p>
@@ -47,6 +60,10 @@ const widths = [700, 1140, 1600, 2280];
                 <span class="sr-only">Audio Units</span>
               </li>
               <li>
+                <span class="hero-compat-logo" aria-hidden="true"><FormatIcon format="re" /></span>
+                <span class="sr-only">{tr.rackExtension}</span>
+              </li>
+              <li>
                 <span class="hero-compat-icon hero-app-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -66,18 +83,26 @@ const widths = [700, 1140, 1600, 2280];
       </p>
     </div>
 
-    <!-- Theme switch without JavaScript: the checked radio shows its image -->
+    <!-- View switch without JavaScript: the checked radio shows its image -->
     <div class="panel-shot">
-      <input type="radio" name="theme" id="theme-classic" checked />
-      <input type="radio" name="theme" id="theme-modern" />
-      <div class="theme-switch" role="group" aria-label={tr.themes}>
-        <span>{tr.themes}</span>
-        <label for="theme-classic">{tr.classic}</label>
-        <label for="theme-modern">{tr.modern}</label>
+      <input type="radio" name="view" id="view-plugin" checked />
+      <input type="radio" name="view" id="view-re-front" />
+      <input type="radio" name="view" id="view-re-back" />
+      <div class="view-switch" role="group" aria-label={tr.views}>
+        <div class="view-group">
+          <span>{tr.viewPlugin}</span>
+          <label for="view-plugin">VST / AU</label>
+        </div>
+        <div class="view-group">
+          <span>{tr.viewRe}</span>
+          <label for="view-re-front"><span class="sr-only">Rack Extension, </span>{tr.viewFront}</label>
+          <label for="view-re-back"><span class="sr-only">Rack Extension, </span>{tr.viewBack}</label>
+        </div>
       </div>
       <div class="shots">
-        <Image src={classic} widths={widths} sizes={sizes} alt={tr.panelAlt} class="shot shot-classic" loading="eager" fetchpriority="high" />
-        <Image src={modern} widths={widths} sizes={sizes} alt={tr.panelAlt} class="shot shot-modern" />
+        <Image src={plugin} widths={widths} sizes={sizes} alt={tr.panelAlt} class="shot shot-plugin" loading="eager" fetchpriority="high" />
+        <Image src={reFront} widths={widths} sizes={sizes} alt={tr.reFrontAlt} class="shot shot-re-front" />
+        <Image src={reBack} widths={widths} sizes={sizes} alt={tr.reBackAlt} class="shot shot-re-back" />
       </div>
     </div>
   </div>

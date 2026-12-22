@@ -20,7 +20,7 @@ npm run preview     # serves site/dist
 | Page sections | `src/components/` (`Hero`, `HowItWorks`, `Listen`, `Download`), assembled by `Home.astro`; header and footer in `src/layouts/Base.astro` |
 | Styles | `src/styles/global.css` |
 | Sound samples | `src/data/samples.ts` and the files in `public/audio/` (see below) |
-| Panel screenshots | `src/assets/panel-modern.jpg`, `panel-classic.jpg` (see below) |
+| Panel screenshots | `src/assets/panel-classic.jpg`, `panel-re-front.jpg`, `panel-re-back.jpg` (see below) |
 | Hardware comparison page (`/hardware/`, `/fr/hardware/`) | `src/components/HardwareCompare.astro`, data in `src/data/hardware-compare.json` (see below) |
 
 ## Sound samples
@@ -34,15 +34,15 @@ Recording advice:
 
 ## Panel screenshots
 
-Rendered by the snapshot tool at scale 2, then converted to JPEG (the PNGs weigh several megabytes). Astro makes the resized WebP versions at build time.
+The plug-in panel (Classic theme) is rendered by the snapshot tool at scale 2, then converted to JPEG (the PNGs weigh several megabytes). Astro makes the resized WebP versions at build time.
 
 ```sh
 S=build/release/MiniMoopSnapshot_artefacts/Release/MiniMoopSnapshot
-for theme in modern classic; do
-  $S /tmp/panel-$theme.png 2 $theme
-  sips -s format jpeg -s formatOptions 70 /tmp/panel-$theme.png --out site/src/assets/panel-$theme.jpg
-done
+$S /tmp/panel-classic.png 2 classic
+sips -s format jpeg -s formatOptions 70 /tmp/panel-classic.png --out site/src/assets/panel-classic.jpg
 ```
+
+`panel-re-front.jpg` and `panel-re-back.jpg` show the Rack Extension's front and back: screenshots of the device in Reason, cropped to its edges, without the selection frame.
 
 ## Hardware comparison
 
