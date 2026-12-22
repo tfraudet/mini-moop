@@ -82,18 +82,6 @@ public:
         brushed = juce::ImageCache::getFromMemory (MiniMoopAssets::brushed_jpg, MiniMoopAssets::brushed_jpgSize);
         const auto tile = makeLeatherTile();
         covering = tile.isValid() ? makeClassicCovering (tile) : juce::Image();
-        // Reason's rack is lit less than the plug-in window: lift the leather.
-        if (covering.isValid())
-        {
-            juce::Image::BitmapData px (covering, juce::Image::BitmapData::readWrite);
-            for (int y = 0; y < px.height; ++y)
-                for (int x = 0; x < px.width; ++x)
-                {
-                    const auto c = px.getPixelColour (x, y);
-                    auto lift = [] (juce::uint8 v) { return (juce::uint8) juce::jmin (255, juce::roundToInt (float (v) * 1.55f + 14.0f)); };
-                    px.setPixelColour (x, y, juce::Colour (lift (c.getRed()), lift (c.getGreen()), lift (c.getBlue()), c.getAlpha()));
-                }
-        }
         for (auto* p : proc.getParameters())
             if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
                 defaults[rp->getParameterID()] = rp->getDefaultValue();
@@ -266,6 +254,7 @@ public:
         s.getProperties().set (props::labels, labels);
         s.getProperties().set (props::knobSize, size);
         s.getProperties().set (props::legendScale, scaleGrow);
+        s.getProperties().set (props::skirtLift, 0.15f); // sets the knobs apart from the dark leather at rack size
         if (withScale)
         {
             juce::Graphics::ScopedSaveState save (bg);
@@ -547,6 +536,7 @@ public:
                     {
                         const auto& img = found->second;
                         const int fh = img.getHeight() / n.frames;
+                        pg.setOpacity (1.0f); // the magenta below leaves its alpha behind
                         pg.drawImage (img, n.x, n.y, img.getWidth(), fh, 0, frame * fh, img.getWidth(), fh);
                     }
                     else
