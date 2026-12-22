@@ -1,6 +1,7 @@
 ---
 import { fill, t, type Lang } from '../i18n';
-import { platforms, getLatestRelease } from '../lib/release';
+import { platforms, getLatestRelease, REPO_URL } from '../lib/release';
+import FormatIcon from './FormatIcon.astro';
 import PlatformIcon from './PlatformIcon.astro';
 
 interface Props { lang: Lang }
@@ -77,6 +78,20 @@ const quarantine = [
       <div class="code">
         <pre><code>{quarantine}</code></pre>
         <button type="button" class="copy" data-copied={tr.copied} data-umami-event="copy-quarantine">{tr.copy}</button>
+      </div>
+    </div>
+
+    <div class="rack-extension" id="rack-extension">
+      <span class="rack-extension-logo" aria-hidden="true"><FormatIcon format="re" /></span>
+      <div>
+        <h3>{tr.rackExtension.title}</h3>
+        <p>{tr.rackExtension.text}</p>
+        <p>{tr.rackExtension.build}</p>
+        <p>{tr.rackExtension.shop}</p>
+        <p>
+          <a href={`${REPO_URL}#build-the-rack-extension`} rel="noopener"
+             data-umami-event="rack-extension-build">{tr.rackExtension.link} →</a>
+        </p>
       </div>
     </div>
 

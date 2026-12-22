@@ -14,15 +14,22 @@
 // 2005) no longer seems to be offered: the logo is used without one, with
 // the trademark notice in the footer. Set AU_OFFICIAL_LOGO to false to show
 // the rack module drawn for the site instead.
+// Reason Studios' Rack Extension technology logo (public/logos/Rack_Extension_logo.svg,
+// the solid version, unaltered, from the logo pack of
+// developer.reasonstudios.com/learning-and-support/marketing): 25 % clear space
+// around it, never linked to the Shop. The guidelines keep it for products
+// available in the Reason Studios Shop: it is shown ahead of that release. Set
+// RE_OFFICIAL_LOGO to false to show a plain "RE" instead.
 // Decorative: the card's text names the format.
 import { Image } from 'astro:assets';
 import icon from '../assets/icon.png';
 import type { Format } from '../lib/release';
 
-interface Props { format: Format }
+interface Props { format: Format | 're' }
 const { format } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const AU_OFFICIAL_LOGO = true;
+const RE_OFFICIAL_LOGO = true;
 const VST_LOGO: 'vst3' | 'compatible' = 'vst3';
 ---
 {format === 'app' && <Image src={icon} width={56} height={56} alt="" class="format-icon" />}
@@ -36,6 +43,13 @@ const VST_LOGO: 'vst3' | 'compatible' = 'vst3';
   <img class="format-logo" src={`${base}logos/VST_Compatible_Logo_Steinberg_negative.svg`}
        width="72" height="46" alt="VST Compatible" />
 )}
+
+{format === 're' && RE_OFFICIAL_LOGO && (
+  <img class="format-logo-re" src={`${base}logos/Rack_Extension_logo.svg`}
+       width="50" height="56" alt="Rack Extension" />
+)}
+
+{format === 're' && !RE_OFFICIAL_LOGO && <span class="format-glyph">RE</span>}
 
 {format === 'au' && AU_OFFICIAL_LOGO && (
   <img class="format-logo-square" src={`${base}logos/Audio_Units_logo.png`}
