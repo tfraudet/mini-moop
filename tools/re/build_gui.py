@@ -12,7 +12,8 @@
 3. Reason's own parts (device-name tape, patch browse group, sockets, power cord) are
    copied from the local SDK. They are Reason Studios' artwork: never commit
    them (re/GUI2D/*.png is ignored).
-4. RE2DRender renders the GUI.
+4. RE2DRender renders the GUI, at 1/5 scale and in high resolution (Output/HD):
+   without the latter Reason enlarges the 754 px panel and the legends blur.
 
 Usage: python3 tools/re/build_gui.py
 Environment:
@@ -74,7 +75,7 @@ def main():
             shutil.copyfile(find_stock(image), target)
     out = os.path.join(ROOT, "re", "GUI")
     shutil.rmtree(out, ignore_errors=True)
-    subprocess.check_call([RENDER, GUI2D, out], stdout=subprocess.DEVNULL)
+    subprocess.check_call([RENDER, GUI2D, out, "hi-res"], stdout=subprocess.DEVNULL)
     print("GUI rendered into", os.path.relpath(os.path.join(out, "Output"), ROOT))
 
 
