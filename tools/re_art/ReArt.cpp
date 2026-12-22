@@ -43,6 +43,12 @@ constexpr float cheek = 70.0f;                                   // wooden side 
 const juce::Rectangle<float> topStrip { 90.0f, 25.0f, 3590.0f, 150.0f };
 const juce::Rectangle<float> leftWell { 90.0f, 195.0f, 350.0f, 1505.0f };
 const juce::Rectangle<float> mainPanel { 460.0f, 195.0f, 3220.0f, 1505.0f };
+// The leather faces under them (the wells place the controls): from cheek to
+// cheek, with a wooden post between the two. No gap lets the rack show through.
+constexpr float faceLeft = cheek + 5.0f, faceRight = float (W) - cheek - 5.0f, railTop = float (H) - 28.0f;
+constexpr float topBoard = 195.0f;
+const juce::Rectangle<float> leftFace { faceLeft, 195.0f, 430.0f - faceLeft, railTop - 195.0f };
+const juce::Rectangle<float> mainFace { 460.0f, 195.0f, faceRight - 460.0f, railTop - 195.0f };
 
 // The plug-in's front panel (34..1366 x 26..446) mapped onto mainPanel.
 constexpr float plugLeft = 34.0f, plugTop = 26.0f, plugW = 1332.0f, plugH = 420.0f;
@@ -121,18 +127,6 @@ public:
         g.fillRect (area);
     }
 
-    /** The top strip: a wooden board set into the case. */
-    void woodStrip (juce::Graphics& g, juce::Rectangle<float> r) const
-    {
-        g.setColour (juce::Colours::black.withAlpha (0.55f));
-        g.fillRect (r.expanded (2.0f * S));
-        paintWood (g, r, false);
-        juce::ColourGradient top (juce::Colours::black.withAlpha (0.45f), r.getTopLeft(),
-                                  juce::Colours::transparentBlack, r.getTopLeft().translated (0.0f, 6.0f * S), false);
-        g.setGradientFill (top);
-        g.fillRect (r.withHeight (6.0f * S));
-    }
-
     void recess (juce::Graphics& g, juce::Rectangle<float> r) const
     {
         g.setColour (juce::Colours::black.withAlpha (0.55f));
@@ -157,11 +151,19 @@ public:
         g.fillRect (r.withHeight (8.0f * S));
     }
 
-    juce::Image background (int height)
+    /** The wooden case, opaque: boards between the cheeks, `boardH` px high at
+        the top, then a rail at the bottom (the leather covers what is between). */
+    juce::Image background (int height, float boardH)
     {
         juce::Image img (juce::Image::ARGB, W, height, true);
         juce::Graphics g (img);
         const auto all = img.getBounds().toFloat();
+        const auto boards = all.reduced (cheek, 0.0f);
+        g.setColour (juce::Colour (0xff120f0c)); // opaque under the shaded edges of the leather
+        g.fillRect (boards);
+        paintWood (g, boards.withHeight (boardH), false);
+        if (boardH < all.getHeight())
+            paintWood (g, boards.withTop (railTop), false);
         paintWood (g, all.withWidth (cheek), true);
         paintWood (g, all.withLeft (float (W) - cheek), true);
         g.setColour (juce::Colours::black.withAlpha (0.6f));
@@ -518,11 +520,11 @@ public:
     void front()
     {
         panel = "front";
-        auto bg = background (H);
+        auto bg = background (H, topBoard);
         juce::Graphics g (bg);
-        woodStrip (g, topStrip);
-        recess (g, leftWell);
-        recess (g, mainPanel);
+        paintWood (g, { leftFace.getRight(), leftFace.getY(), mainFace.getX() - leftFace.getRight(), leftFace.getHeight() }, true);
+        recess (g, leftFace);
+        recess (g, mainFace);
 
         topStripControls (g);
         leftWellControls (g);
@@ -821,9 +823,9 @@ public:
     void back()
     {
         panel = "back";
-        auto bg = background (H);
+        auto bg = background (H, 28.0f);
         juce::Graphics g (bg);
-        recess (g, { 90.0f, 25.0f, 3590.0f, float (H) - 50.0f });
+        recess (g, { faceLeft, 28.0f, faceRight - faceLeft, railTop - 28.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 62.0f }, "device_name");
         namePlate (g, { 3330.0f, 150.0f }, S * 1.6f);
 
@@ -1011,9 +1013,8 @@ public:
     void foldedFront()
     {
         panel = "folded_front";
-        auto bg = background (FOLDED_H);
+        auto bg = background (FOLDED_H, float (FOLDED_H));
         juce::Graphics g (bg);
-        woodStrip (g, { 90.0f, 12.0f, 3590.0f, float (FOLDED_H) - 24.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 42.0f }, "device_name");
         lamp ("lamp_noteOn", "/custom_properties/noteOn", { 640.0f, 75.0f }, 22.0f, Lamp::green, "Green", 2);
         reasonPart ("browse", "PatchBrowseGroup", 1, { 760.0f, 20.0f }, "patch_browse_group");
@@ -1030,9 +1031,9 @@ public:
     void foldedBack()
     {
         panel = "folded_back";
-        auto bg = background (FOLDED_H);
+        auto bg = background (FOLDED_H, float (FOLDED_H));
         juce::Graphics g (bg);
-        recess (g, { 90.0f, 12.0f, 3590.0f, float (FOLDED_H) - 24.0f });
+        recess (g, { faceLeft, 12.0f, faceRight - faceLeft, float (FOLDED_H) - 24.0f });
         reasonPart ("tape", "TapeHorz", 1, { 130.0f, 42.0f }, "device_name");
         images["FoldedBack"] = bg;
     }
